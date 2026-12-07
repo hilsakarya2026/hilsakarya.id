@@ -1,0 +1,87 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { requireStoreOwnerContext } from "@/lib/auth-helpers";
+import { generateUniqueProductSlug } from "@/lib/slug";
+
+const productSchema = z.object({
+  name: z.string().trim().min(2, "Nama produk minimal 2 karakter").max(120),
+  description: z.string().trim().max(1000).nullable().optional(),
+  price: z.number().int().min(0, "Harga tidak boleh negatif"),
+  stock: z.number().int().min(0, "Stok tidak boleh negatif"),
+  category: z.string().trim().min(1).max(50).default("Umum"),
+  imageUrl: z.string().trim().nullable().optional(),
+  badge: z.string().trim().max(30).nullable().optional(),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().default(0),
+});
+
+export async function GET() {
+  const ctx = await requireStoreOwnerContext();
+  if (!ctx?.store) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const products = await prisma.product.findMany({
+    where: { storeId: ctx.store.id },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+  });
+
+  return NextResponse.json({ products });
+}
+
+export async function POST(req: Request) {
+  const ctx = await requireStoreOwnerContext();
+  if (!ctx?.store) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const parsed = productSchema.safeParse({
+      ...body,
+      price: Number(body.price),
+      stock: Number(body.stock),
+      sortOrder: Number(body.sortOrder ?? 0),
+    });
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Data produk tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    const d = parsed.data;
+    const slug = await generateUniqueProductSlug(ctx.store.id, d.name);
+
+    const product = await prisma.product.create({
+      data: {
+        storeId: ctx.store.id,
+        name: d.name,
+        slug,
+        description: d.description || null,
+        price: d.price,
+        stock: d.stock,
+        category: d.category,
+        imageUrl: d.imageUrl || null,
+        badge: d.badge || null,
+        isActive: d.isActive,
+        sortOrder: d.sortOrder,
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath(`/s/${ctx.store.slug}`);
+
+    return NextResponse.json({ product }, { status: 201 });
+  } catch (err) {
+    console.error("Product POST error:", err);
+    return NextResponse.json(
+      { error: "Gagal menambahkan produk" },
+      { status: 500 }
+    );
+  }
+}
+

@@ -1,0 +1,76 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+import { UserRole } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
+
+const registerSchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80),
+  email: z.string().trim().email("Format email tidak valid"),
+  password: z.string().min(6, "Kata sandi minimal 6 karakter").max(100),
+  storeName: z.string().trim().min(2).max(60).optional(),
+});
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const parsed = registerSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Data tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    const existing = await prisma.user.findUnique({ where: { email } });
+
+    if (existing) {
+      return NextResponse.json(
+        { error: "Email sudah terdaftar. Silakan masuk." },
+        { status: 409 }
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+
+    const user = await prisma.user.create({
+      data: {
+        name: parsed.data.name,
+        email,
+        passwordHash,
+        role: UserRole.STORE_OWNER,
+      },
+    });
+
+    const store = await provisionDefaultStoreForUser({
+      id: user.id,
+      name: parsed.data.storeName || user.name,
+      email: user.email,
+      role: user.role,
+    });
+
+    return NextResponse.json(
+      {
+        message: "Akun dan toko berhasil dibuat",
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        },
+        store: store ? { id: store.id, slug: store.slug, name: store.name } : null,
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("Register error:", err);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan pada server" },
+      { status: 500 }
+    );
+  }
+}
+
