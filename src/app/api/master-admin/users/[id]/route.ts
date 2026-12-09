@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireMasterAdmin } from "@/lib/auth-helpers";
@@ -47,3 +48,63 @@ export async function PATCH(
   }
 }
 
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await requireMasterAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const { id } = await context.params;
+    if (id === session.user.id) {
+      return NextResponse.json(
+        { error: "Tidak dapat menghapus akun Admin yang sedang Anda gunakan." },
+        { status: 400 }
+      );
+    }
+
+    const target = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        store: { select: { id: true, slug: true } },
+      },
+    });
+
+    if (!target) {
+      return NextResponse.json(
+        { error: "Akun pengguna tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (target.store) {
+        // Delete orders first (cascades OrderItem) so Product delete is never blocked by Restrict FK
+        await tx.order.deleteMany({ where: { storeId: target.store.id } });
+        // Detach any staff assigned to this store
+        await tx.user.updateMany({
+          where: { staffStoreId: target.store.id },
+          data: { staffStoreId: null },
+        });
+        await tx.store.delete({ where: { id: target.store.id } });
+      }
+      await tx.user.delete({ where: { id: target.id } });
+    });
+
+    revalidatePath("/");
+    revalidatePath("/master-admin/users");
+    revalidatePath("/master-admin/stores");
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("MasterAdmin User DELETE error:", err);
+    return NextResponse.json(
+      { error: "Gagal menghapus akun pengguna." },
+      { status: 500 }
+    );
+  }
+}

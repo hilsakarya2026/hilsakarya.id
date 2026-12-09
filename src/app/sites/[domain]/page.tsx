@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getLandingConfig } from "@/lib/landing";
 import StorefrontClient from "@/components/storefront/StorefrontClient";
+import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,17 @@ export default async function CustomDomainStorefrontPage({
     }),
     getLandingConfig(),
   ]);
+
+  if (landingConfig.maintenanceMode) {
+    return (
+      <MaintenanceScreen
+        platformName={landingConfig.platformName}
+        message={landingConfig.maintenanceMessage}
+        hotline={landingConfig.hotline}
+        whatsappUrl={landingConfig.whatsappUrl}
+      />
+    );
+  }
 
   if (!store) {
     notFound();

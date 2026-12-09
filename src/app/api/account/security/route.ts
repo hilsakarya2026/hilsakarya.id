@@ -118,7 +118,7 @@ export async function PATCH(req: Request) {
     }
 
     const nextPasswordHash = d.newPassword
-      ? await bcrypt.hash(d.newPassword, 12)
+      ? await bcrypt.hash(d.newPassword, 10)
       : undefined;
 
     const updated = await prisma.user.update({

@@ -6,17 +6,24 @@ import MasterStoresClient, {
 export const dynamic = "force-dynamic";
 
 export default async function MasterAdminStoresPage() {
-  const stores = await prisma.store.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      owner: { select: { name: true, email: true } },
-      orders: {
-        where: { status: { not: "CANCELLED" } },
-        select: { totalAmount: true },
+  const [stores, revenueGroups] = await Promise.all([
+    prisma.store.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        owner: { select: { name: true, email: true } },
+        _count: { select: { products: true, orders: true } },
       },
-      _count: { select: { products: true, orders: true } },
-    },
-  });
+    }),
+    prisma.order.groupBy({
+      by: ["storeId"],
+      where: { status: { not: "CANCELLED" } },
+      _sum: { totalAmount: true },
+    }),
+  ]);
+
+  const revenueMap = new Map(
+    revenueGroups.map((g) => [g.storeId, g._sum.totalAmount ?? 0])
+  );
 
   const formatted: AdminStoreItem[] = stores.map((s) => ({
     id: s.id,
@@ -33,10 +40,9 @@ export default async function MasterAdminStoresPage() {
     ownerEmail: s.owner.email,
     productCount: s._count.products,
     orderCount: s._count.orders,
-    totalRevenue: s.orders.reduce((sum, o) => sum + o.totalAmount, 0),
+    totalRevenue: revenueMap.get(s.id) ?? 0,
     createdAt: s.createdAt.toISOString(),
   }));
 
   return <MasterStoresClient initialStores={formatted} />;
 }
-

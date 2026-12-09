@@ -8,7 +8,9 @@ import {
   Users,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getLandingConfig } from "@/lib/landing";
 import { formatDateTimeID, formatRupiah } from "@/lib/format";
+import MaintenanceToggleCard from "@/components/admin/MaintenanceToggleCard";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ export default async function MasterAdminOverviewPage() {
     gmvAgg,
     recentStores,
     recentOrders,
+    landingConfig,
   ] = await Promise.all([
     prisma.store.count(),
     prisma.store.count({ where: { isVerified: true } }),
@@ -45,6 +48,7 @@ export default async function MasterAdminOverviewPage() {
         store: { select: { name: true, slug: true } },
       },
     }),
+    getLandingConfig(),
   ]);
 
   const totalGmv = gmvAgg._sum.totalAmount ?? 0;
@@ -55,7 +59,7 @@ export default async function MasterAdminOverviewPage() {
       value: totalStores.toLocaleString("id-ID"),
       sub: `${verifiedStores} toko terverifikasi`,
       icon: Store,
-      color: "bg-red-50 text-red-600",
+      color: "bg-orange-50 text-[#F07418]",
     },
     {
       label: "Total GMV Platform",
@@ -93,11 +97,17 @@ export default async function MasterAdminOverviewPage() {
         </div>
         <Link
           href="/master-admin/landing-cms"
-          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition-colors"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#F07418] hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition"
         >
           Edit Landing Page CMS
         </Link>
       </div>
+
+      {/* Maintenance Mode Control */}
+      <MaintenanceToggleCard
+        initialEnabled={landingConfig.maintenanceMode}
+        initialMessage={landingConfig.maintenanceMessage}
+      />
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

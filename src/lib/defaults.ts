@@ -42,6 +42,8 @@ export interface LandingConfigData {
   tiktokUrl: string | null;
   footerDescription: string;
   copyrightText: string;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
 }
 
 export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
@@ -122,6 +124,9 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
     "Platform SaaS toko online dan link-in-bio storefront berstandar korporat-retail untuk mendorong pertumbuhan UMKM dan brand lokal Indonesia.",
   copyrightText:
     "© 2026 PT Hilsa Karya Digital Nusantara. Seluruh hak cipta dilindungi.",
+  maintenanceMode: false,
+  maintenanceMessage:
+    "Sistem HilsaKarya.id sedang menjalani pemeliharaan terjadwal untuk peningkatan kecepatan & kualitas layanan. Kami akan segera kembali online.",
 };
 
 export function normalizeLandingConfig(
@@ -233,6 +238,15 @@ export function normalizeLandingConfig(
       typeof raw.copyrightText === "string" && raw.copyrightText.trim()
         ? raw.copyrightText
         : DEFAULT_LANDING_CONFIG.copyrightText,
+    maintenanceMode:
+      typeof raw.maintenanceMode === "boolean"
+        ? raw.maintenanceMode
+        : DEFAULT_LANDING_CONFIG.maintenanceMode,
+    maintenanceMessage:
+      typeof raw.maintenanceMessage === "string" &&
+      raw.maintenanceMessage.trim()
+        ? raw.maintenanceMessage
+        : DEFAULT_LANDING_CONFIG.maintenanceMessage,
   };
 }
 

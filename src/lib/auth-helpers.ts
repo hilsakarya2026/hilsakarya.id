@@ -1,36 +1,37 @@
+import { cache } from "react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
 
-export async function getSafeSession() {
+export const getSafeSession = cache(async () => {
   try {
     return await auth();
   } catch (err) {
     console.error("Auth session error:", err);
     return null;
   }
-}
+});
 
-export async function requireSession() {
+export const requireSession = cache(async () => {
   const session = await getSafeSession();
   if (!session?.user?.id) {
     return null;
   }
   return session;
-}
+});
 
-export async function requireAdmin() {
+export const requireAdmin = cache(async () => {
   const session = await requireSession();
   if (!session || session.user.role !== UserRole.ADMIN) {
     return null;
   }
   return session;
-}
+});
 
 export const requireMasterAdmin = requireAdmin;
 
-export async function requireMerchantOrStaffContext() {
+export const requireMerchantOrStaffContext = cache(async () => {
   const session = await requireSession();
   if (!session) {
     return null;
@@ -59,6 +60,6 @@ export async function requireMerchantOrStaffContext() {
   }
 
   return { session, store };
-}
+});
 
 export const requireStoreOwnerContext = requireMerchantOrStaffContext;

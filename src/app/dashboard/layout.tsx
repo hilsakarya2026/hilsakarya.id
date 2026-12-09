@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import { getLandingConfig } from "@/lib/landing";
 import MerchantShell from "@/components/dashboard/MerchantShell";
+import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,17 @@ export default async function DashboardLayout({
   }
 
   const landingConfig = await getLandingConfig();
+
+  if (landingConfig.maintenanceMode && ctx.session.user.role !== "ADMIN") {
+    return (
+      <MaintenanceScreen
+        platformName={landingConfig.platformName}
+        message={landingConfig.maintenanceMessage}
+        hotline={landingConfig.hotline}
+        whatsappUrl={landingConfig.whatsappUrl}
+      />
+    );
+  }
 
   return (
     <MerchantShell

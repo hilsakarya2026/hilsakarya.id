@@ -112,7 +112,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return true;
     },
-    async jwt({ token, user, trigger }) {
+    async jwt({ token, user, trigger, account }) {
       if (user) {
         token.id = user.id;
         token.role = (user.role as UserRole) ?? UserRole.MERCHANT;
@@ -122,12 +122,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           (user.workspaceMode as WorkspaceMode | null) ?? null;
       }
 
-      if (
-        token.id &&
-        (user ||
-          trigger === "update" ||
-          (token.role === UserRole.MERCHANT && !token.storeSlug))
-      ) {
+      // Avoid redundant DB roundtrip on Credentials login (authorize already loaded role & store).
+      // Only query DB on explicit session update, Google OAuth sign-in, or missing merchant store.
+      const needsDbRefresh =
+        trigger === "update" ||
+        account?.provider === "google" ||
+        (token.role === UserRole.MERCHANT && !token.storeSlug);
+
+      if (token.id && needsDbRefresh) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
           include: {

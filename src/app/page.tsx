@@ -14,6 +14,7 @@ import { getSafeSession } from "@/lib/auth-helpers";
 import { getLandingConfig, getShowcaseData } from "@/lib/landing";
 import LandingNavbar from "@/components/landing/LandingNavbar";
 import LandingDirectoryClient from "@/components/landing/LandingDirectoryClient";
+import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
 import { InitialSplashLoader } from "@/components/landing/BirdLoading";
 import {
   CultureSection,
@@ -47,6 +48,17 @@ export default async function HomePage() {
   ]);
 
   const userRole = session?.user?.role ?? null;
+
+  if (config.maintenanceMode && userRole !== "ADMIN") {
+    return (
+      <MaintenanceScreen
+        platformName={config.platformName}
+        message={config.maintenanceMessage}
+        hotline={config.hotline}
+        whatsappUrl={config.whatsappUrl}
+      />
+    );
+  }
   const primaryColor = config.primaryColor || "#102850";
   const secondaryColor = config.secondaryColor || "#FFFFFF";
   const firstStoreSlug = showcase.stores[0]?.slug;

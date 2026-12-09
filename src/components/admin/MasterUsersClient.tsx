@@ -9,6 +9,7 @@ import {
   Search,
   Shield,
   Store,
+  Trash2,
   Users,
 } from "lucide-react";
 import { formatDateTimeID } from "@/lib/format";
@@ -65,6 +66,32 @@ export default function MasterUsersClient({
       });
       if (res.ok) {
         router.refresh();
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function deleteUser(user: AdminUserItem) {
+    const confirmed = window.confirm(
+      `Hapus permanen akun "${user.name}" (${user.email})?${
+        user.storeName
+          ? `\n\nPerhatian: Toko "${user.storeName}" beserta produk dan riwayat pesanannya juga akan ikut terhapus.`
+          : ""
+      }`
+    );
+    if (!confirmed) return;
+
+    setBusyId(user.id);
+    try {
+      const res = await fetch(`/api/master-admin/users/${user.id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Gagal menghapus akun pengguna.");
       }
     } finally {
       setBusyId(null);
@@ -242,21 +269,33 @@ export default function MasterUsersClient({
                           <span>ADMIN (Anda)</span>
                         </span>
                       ) : (
-                        <select
-                          value={user.role}
-                          disabled={busyId === user.id}
-                          onChange={(e) =>
-                            changeRole(
-                              user.id,
-                              e.target.value as "ADMIN" | "MERCHANT" | "STAFF"
-                            )
-                          }
-                          className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
-                        >
-                          <option value="MERCHANT">MERCHANT</option>
-                          <option value="STAFF">STAFF</option>
-                          <option value="ADMIN">ADMIN</option>
-                        </select>
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <select
+                            value={user.role}
+                            disabled={busyId === user.id}
+                            onChange={(e) =>
+                              changeRole(
+                                user.id,
+                                e.target.value as "ADMIN" | "MERCHANT" | "STAFF"
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                          >
+                            <option value="MERCHANT">MERCHANT</option>
+                            <option value="STAFF">STAFF</option>
+                            <option value="ADMIN">ADMIN</option>
+                          </select>
+                          <button
+                            type="button"
+                            disabled={busyId === user.id}
+                            onClick={() => deleteUser(user)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                            title={`Hapus akun ${user.email}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>

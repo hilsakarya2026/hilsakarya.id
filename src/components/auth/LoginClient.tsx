@@ -107,11 +107,11 @@ export default function LoginClient({
       const userWorkspace = sessionData?.user?.workspaceMode;
 
       if (role === "ADMIN") {
-        router.push("/admin");
+        router.replace("/master-admin");
       } else if (role === "STAFF" || userWorkspace === "POS") {
-        router.push("/pos");
+        router.replace("/pos");
       } else {
-        router.push(
+        router.replace(
           callbackUrl &&
             !callbackUrl.startsWith("/admin") &&
             !callbackUrl.startsWith("/master-admin")
@@ -119,7 +119,6 @@ export default function LoginClient({
             : "/dashboard"
         );
       }
-      router.refresh();
     } catch {
       setError("Terjadi gangguan jaringan. Silakan coba lagi.");
       setLoading(false);
