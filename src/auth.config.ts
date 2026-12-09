@@ -1,6 +1,19 @@
 import type { NextAuthConfig } from "next-auth";
 import type { UserRole } from "@prisma/client";
 
+if (process.env.AUTH_URL) {
+  const cleaned = process.env.AUTH_URL.trim().replace(/^["']|["']$/g, "");
+  const candidate = cleaned.startsWith("http")
+    ? cleaned
+    : `https://${cleaned}`;
+  try {
+    new URL(candidate);
+    process.env.AUTH_URL = candidate;
+  } catch {
+    delete process.env.AUTH_URL;
+  }
+}
+
 export const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   trustHost: true,
