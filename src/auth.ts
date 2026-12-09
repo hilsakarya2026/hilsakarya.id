@@ -10,9 +10,15 @@ import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
 
 if (process.env.AUTH_URL) {
   const cleaned = process.env.AUTH_URL.trim().replace(/^["']|["']$/g, "");
-  process.env.AUTH_URL = cleaned.startsWith("http")
+  const candidate = cleaned.startsWith("http")
     ? cleaned
     : `https://${cleaned}`;
+  try {
+    new URL(candidate);
+    process.env.AUTH_URL = candidate;
+  } catch {
+    delete process.env.AUTH_URL;
+  }
 }
 
 const providers: NextAuthConfig["providers"] = [
