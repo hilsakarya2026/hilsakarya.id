@@ -77,34 +77,17 @@ async function main() {
     },
   });
 
-  // 2. Seed ADMIN users
-  const adminPasswordHash = await bcrypt.hash("Admin123!", 12);
-  await prisma.user.upsert({
-    where: { email: "admin@platform.com" },
-    update: {
-      name: "Admin Platform HilsaKarya",
-      role: UserRole.ADMIN,
-      passwordHash: adminPasswordHash,
-    },
-    create: {
-      name: "Admin Platform HilsaKarya",
-      email: "admin@platform.com",
-      role: UserRole.ADMIN,
-      passwordHash: adminPasswordHash,
-      emailVerified: new Date(),
-    },
-  });
-
+  // 2. Seed single ADMIN account
   const masterPasswordHash = await bcrypt.hash("MasterHilsa2026!", 12);
   await prisma.user.upsert({
     where: { email: "master@hilsakarya.id" },
     update: {
-      name: "Owner Admin HilsaKarya",
+      name: "Admin HilsaKarya",
       role: UserRole.ADMIN,
       passwordHash: masterPasswordHash,
     },
     create: {
-      name: "Owner Admin HilsaKarya",
+      name: "Admin HilsaKarya",
       email: "master@hilsakarya.id",
       role: UserRole.ADMIN,
       passwordHash: masterPasswordHash,

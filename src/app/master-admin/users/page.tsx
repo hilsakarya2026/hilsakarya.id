@@ -18,11 +18,13 @@ export default async function MasterAdminUsersPage() {
     include: {
       accounts: { select: { provider: true } },
       store: { select: { name: true, slug: true, isActive: true } },
+      staffStore: { select: { name: true, slug: true, isActive: true } },
     },
   });
 
   const formatted: AdminUserItem[] = users.map((u) => {
     const hasGoogle = u.accounts.some((a) => a.provider === "google");
+    const activeStore = u.store ?? u.staffStore;
     return {
       id: u.id,
       name: u.name ?? "Tanpa Nama",
@@ -30,9 +32,9 @@ export default async function MasterAdminUsersPage() {
       image: u.image,
       role: u.role,
       authMethod: hasGoogle ? "Google OAuth" : "Email & Password",
-      storeName: u.store?.name ?? null,
-      storeSlug: u.store?.slug ?? null,
-      storeActive: u.store?.isActive ?? null,
+      storeName: activeStore?.name ?? null,
+      storeSlug: activeStore?.slug ?? null,
+      storeActive: activeStore?.isActive ?? null,
       createdAt: u.createdAt.toISOString(),
     };
   });

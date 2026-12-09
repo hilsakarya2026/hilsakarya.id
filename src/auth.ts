@@ -137,6 +137,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (dbUser) {
           token.role = dbUser.role;
+          token.email = dbUser.email;
+          token.name = dbUser.name;
           if (dbUser.role === UserRole.MERCHANT && !dbUser.store) {
             const provisioned = await provisionDefaultStoreForUser(dbUser);
             token.storeId = provisioned?.id ?? null;

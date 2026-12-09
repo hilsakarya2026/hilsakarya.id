@@ -15,7 +15,6 @@ import {
   Palette,
   ScanBarcode,
   ShoppingBag,
-  Store,
   Wallet,
   X,
 } from "lucide-react";
@@ -78,14 +77,13 @@ export default function MerchantShell({
         <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100">
           <Link
             href="/"
-            className="flex items-center gap-2.5 font-extrabold text-base text-slate-900"
+            className="flex items-center gap-2.5 font-extrabold text-base text-[#102850]"
           >
-            <span
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white"
-              style={{ backgroundColor: themeColor }}
-            >
-              <Store className="w-4 h-4" />
-            </span>
+            <img
+              src="/logo-mark.png"
+              alt={platformName}
+              className="w-8 h-8 object-contain shrink-0"
+            />
             <span className="truncate">{platformName}</span>
           </Link>
           <button

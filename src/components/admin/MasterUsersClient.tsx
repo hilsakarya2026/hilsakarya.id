@@ -218,25 +218,27 @@ export default function MasterUsersClient({
                         <Link
                           href={`/s/${user.storeSlug}`}
                           target="_blank"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-red-600"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#102850] hover:text-[#F07418] transition-colors"
                         >
-                          <Store className="w-3.5 h-3.5 text-slate-400" />
+                          <Store className="w-3.5 h-3.5 text-[#F07418]" />
                           <span>{user.storeName}</span>
                           <ExternalLink className="w-3 h-3 text-slate-400" />
                         </Link>
                       ) : (
-                        <span className="text-xs text-slate-400">
-                          Platform Admin
+                        <span className="text-xs font-semibold text-slate-500">
+                          {user.role === "ADMIN"
+                            ? "Administrator Platform"
+                            : "Belum terhubung toko"}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500">
+                    <td className="py-3.5 px-4 text-xs font-medium text-slate-600">
                       {formatDateTimeID(user.createdAt)}
                     </td>
                     <td className="py-3.5 px-5 text-right">
                       {user.id === currentAdminId ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700">
-                          <Shield className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#102850] text-white">
+                          <Shield className="w-3 h-3 text-[#F07418]" />
                           <span>ADMIN (Anda)</span>
                         </span>
                       ) : (

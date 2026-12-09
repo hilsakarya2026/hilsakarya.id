@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import {
   Barcode,
   ClipboardCheck,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   RefreshCw,
@@ -29,6 +30,7 @@ const navItems = [
   { href: "/pos/barcodes", label: "Label Barcode", icon: Barcode },
   { href: "/pos/opname", label: "Stok Opname", icon: ClipboardCheck },
   { href: "/pos/shifts", label: "Shift & Kas", icon: Wallet },
+  { href: "/pos/account", label: "Akun & Sandi", icon: KeyRound },
 ];
 
 export default function PosShell({
