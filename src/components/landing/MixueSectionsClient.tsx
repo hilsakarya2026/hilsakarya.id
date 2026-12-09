@@ -27,7 +27,7 @@ const CULTURE_CARDS: CultureCardItem[] = [
     id: "misi",
     title: "Misi Kami",
     description:
-      "Memperkuat brand UMKM, mensukseskan mitra merchant, dan memungkinkan semua pelaku usaha memiliki etalase digital berstandar tinggi tanpa biaya awal.",
+      "Memperkuat brand UMKM, menyukseskan mitra merchant, dan memungkinkan setiap pelaku usaha memiliki toko online sekaligus kasir digital berstandar tinggi tanpa biaya awal.",
     imageUrl:
       "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
     icon: Award,
@@ -36,7 +36,7 @@ const CULTURE_CARDS: CultureCardItem[] = [
     id: "visi",
     title: "Visi Kami",
     description:
-      "Menjadi infrastruktur link-in-bio dan toko online nomor satu di Indonesia yang menghubungkan kreativitas lokal dengan jutaan pembeli.",
+      "Menjadi infrastruktur toko online dan kasir POS hybrid terdepan di Indonesia yang menghubungkan pelaku usaha lokal dengan jutaan pelanggan.",
     imageUrl:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
     icon: TrendingUp,
@@ -130,13 +130,13 @@ export function MilestoneTimelineSection({
     {
       year: "2025",
       description:
-        "Hadirnya program Verifikasi Official Merchant untuk meningkatkan kredibilitas toko UMKM di seluruh 34 provinsi Indonesia.",
+        "Hadirnya program Verifikasi Official Merchant untuk meningkatkan kredibilitas toko UMKM di seluruh 38 provinsi Indonesia.",
       imageUrl:
         "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80",
     },
     {
       year: "2026",
-      description: `Infrastruktur ${platformName} generasi terbaru dengan CMS terpadu, auto-provisioning 1-klik Google, dan dashboard analitik real-time.`,
+      description: `Ekosistem ${platformName} generasi terbaru: Hybrid Storefront + Kasir POS Offline-First (PWA), scanner barcode, stok opname, Custom Domain PRO, dan laporan arus kas real-time.`,
       imageUrl:
         defaultImageUrl ||
         "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80",
@@ -383,20 +383,20 @@ export function CultureSection({
 
 const SLIDES = [
   {
-    title: "Dashboard Merchant Terpadu",
-    subtitle: "Kelola katalog produk, stok real-time, dan pesanan dalam satu layar.",
+    title: "Kasir Lapangan POS (Offline-First PWA)",
+    subtitle: "Scan barcode kamera/USB, cetak label harga, stok opname, dan tutup shift — tetap lancar walau tanpa internet.",
     imageUrl:
       "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Etalase Link-in-Bio Berkecepatan Tinggi",
-    subtitle: "Dirancang mobile-first untuk konversi maksimal dari Instagram, TikTok, dan WhatsApp.",
+    title: "Storefront Toko Online & Custom Domain PRO",
+    subtitle: "Etalase Link-in-Bio dan Retail Grid berkecepatan tinggi, siap dibagikan di Instagram, TikTok, dan domain sendiri.",
     imageUrl:
       "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Sistem Checkout & Verifikasi Terpercaya",
-    subtitle: "Mendukung pembayaran QRIS, Transfer Bank, COD, dan konfirmasi instan via WhatsApp.",
+    title: "Checkout WhatsApp & Rekap Laba Bersih",
+    subtitle: "Invoice otomatis tanpa ribet payment gateway, langsung terhubung ke WhatsApp toko & laporan keuangan terpadu.",
     imageUrl:
       "https://images.unsplash.com/photo-1556742111-a301076d9d18?auto=format&fit=crop&w=1200&q=80",
   },
@@ -678,7 +678,7 @@ export function FloatingMascotQr({
       <div className="relative">
         {/* Default Tilted Speech Bubble */}
         <div
-          className={`transition-all duration-300 ease-out origin-bottom-right ${
+          className={`hidden sm:block transition-all duration-300 ease-out origin-bottom-right ${
             open
               ? "opacity-0 scale-90 pointer-events-none translate-y-2"
               : "opacity-100 scale-100 translate-y-0"
@@ -730,12 +730,12 @@ export function FloatingMascotQr({
         </div>
       </div>
 
-      {/* Large Transparent Bird Mascot (No Circle Frame) */}
+      {/* Large Transparent Bird Mascot (Compact on Mobile so it never covers content) */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Toggle WhatsApp QR Code"
-        className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
+        className="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
       >
         <img
           src="/logo-mark.png"

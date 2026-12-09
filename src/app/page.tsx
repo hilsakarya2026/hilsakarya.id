@@ -408,15 +408,15 @@ export default async function HomePage() {
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Tahun Berdiri |
+                      Tahun Rilis |
                     </span>{" "}
-                    2026
+                    2026 (Dikembangkan sejak 2022)
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
                       Posisi |
                     </span>{" "}
-                    Platform SaaS Toko Online &amp; Link-in-Bio Terpercaya
+                    Platform SaaS Toko Online &amp; Kasir POS Offline-First Terpadu
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
@@ -436,9 +436,9 @@ export default async function HomePage() {
                     <span className="font-extrabold text-slate-900">
                       Perkenalan Diri |
                     </span>{" "}
-                    Kami membantu ribuan pelaku usaha membangun etalase resmi
-                    dalam 30 detik, lengkap dengan keranjang belanja dan
-                    checkout instan.
+                    Kami membantu pelaku usaha membangun toko online profesional
+                    sekaligus menjalankan kasir lapangan offline-first dengan
+                    stok, barcode, dan laporan laba bersih yang selalu sinkron.
                   </p>
                 </div>
               </div>
@@ -562,11 +562,11 @@ export default async function HomePage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Wujudkan Toko {config.platformName} Impianmu
+                Wujudkan Toko Online &amp; Kasir Digital Impianmu
               </h2>
-              <p className="text-sm sm:text-base text-white/85">
-                Mulai bisnis digital bersama platform etalase pilihan ribuan
-                UMKM dan masyarakat Indonesia.
+              <p className="text-sm sm:text-base text-white/90 font-medium">
+                Kelola etalase publik, kasir lapangan offline-first, barcode,
+                dan laporan keuangan bisnis bersama {config.platformName}.
               </p>
             </div>
 
