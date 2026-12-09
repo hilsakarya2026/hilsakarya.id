@@ -39,8 +39,10 @@ export default function MasterStoresClient({
 
   useEffect(() => {
     const interval = setInterval(() => {
-      router.refresh();
-    }, 15000);
+      if (document.visibilityState === "visible") {
+        router.refresh();
+      }
+    }, 45000);
     return () => clearInterval(interval);
   }, [router]);
 

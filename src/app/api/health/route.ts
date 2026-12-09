@@ -11,7 +11,8 @@ export async function GET() {
     await prisma.$queryRaw`SELECT 1`;
     dbConnected = true;
   } catch (err) {
-    dbError = err instanceof Error ? err.message : "Database connection failed";
+    console.error("Health check DB error:", err);
+    dbError = "Database connection failed";
   }
 
   let authUrlValid = false;

@@ -121,12 +121,12 @@ export function InitialSplashLoader({
       // ignore sessionStorage access errors
     }
 
-    const tRise = setTimeout(() => setStage("rising"), 600);
-    const tSlide = setTimeout(() => setStage("slidingUp"), 1150);
+    const tRise = setTimeout(() => setStage("rising"), 380);
+    const tSlide = setTimeout(() => setStage("slidingUp"), 780);
     const tDone = setTimeout(() => {
       setStage("done");
       setStatementOpen(true);
-    }, 1720);
+    }, 1220);
 
     return () => {
       clearTimeout(tRise);

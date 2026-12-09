@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   BarChart3,
   CheckCircle2,
@@ -24,6 +25,7 @@ interface LandingCmsClientProps {
 export default function LandingCmsClient({
   initialConfig,
 }: LandingCmsClientProps) {
+  const router = useRouter();
   const [tab, setTab] = useState<CmsTab>("hero");
   const [form, setForm] = useState<LandingConfigData>(initialConfig);
   const [saving, setSaving] = useState(false);
@@ -53,6 +55,7 @@ export default function LandingCmsClient({
           message:
             "Landing Page berhasil diperbarui dan langsung aktif di halaman utama (/)!",
         });
+        router.refresh();
       }
     } catch {
       setFeedback({

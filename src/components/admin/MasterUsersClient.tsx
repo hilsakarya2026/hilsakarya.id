@@ -39,11 +39,13 @@ export default function MasterUsersClient({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Real-time auto-refresh every 15 seconds
+  // Real-time auto-refresh every 45 seconds only while tab is visible
   useEffect(() => {
     const interval = setInterval(() => {
-      router.refresh();
-    }, 15000);
+      if (document.visibilityState === "visible") {
+        router.refresh();
+      }
+    }, 45000);
     return () => clearInterval(interval);
   }, [router]);
 
