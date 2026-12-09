@@ -14,6 +14,16 @@ export async function GET() {
     dbError = err instanceof Error ? err.message : "Database connection failed";
   }
 
+  let authUrlValid = false;
+  if (process.env.AUTH_URL) {
+    try {
+      new URL(process.env.AUTH_URL);
+      authUrlValid = true;
+    } catch {
+      authUrlValid = false;
+    }
+  }
+
   return NextResponse.json({
     ok: dbConnected && Boolean(process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET),
     dbConnected,
@@ -23,9 +33,12 @@ export async function GET() {
       hasDirectUrl: Boolean(process.env.DIRECT_URL),
       hasAuthSecret: Boolean(process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET),
       hasAuthTrustHost: Boolean(process.env.AUTH_TRUST_HOST),
+      hasAuthUrl: Boolean(process.env.AUTH_URL),
+      authUrlValid,
       hasGoogleOAuth: Boolean(
         process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ),
     },
   });
 }
+

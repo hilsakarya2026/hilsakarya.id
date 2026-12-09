@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -7,6 +7,13 @@ import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
+
+if (process.env.AUTH_URL) {
+  const cleaned = process.env.AUTH_URL.trim().replace(/^["']|["']$/g, "");
+  process.env.AUTH_URL = cleaned.startsWith("http")
+    ? cleaned
+    : `https://${cleaned}`;
+}
 
 const providers: NextAuthConfig["providers"] = [
   Credentials({
@@ -63,8 +70,6 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
     })
   );
 }
-
-import type { NextAuthConfig } from "next-auth";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
