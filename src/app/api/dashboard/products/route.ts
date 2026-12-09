@@ -8,6 +8,10 @@ import { generateUniqueProductSlug } from "@/lib/slug";
 const productSchema = z.object({
   name: z.string().trim().min(2, "Nama produk minimal 2 karakter").max(120),
   description: z.string().trim().max(1000).nullable().optional(),
+  sku: z.string().trim().max(60).nullable().optional(),
+  barcode: z.string().trim().max(64).nullable().optional(),
+  rackLocation: z.string().trim().max(60).nullable().optional(),
+  costPrice: z.number().int().min(0, "HPP tidak boleh negatif").default(0),
   price: z.number().int().min(0, "Harga tidak boleh negatif"),
   stock: z.number().int().min(0, "Stok tidak boleh negatif"),
   category: z.string().trim().min(1).max(50).default("Umum"),
@@ -41,6 +45,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const parsed = productSchema.safeParse({
       ...body,
+      costPrice: Number(body.costPrice ?? 0),
       price: Number(body.price),
       stock: Number(body.stock),
       sortOrder: Number(body.sortOrder ?? 0),
@@ -62,6 +67,10 @@ export async function POST(req: Request) {
         name: d.name,
         slug,
         description: d.description || null,
+        sku: d.sku || null,
+        barcode: d.barcode || null,
+        rackLocation: d.rackLocation || null,
+        costPrice: d.costPrice,
         price: d.price,
         stock: d.stock,
         category: d.category,

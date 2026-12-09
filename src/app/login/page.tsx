@@ -14,8 +14,14 @@ export default async function LoginPage({
   const params = await searchParams;
 
   if (session?.user) {
-    if (session.user.role === "MASTER_ADMIN") {
-      redirect("/master-admin");
+    if (session.user.role === "ADMIN") {
+      redirect("/admin");
+    }
+    if (
+      session.user.role === "STAFF" ||
+      session.user.workspaceMode === "POS"
+    ) {
+      redirect("/pos");
     }
     redirect("/dashboard");
   }
@@ -34,4 +40,3 @@ export default async function LoginPage({
     />
   );
 }
-

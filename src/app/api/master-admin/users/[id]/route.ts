@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireMasterAdmin } from "@/lib/auth-helpers";
 
 const patchUserSchema = z.object({
-  role: z.enum(["MASTER_ADMIN", "STORE_OWNER"]),
+  role: z.enum(["ADMIN", "MERCHANT", "STAFF"]),
 });
 
 export async function PATCH(

@@ -4,14 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 
 const statusSchema = z.object({
-  status: z.enum([
-    "PENDING",
-    "PAID",
-    "PROCESSING",
-    "SHIPPED",
-    "COMPLETED",
-    "CANCELLED",
-  ]),
+  status: z.enum(["PENDING_PAYMENT", "CONFIRMED", "COMPLETED", "CANCELLED"]),
 });
 
 export async function PATCH(

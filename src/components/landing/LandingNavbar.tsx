@@ -47,9 +47,11 @@ export default function LandingNavbar({
   }, []);
 
   const joinHref =
-    userRole === "MASTER_ADMIN"
-      ? "/master-admin"
-      : userRole === "STORE_OWNER"
+    userRole === "ADMIN"
+      ? "/admin"
+      : userRole === "STAFF"
+      ? "/pos"
+      : userRole === "MERCHANT"
       ? "/dashboard"
       : "/login";
 

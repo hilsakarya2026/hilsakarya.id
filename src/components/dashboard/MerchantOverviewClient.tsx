@@ -16,7 +16,8 @@ import OnboardingModal from "./OnboardingModal";
 
 interface OverviewOrder {
   id: string;
-  orderNumber: string;
+  orderCode: string;
+  channel: "ONLINE" | "POS";
   customerName: string;
   totalAmount: number;
   status: string;
@@ -35,11 +36,15 @@ interface MerchantOverviewClientProps {
     whatsappNumber: string;
     isVerified: boolean;
     isActive: boolean;
+    workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
   };
   stats: {
     productCount: number;
+    lowStockCount: number;
     orderCount: number;
     revenue: number;
+    expenses: number;
+    netProfit: number;
   };
   recentOrders: OverviewOrder[];
 }
@@ -198,6 +203,39 @@ export default function MerchantOverviewClient({
           <div className="text-2xl font-extrabold text-slate-900">
             {stats.productCount}
           </div>
+          {stats.lowStockCount > 0 && (
+            <div className="text-xs font-bold text-amber-700 mt-1">
+              {stats.lowStockCount} produk stok menipis (&le; 5)
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Net Profit & POS Quick Bar */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white rounded-2xl p-4 border border-slate-200">
+          <div className="text-xs font-bold text-slate-600">Total Pengeluaran</div>
+          <div className="text-lg font-extrabold text-red-600 mt-0.5">
+            {formatRupiah(stats.expenses)}
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-slate-200">
+          <div className="text-xs font-bold text-slate-600">Estimasi Laba Bersih</div>
+          <div className="text-lg font-extrabold text-emerald-700 mt-0.5">
+            {formatRupiah(stats.netProfit)}
+          </div>
+        </div>
+        <div className="bg-[#102850] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-bold text-white/80">Mode Workspace</div>
+            <div className="text-sm font-extrabold">{store.workspaceMode}</div>
+          </div>
+          <Link
+            href="/pos"
+            className="px-4 py-2 rounded-full bg-[#F07418] text-white text-xs font-extrabold hover:opacity-95 transition shrink-0"
+          >
+            Buka Kasir POS
+          </Link>
         </div>
       </div>
 
@@ -228,10 +266,21 @@ export default function MerchantOverviewClient({
                 className="px-5 py-3.5 flex items-center justify-between gap-3"
               >
                 <div>
-                  <div className="text-sm font-bold text-slate-900">
-                    {order.orderNumber} · {order.customerName}
+                  <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <span>
+                      {order.orderCode} · {order.customerName}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        order.channel === "POS"
+                          ? "bg-orange-100 text-orange-800"
+                          : "bg-sky-100 text-sky-800"
+                      }`}
+                    >
+                      {order.channel}
+                    </span>
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs font-medium text-slate-600">
                     {order.paymentMethod} · {formatDateTimeID(order.createdAt)}
                   </div>
                 </div>

@@ -27,11 +27,12 @@ export default async function DashboardOrdersPage() {
     <MerchantOrdersClient
       initialOrders={orders.map((o) => ({
         id: o.id,
-        orderNumber: o.orderNumber,
+        orderCode: o.orderCode,
+        channel: o.channel,
         customerName: o.customerName,
-        customerEmail: o.customerEmail,
-        customerPhone: o.customerPhone,
-        shippingAddress: o.shippingAddress,
+        customerEmail: o.customerEmail ?? "-",
+        customerPhone: o.customerPhone ?? "-",
+        shippingAddress: o.shippingAddress ?? "Transaksi Kasir POS",
         notes: o.notes,
         totalAmount: o.totalAmount,
         paymentMethod: o.paymentMethod,

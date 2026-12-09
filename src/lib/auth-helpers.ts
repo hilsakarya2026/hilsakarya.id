@@ -20,25 +20,35 @@ export async function requireSession() {
   return session;
 }
 
-export async function requireMasterAdmin() {
+export async function requireAdmin() {
   const session = await requireSession();
-  if (!session || session.user.role !== UserRole.MASTER_ADMIN) {
+  if (!session || session.user.role !== UserRole.ADMIN) {
     return null;
   }
   return session;
 }
 
-export async function requireStoreOwnerContext() {
+export const requireMasterAdmin = requireAdmin;
+
+export async function requireMerchantOrStaffContext() {
   const session = await requireSession();
   if (!session) {
     return null;
+  }
+
+  if (session.user.role === UserRole.STAFF) {
+    const staffUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      include: { staffStore: true },
+    });
+    return { session, store: staffUser?.staffStore ?? null };
   }
 
   let store = await prisma.store.findUnique({
     where: { ownerId: session.user.id },
   });
 
-  if (!store && session.user.role === UserRole.STORE_OWNER) {
+  if (!store && session.user.role === UserRole.MERCHANT) {
     store = await provisionDefaultStoreForUser({
       id: session.user.id,
       name: session.user.name,
@@ -51,3 +61,4 @@ export async function requireStoreOwnerContext() {
   return { session, store };
 }
 
+export const requireStoreOwnerContext = requireMerchantOrStaffContext;

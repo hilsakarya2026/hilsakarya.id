@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/providers/AuthProvider";
+import PwaRegister from "@/components/providers/PwaRegister";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -12,7 +13,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "HilsaKarya Indonesia",
   description:
-    "Bangun toko online dan etalase link-in-bio terpercaya untuk UMKM, kreator, dan brand retail Indonesia.",
+    "Bangun toko online, etalase link-in-bio, dan kasir POS offline-first terpercaya untuk UMKM Indonesia.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -23,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${plusJakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-slate-900">
+        <PwaRegister />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

@@ -13,8 +13,10 @@ import {
   Menu,
   Package,
   Palette,
+  ScanBarcode,
   ShoppingBag,
   Store,
+  Wallet,
   X,
 } from "lucide-react";
 
@@ -25,6 +27,7 @@ interface MerchantShellProps {
   storeSlug: string;
   themeColor: string;
   isVerified: boolean;
+  workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
   children: React.ReactNode;
 }
 
@@ -32,7 +35,8 @@ const navItems = [
   { href: "/dashboard", label: "Ringkasan Toko", icon: LayoutDashboard },
   { href: "/dashboard/products", label: "Produk & Katalog", icon: Package },
   { href: "/dashboard/orders", label: "Pesanan Masuk", icon: ShoppingBag },
-  { href: "/dashboard/settings", label: "Tampilan & Profil", icon: Palette },
+  { href: "/dashboard/finance", label: "Keuangan & Arus Kas", icon: Wallet },
+  { href: "/dashboard/settings", label: "Tampilan & Domain", icon: Palette },
 ];
 
 export default function MerchantShell({
@@ -42,6 +46,7 @@ export default function MerchantShell({
   storeSlug,
   themeColor,
   isVerified,
+  workspaceMode,
   children,
 }: MerchantShellProps) {
   const pathname = usePathname();
@@ -101,8 +106,8 @@ export default function MerchantShell({
               <BadgeCheck className="w-4 h-4 text-sky-500 shrink-0" />
             )}
           </div>
-          <div className="text-[11px] text-slate-400 truncate mt-0.5">
-            {userEmail}
+          <div className="text-[11px] font-medium text-slate-600 truncate mt-0.5">
+            {userEmail} · <span className="font-bold text-[#102850]">{workspaceMode}</span>
           </div>
         </div>
 
@@ -144,6 +149,14 @@ export default function MerchantShell({
           </button>
 
           <Link
+            href="/pos"
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-[#102850] text-white hover:opacity-95 shadow-xs"
+          >
+            <span>Buka Kasir POS</span>
+            <ScanBarcode className="w-3.5 h-3.5 text-[#F07418]" />
+          </Link>
+
+          <Link
             href={`/s/${storeSlug}`}
             target="_blank"
             className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs"
@@ -177,6 +190,14 @@ export default function MerchantShell({
           <div className="text-sm font-bold text-slate-700 hidden lg:block">
             Dashboard Merchant · <span className="text-slate-400">/s/{storeSlug}</span>
           </div>
+
+          <Link
+            href="/pos"
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-[#102850] text-white hover:opacity-95 shadow-xs"
+          >
+            <span>Buka Kasir POS</span>
+            <ScanBarcode className="w-3.5 h-3.5 text-[#F07418]" />
+          </Link>
 
           <Link
             href={`/s/${storeSlug}`}

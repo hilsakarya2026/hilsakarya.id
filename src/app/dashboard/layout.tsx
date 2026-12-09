@@ -16,8 +16,8 @@ export default async function DashboardLayout({
   }
 
   if (!ctx.store) {
-    // Master Admin visiting /dashboard without a store gets redirected to /master-admin
-    redirect("/master-admin");
+    // Admin visiting /dashboard without a store gets redirected to /admin
+    redirect("/admin");
   }
 
   const landingConfig = await getLandingConfig();
@@ -30,6 +30,7 @@ export default async function DashboardLayout({
       storeSlug={ctx.store.slug}
       themeColor={ctx.store.themeColor}
       isVerified={ctx.store.isVerified}
+      workspaceMode={ctx.store.workspaceMode}
     >
       {children}
     </MerchantShell>

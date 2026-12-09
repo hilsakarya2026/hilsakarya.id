@@ -1,5 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
-import type { UserRole } from "@prisma/client";
+import type { UserRole, WorkspaceMode } from "@prisma/client";
 
 if (process.env.AUTH_URL) {
   const cleaned = process.env.AUTH_URL.trim().replace(/^["']|["']$/g, "");
@@ -29,21 +29,23 @@ export const authConfig: NextAuthConfig = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user.role as UserRole) ?? "STORE_OWNER";
+        token.role = (user.role as UserRole) ?? "MERCHANT";
         token.storeId = user.storeId ?? null;
         token.storeSlug = user.storeSlug ?? null;
+        token.workspaceMode = (user.workspaceMode as WorkspaceMode | null) ?? null;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = (token.id as string) ?? "";
-        session.user.role = (token.role as UserRole) ?? "STORE_OWNER";
+        session.user.role = (token.role as UserRole) ?? "MERCHANT";
         session.user.storeId = (token.storeId as string | null) ?? null;
         session.user.storeSlug = (token.storeSlug as string | null) ?? null;
+        session.user.workspaceMode =
+          (token.workspaceMode as WorkspaceMode | null) ?? null;
       }
       return session;
     },
   },
 };
-

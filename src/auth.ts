@@ -3,7 +3,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
-import { UserRole } from "@prisma/client";
+import { UserRole, WorkspaceMode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
@@ -42,7 +42,10 @@ const providers: NextAuthConfig["providers"] = [
 
       const user = await prisma.user.findUnique({
         where: { email },
-        include: { store: { select: { id: true, slug: true } } },
+        include: {
+          store: { select: { id: true, slug: true, workspaceMode: true } },
+          staffStore: { select: { id: true, slug: true, workspaceMode: true } },
+        },
       });
 
       if (!user || !user.passwordHash) {
@@ -54,14 +57,17 @@ const providers: NextAuthConfig["providers"] = [
         return null;
       }
 
+      const activeStore = user.store ?? user.staffStore;
+
       return {
         id: user.id,
         name: user.name,
         email: user.email,
         image: user.image,
         role: user.role,
-        storeId: user.store?.id ?? null,
-        storeSlug: user.store?.slug ?? null,
+        storeId: activeStore?.id ?? null,
+        storeSlug: activeStore?.slug ?? null,
+        workspaceMode: activeStore?.workspaceMode ?? null,
       };
     },
   }),
@@ -88,7 +94,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         where: { id: user.id },
         select: { id: true, name: true, email: true, image: true, role: true },
       });
-      if (dbUser && dbUser.role === UserRole.STORE_OWNER) {
+      if (dbUser && dbUser.role === UserRole.MERCHANT) {
         await provisionDefaultStoreForUser(dbUser);
       }
     },
@@ -100,7 +106,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { id: user.id },
           select: { id: true, name: true, email: true, image: true, role: true },
         });
-        if (dbUser && dbUser.role === UserRole.STORE_OWNER) {
+        if (dbUser && dbUser.role === UserRole.MERCHANT) {
           await provisionDefaultStoreForUser(dbUser);
         }
       }
@@ -109,31 +115,38 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
-        token.role = (user.role as UserRole) ?? UserRole.STORE_OWNER;
+        token.role = (user.role as UserRole) ?? UserRole.MERCHANT;
         token.storeId = user.storeId ?? null;
         token.storeSlug = user.storeSlug ?? null;
+        token.workspaceMode =
+          (user.workspaceMode as WorkspaceMode | null) ?? null;
       }
 
-      // Sync latest role and store details from DB on sign-in, session update, or missing storeSlug for STORE_OWNER
       if (
         token.id &&
         (user ||
           trigger === "update" ||
-          (token.role === UserRole.STORE_OWNER && !token.storeSlug))
+          (token.role === UserRole.MERCHANT && !token.storeSlug))
       ) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          include: { store: { select: { id: true, slug: true } } },
+          include: {
+            store: { select: { id: true, slug: true, workspaceMode: true } },
+            staffStore: { select: { id: true, slug: true, workspaceMode: true } },
+          },
         });
         if (dbUser) {
           token.role = dbUser.role;
-          if (dbUser.role === UserRole.STORE_OWNER && !dbUser.store) {
+          if (dbUser.role === UserRole.MERCHANT && !dbUser.store) {
             const provisioned = await provisionDefaultStoreForUser(dbUser);
             token.storeId = provisioned?.id ?? null;
             token.storeSlug = provisioned?.slug ?? null;
+            token.workspaceMode = provisioned?.workspaceMode ?? null;
           } else {
-            token.storeId = dbUser.store?.id ?? null;
-            token.storeSlug = dbUser.store?.slug ?? null;
+            const activeStore = dbUser.store ?? dbUser.staffStore;
+            token.storeId = activeStore?.id ?? null;
+            token.storeSlug = activeStore?.slug ?? null;
+            token.workspaceMode = activeStore?.workspaceMode ?? null;
           }
         }
       }
@@ -142,12 +155,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = (token.id as string) ?? "";
-        session.user.role = (token.role as UserRole) ?? UserRole.STORE_OWNER;
+        session.user.role = (token.role as UserRole) ?? UserRole.MERCHANT;
         session.user.storeId = (token.storeId as string | null) ?? null;
         session.user.storeSlug = (token.storeSlug as string | null) ?? null;
+        session.user.workspaceMode =
+          (token.workspaceMode as WorkspaceMode | null) ?? null;
       }
       return session;
     },
   },
 });
-

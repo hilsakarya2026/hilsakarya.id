@@ -1,5 +1,5 @@
 import type { DefaultSession } from "next-auth";
-import type { UserRole } from "@prisma/client";
+import type { UserRole, WorkspaceMode } from "@prisma/client";
 
 declare module "next-auth" {
   interface Session {
@@ -8,6 +8,7 @@ declare module "next-auth" {
       role: UserRole;
       storeId: string | null;
       storeSlug: string | null;
+      workspaceMode: WorkspaceMode | null;
     } & DefaultSession["user"];
   }
 
@@ -15,6 +16,6 @@ declare module "next-auth" {
     role?: UserRole;
     storeId?: string | null;
     storeSlug?: string | null;
+    workspaceMode?: WorkspaceMode | null;
   }
 }
-

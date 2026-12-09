@@ -20,6 +20,10 @@ export interface AdminStoreItem {
   themeColor: string;
   isVerified: boolean;
   isActive: boolean;
+  isPublished: boolean;
+  plan: "FREE" | "PRO";
+  workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
+  customDomain: string | null;
   ownerName: string;
   ownerEmail: string;
   productCount: number;
@@ -60,8 +64,8 @@ export default function MasterStoresClient({
 
   async function toggleField(
     id: string,
-    field: "isVerified" | "isActive",
-    nextValue: boolean
+    field: "isVerified" | "isActive" | "isPublished" | "plan",
+    nextValue: boolean | "FREE" | "PRO"
   ) {
     setBusyId(id);
     try {
@@ -142,8 +146,9 @@ export default function MasterStoresClient({
                           <BadgeCheck className="w-4 h-4 text-sky-500 shrink-0" />
                         )}
                       </div>
-                      <div className="text-xs text-slate-400">
-                        /s/{store.slug}
+                      <div className="text-xs font-medium text-slate-600">
+                        /s/{store.slug} · {store.workspaceMode}
+                        {store.customDomain ? ` · ${store.customDomain}` : ""}
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
@@ -173,6 +178,25 @@ export default function MasterStoresClient({
                     </td>
                     <td className="py-3.5 px-5">
                       <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={busyId === store.id}
+                          onClick={() =>
+                            toggleField(
+                              store.id,
+                              "plan",
+                              store.plan === "PRO" ? "FREE" : "PRO"
+                            )
+                          }
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold border transition-colors cursor-pointer ${
+                            store.plan === "PRO"
+                              ? "bg-[#102850] border-[#102850] text-white"
+                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          <span>{store.plan}</span>
+                        </button>
+
                         <button
                           type="button"
                           disabled={busyId === store.id}

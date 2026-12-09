@@ -7,7 +7,8 @@ import { formatDateTimeID, formatRupiah } from "@/lib/format";
 
 export interface MerchantOrderItem {
   id: string;
-  orderNumber: string;
+  orderCode: string;
+  channel: "ONLINE" | "POS";
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -26,10 +27,8 @@ export interface MerchantOrderItem {
 }
 
 const STATUS_OPTIONS = [
-  "PENDING",
-  "PAID",
-  "PROCESSING",
-  "SHIPPED",
+  "PENDING_PAYMENT",
+  "CONFIRMED",
   "COMPLETED",
   "CANCELLED",
 ] as const;
@@ -96,10 +95,19 @@ export default function MerchantOrdersClient({
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
-                  <div className="text-sm font-extrabold text-slate-900">
-                    {order.orderNumber}
+                  <div className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <span>{order.orderCode}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        order.channel === "POS"
+                          ? "bg-orange-100 text-orange-800"
+                          : "bg-sky-100 text-sky-800"
+                      }`}
+                    >
+                      {order.channel}
+                    </span>
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs font-medium text-slate-600">
                     {formatDateTimeID(order.createdAt)} · Metode:{" "}
                     <span className="font-bold text-slate-600">
                       {order.paymentMethod}

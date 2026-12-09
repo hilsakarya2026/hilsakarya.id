@@ -7,6 +7,10 @@ import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 const patchProductSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().max(1000).nullable().optional(),
+  sku: z.string().trim().max(60).nullable().optional(),
+  barcode: z.string().trim().max(64).nullable().optional(),
+  rackLocation: z.string().trim().max(60).nullable().optional(),
+  costPrice: z.number().int().min(0).optional(),
   price: z.number().int().min(0).optional(),
   stock: z.number().int().min(0).optional(),
   category: z.string().trim().min(1).max(50).optional(),
@@ -41,6 +45,7 @@ export async function PATCH(
     const body = await req.json();
     const parsed = patchProductSchema.safeParse({
       ...body,
+      ...(body.costPrice !== undefined ? { costPrice: Number(body.costPrice) } : {}),
       ...(body.price !== undefined ? { price: Number(body.price) } : {}),
       ...(body.stock !== undefined ? { stock: Number(body.stock) } : {}),
       ...(body.sortOrder !== undefined

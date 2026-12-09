@@ -31,7 +31,7 @@ export default async function StorefrontPage({
     notFound();
   }
 
-  if (!store.isActive) {
+  if (!store.isActive || !store.isPublished || !store.isStorefrontPublic) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-lg border border-slate-200 space-y-4">
@@ -39,15 +39,15 @@ export default async function StorefrontPage({
             <ShieldAlert className="w-7 h-7" />
           </div>
           <h1 className="text-xl font-extrabold text-slate-900">
-            Toko Sedang Dinonaktifkan
+            Toko Sedang Tidak Dipublikasikan
           </h1>
-          <p className="text-sm text-slate-600">
-            Etalase <span className="font-bold">{store.name}</span> saat ini
-            sedang tidak aktif sementara waktu.
+          <p className="text-sm text-slate-600 font-medium">
+            Etalase <span className="font-bold text-slate-900">{store.name}</span> saat ini
+            sedang nonaktif atau menggunakan mode kasir internal.
           </p>
           <Link
             href="/"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-red-600 text-white text-sm font-bold"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#102850] text-white text-sm font-bold hover:opacity-95 transition"
           >
             Kembali ke {landingConfig.platformName}
           </Link>

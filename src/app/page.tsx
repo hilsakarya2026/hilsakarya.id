@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  ExternalLink,
   MessageCircle,
   Music2,
   ShieldAlert,
@@ -13,8 +12,8 @@ import {
 } from "lucide-react";
 import { getSafeSession } from "@/lib/auth-helpers";
 import { getLandingConfig, getShowcaseData } from "@/lib/landing";
-import { formatRupiah } from "@/lib/format";
 import LandingNavbar from "@/components/landing/LandingNavbar";
+import LandingDirectoryClient from "@/components/landing/LandingDirectoryClient";
 import { InitialSplashLoader } from "@/components/landing/BirdLoading";
 import {
   CultureSection,
@@ -53,9 +52,11 @@ export default async function HomePage() {
   const firstStoreSlug = showcase.stores[0]?.slug;
 
   const primaryCtaHref =
-    userRole === "MASTER_ADMIN"
-      ? "/master-admin"
-      : userRole === "STORE_OWNER"
+    userRole === "ADMIN"
+      ? "/admin"
+      : userRole === "STAFF"
+      ? "/pos"
+      : userRole === "MERCHANT"
       ? "/dashboard"
       : "/login";
 
@@ -522,146 +523,12 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {showcase.stores.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {showcase.stores.map((store) => (
-                  <Link
-                    key={store.id}
-                    href={`/s/${store.slug}`}
-                    className="group bg-white rounded-3xl border border-slate-200 hover:border-orange-300 overflow-hidden shadow-xs hover:shadow-xl transition-all flex flex-col"
-                  >
-                    <div className="h-32 bg-slate-100 relative overflow-hidden">
-                      {store.bannerUrl ? (
-                        <img
-                          src={store.bannerUrl}
-                          alt={store.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div
-                          className="w-full h-full opacity-90"
-                          style={{ backgroundColor: store.themeColor }}
-                        />
-                      )}
-                    </div>
-                    <div className="p-5 pt-0 flex-1 flex flex-col">
-                      <div className="flex items-end justify-between -mt-8 mb-3 relative z-10">
-                        <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-md border border-slate-100 overflow-hidden">
-                          {store.logoUrl ? (
-                            <img
-                              src={store.logoUrl}
-                              alt={store.name}
-                              className="w-full h-full object-cover rounded-xl"
-                            />
-                          ) : (
-                            <div
-                              className="w-full h-full rounded-xl flex items-center justify-center text-white font-bold text-lg"
-                              style={{ backgroundColor: store.themeColor }}
-                            >
-                              {store.name.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
-                          {store._count.products} Produk
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-lg font-extrabold text-slate-900 group-hover:text-[#F07418] transition-colors truncate">
-                          {store.name}
-                        </h3>
-                        {store.isVerified && (
-                          <BadgeCheck
-                            className="w-5 h-5 shrink-0 text-sky-500"
-                            aria-label="Verified Merchant"
-                          />
-                        )}
-                      </div>
-                      <p className="text-xs font-medium text-slate-400 mb-2">
-                        /s/{store.slug}
-                      </p>
-                      <p className="text-sm text-slate-600 line-clamp-2 flex-1">
-                        {store.bio ||
-                          "Kunjungi etalase resmi untuk melihat katalog produk terbaru."}
-                      </p>
-
-                      <div
-                        className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold"
-                        style={{ color: primaryColor }}
-                      >
-                        <span>Kunjungi Toko</span>
-                        <ExternalLink className="w-4 h-4" />
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-3xl border-2 border-dashed border-slate-200 p-10 text-center bg-white">
-                <Store className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-                <p className="text-sm font-semibold text-slate-700">
-                  Belum ada toko aktif yang tampil. Jadilah merchant pertama
-                  atau jalankan seed database!
-                </p>
-              </div>
-            )}
-
-            {showcase.products.length > 0 && (
-              <div id="produk-pilihan" className="mt-14">
-                <h3 className="text-xl font-extrabold text-slate-900 mb-6">
-                  Produk Pilihan Lintas Toko
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  {showcase.products.map((product) => (
-                    <Link
-                      key={product.id}
-                      href={`/s/${product.store.slug}`}
-                      className="group bg-white rounded-2xl border border-slate-200 hover:border-orange-300 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col"
-                    >
-                      <div className="aspect-square bg-slate-100 relative overflow-hidden">
-                        {product.imageUrl ? (
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-slate-300">
-                            <ShoppingBag className="w-10 h-10" />
-                          </div>
-                        )}
-                        {product.badge && (
-                          <span
-                            className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold text-white shadow-sm"
-                            style={{ backgroundColor: ACCENT_ORANGE }}
-                          >
-                            {product.badge}
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-3.5 flex-1 flex flex-col">
-                        <div className="text-[11px] font-semibold text-slate-400 truncate flex items-center gap-1">
-                          <span>{product.store.name}</span>
-                          {product.store.isVerified && (
-                            <BadgeCheck className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                          )}
-                        </div>
-                        <h4 className="mt-1 text-sm font-bold text-slate-900 line-clamp-2 flex-1">
-                          {product.name}
-                        </h4>
-                        <div
-                          className="mt-2 text-sm sm:text-base font-extrabold"
-                          style={{ color: primaryColor }}
-                        >
-                          {formatRupiah(product.price)}
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            <LandingDirectoryClient
+              stores={showcase.stores}
+              products={showcase.products}
+              primaryColor={primaryColor}
+              primaryCtaHref={primaryCtaHref}
+            />
           </div>
         </section>
 

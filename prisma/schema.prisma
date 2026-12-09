@@ -10,8 +10,20 @@ datasource db {
 }
 
 enum UserRole {
-  MASTER_ADMIN
-  STORE_OWNER
+  ADMIN
+  MERCHANT
+  STAFF
+}
+
+enum WorkspaceMode {
+  STOREFRONT
+  POS
+  HYBRID
+}
+
+enum StorePlan {
+  FREE
+  PRO
 }
 
 enum StoreLayoutStyle {
@@ -19,34 +31,50 @@ enum StoreLayoutStyle {
   RETAIL_GRID
 }
 
+enum OrderChannel {
+  ONLINE
+  POS
+}
+
 enum PaymentMethod {
+  CASH
   QRIS
-  BANK_TRANSFER
+  TRANSFER
   COD
 }
 
 enum OrderStatus {
-  PENDING
-  PAID
-  PROCESSING
-  SHIPPED
+  PENDING_PAYMENT
+  CONFIRMED
   COMPLETED
   CANCELLED
 }
 
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
 model User {
-  id            String    @id @default(cuid())
+  id            String       @id @default(cuid())
   name          String?
-  email         String    @unique
+  email         String       @unique
   emailVerified DateTime?
   image         String?
   passwordHash  String?
-  role          UserRole  @default(STORE_OWNER)
+  role          UserRole     @default(MERCHANT)
+  staffStoreId  String?
+  staffStore    Store?       @relation("StoreStaff", fields: [staffStoreId], references: [id], onDelete: SetNull)
   accounts      Account[]
   sessions      Session[]
-  store         Store?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  store         Store?       @relation("StoreOwner")
+  shifts        CashShift[]
+  opnames       StockOpname[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([role])
+  @@index([staffStoreId])
 }
 
 model Account {
@@ -89,67 +117,93 @@ model VerificationToken {
 }
 
 model Store {
-  id             String           @id @default(cuid())
-  ownerId        String           @unique
-  owner          User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  name           String
-  slug           String           @unique
-  bio            String?
-  logoUrl        String?
-  bannerUrl      String?
-  themeColor     String           @default("#E60012")
-  layoutStyle    StoreLayoutStyle @default(LINK_BIO_MOBILE)
-  isVerified     Boolean          @default(false)
-  isActive       Boolean          @default(true)
-  whatsappNumber String?
-  products       Product[]
-  orders         Order[]
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id                 String           @id @default(cuid())
+  ownerId            String           @unique
+  owner              User             @relation("StoreOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  staff              User[]           @relation("StoreStaff")
+  name               String
+  slug               String           @unique
+  bio                String?
+  logoUrl            String?
+  bannerUrl          String?
+  themeColor         String           @default("#F07418")
+  layoutStyle        StoreLayoutStyle @default(LINK_BIO_MOBILE)
+  workspaceMode      WorkspaceMode    @default(HYBRID)
+  plan               StorePlan        @default(FREE)
+  customDomain       String?          @unique
+  themeConfig        Json?
+  isPublished        Boolean          @default(true)
+  isStorefrontPublic Boolean          @default(true)
+  isVerified         Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  whatsappNumber     String?
+  products           Product[]
+  orders             Order[]
+  expenses           Expense[]
+  shifts             CashShift[]
+  opnames            StockOpname[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
-  @@index([isActive, isVerified])
+  @@index([isActive, isPublished, isStorefrontPublic])
+  @@index([isVerified])
 }
 
 model Product {
-  id          String      @id @default(cuid())
-  storeId     String
-  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  name        String
-  slug        String
-  description String?
-  price       Int
-  stock       Int         @default(0)
-  category    String      @default("Umum")
-  imageUrl    String?
-  badge       String?
-  isActive    Boolean     @default(true)
-  sortOrder   Int         @default(0)
-  orderItems  OrderItem[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id           String            @id @default(cuid())
+  storeId      String
+  store        Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name         String
+  slug         String
+  sku          String?
+  barcode      String?
+  rackLocation String?
+  description  String?
+  costPrice    Int               @default(0)
+  price        Int
+  stock        Int               @default(0)
+  category     String            @default("Umum")
+  imageUrl     String?
+  badge        String?
+  isActive     Boolean           @default(true)
+  sortOrder    Int               @default(0)
+  orderItems   OrderItem[]
+  opnameItems  StockOpnameItem[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@unique([storeId, slug])
   @@index([storeId, isActive])
+  @@index([storeId, barcode])
+  @@index([storeId, sku])
 }
 
 model Order {
   id              String        @id @default(cuid())
-  orderNumber     String        @unique
+  orderCode       String        @unique
   storeId         String
   store           Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customerName    String
-  customerEmail   String
-  customerPhone   String
-  shippingAddress String
+  channel         OrderChannel  @default(ONLINE)
+  customerName    String        @default("Pelanggan Kasir")
+  customerEmail   String?
+  customerPhone   String?
+  shippingAddress String?
   notes           String?
   totalAmount     Int
+  cashReceived    Int?
+  changeAmount    Int?
+  offlineId       String?       @unique
+  shiftId         String?
+  shift           CashShift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
   paymentMethod   PaymentMethod @default(QRIS)
-  status          OrderStatus   @default(PENDING)
+  status          OrderStatus   @default(PENDING_PAYMENT)
   items           OrderItem[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@index([storeId, status])
+  @@index([storeId, channel])
+  @@index([shiftId])
 }
 
 model OrderItem {
@@ -160,14 +214,81 @@ model OrderItem {
   product         Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity        Int
   priceAtPurchase Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Expense {
+  id         String   @id @default(cuid())
+  storeId    String
+  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  title      String
+  category   String   @default("Operasional")
+  amount     Int
+  notes      String?
+  incurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([storeId, incurredAt])
+}
+
+model CashShift {
+  id           String      @id @default(cuid())
+  storeId      String
+  store        Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  cashierId    String
+  cashier      User        @relation(fields: [cashierId], references: [id], onDelete: Cascade)
+  openingCash  Int         @default(0)
+  closingCash  Int?
+  expectedCash Int?
+  cashSales    Int         @default(0)
+  nonCashSales Int         @default(0)
+  cashIn       Int         @default(0)
+  cashOut      Int         @default(0)
+  notes        String?
+  status       ShiftStatus @default(OPEN)
+  orders       Order[]
+  openedAt     DateTime    @default(now())
+  closedAt     DateTime?
+
+  @@index([storeId, status])
+  @@index([cashierId])
+}
+
+model StockOpname {
+  id          String            @id @default(cuid())
+  storeId     String
+  store       Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  conductedBy String
+  user        User              @relation(fields: [conductedBy], references: [id], onDelete: Cascade)
+  notes       String?
+  items       StockOpnameItem[]
+  createdAt   DateTime          @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+model StockOpnameItem {
+  id            String      @id @default(cuid())
+  opnameId      String
+  opname        StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  systemStock   Int
+  physicalStock Int
+  difference    Int
+
+  @@index([opnameId])
+  @@index([productId])
 }
 
 model LandingConfig {
   id                     String   @id @default("main")
   platformName           String   @default("HilsaKarya.id")
   logoUrl                String?
-  primaryColor           String   @default("#E60012")
-  secondaryColor         String   @default("#FFF5F5")
+  primaryColor           String   @default("#102850")
+  secondaryColor         String   @default("#FFFFFF")
   heroTitle              String
   heroSubtitle           String
   heroImageUrl           String?
@@ -191,4 +312,3 @@ model LandingConfig {
   copyrightText          String
   updatedAt              DateTime @updatedAt
 }
-

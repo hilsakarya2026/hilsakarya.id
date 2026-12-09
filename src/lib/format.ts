@@ -14,12 +14,14 @@ export function formatDateTimeID(date: Date | string): string {
   }).format(d);
 }
 
-export function generateOrderNumber(): string {
+export function generateOrderCode(): string {
   const now = new Date();
-  const y = now.getFullYear().toString().slice(-2);
+  const y = now.getFullYear().toString();
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
-  const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `HK-${y}${m}${d}-${rand}`;
 }
+
+export const generateOrderNumber = generateOrderCode;
 

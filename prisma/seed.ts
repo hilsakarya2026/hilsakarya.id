@@ -1,6 +1,16 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaClient, UserRole, StoreLayoutStyle, OrderStatus, PaymentMethod } from "@prisma/client";
+import {
+  PrismaClient,
+  UserRole,
+  WorkspaceMode,
+  StorePlan,
+  StoreLayoutStyle,
+  OrderChannel,
+  OrderStatus,
+  PaymentMethod,
+  ShiftStatus,
+} from "@prisma/client";
 import { DEFAULT_LANDING_CONFIG } from "../src/lib/defaults";
 
 const prisma = new PrismaClient();
@@ -67,19 +77,19 @@ async function main() {
     },
   });
 
-  // 2. Seed dedicated MASTER_ADMIN accounts
+  // 2. Seed ADMIN users
   const adminPasswordHash = await bcrypt.hash("Admin123!", 12);
   await prisma.user.upsert({
     where: { email: "admin@platform.com" },
     update: {
-      name: "Master Admin HilsaKarya",
-      role: UserRole.MASTER_ADMIN,
+      name: "Admin Platform HilsaKarya",
+      role: UserRole.ADMIN,
       passwordHash: adminPasswordHash,
     },
     create: {
-      name: "Master Admin HilsaKarya",
+      name: "Admin Platform HilsaKarya",
       email: "admin@platform.com",
-      role: UserRole.MASTER_ADMIN,
+      role: UserRole.ADMIN,
       passwordHash: adminPasswordHash,
       emailVerified: new Date(),
     },
@@ -89,32 +99,32 @@ async function main() {
   await prisma.user.upsert({
     where: { email: "master@hilsakarya.id" },
     update: {
-      name: "Owner Master Admin",
-      role: UserRole.MASTER_ADMIN,
+      name: "Owner Admin HilsaKarya",
+      role: UserRole.ADMIN,
       passwordHash: masterPasswordHash,
     },
     create: {
-      name: "Owner Master Admin",
+      name: "Owner Admin HilsaKarya",
       email: "master@hilsakarya.id",
-      role: UserRole.MASTER_ADMIN,
+      role: UserRole.ADMIN,
       passwordHash: masterPasswordHash,
       emailVerified: new Date(),
     },
   });
 
-  // 3. Seed Demo Store Owner 1: Kedai Matcha & Boba Nusantara
+  // 3. Seed Demo MERCHANT 1: Kedai Segar Nusantara (HYBRID + PRO)
   const owner1PasswordHash = await bcrypt.hash("Merchant123!", 12);
   const owner1 = await prisma.user.upsert({
     where: { email: "boba@hilsakarya.id" },
     update: {
       name: "Raka Pratama",
-      role: UserRole.STORE_OWNER,
+      role: UserRole.MERCHANT,
       passwordHash: owner1PasswordHash,
     },
     create: {
       name: "Raka Pratama",
       email: "boba@hilsakarya.id",
-      role: UserRole.STORE_OWNER,
+      role: UserRole.MERCHANT,
       passwordHash: owner1PasswordHash,
       emailVerified: new Date(),
     },
@@ -122,7 +132,12 @@ async function main() {
 
   const store1 = await prisma.store.upsert({
     where: { ownerId: owner1.id },
-    update: {},
+    update: {
+      workspaceMode: WorkspaceMode.HYBRID,
+      plan: StorePlan.PRO,
+      isPublished: true,
+      isStorefrontPublic: true,
+    },
     create: {
       ownerId: owner1.id,
       name: "Kedai Segar Nusantara",
@@ -132,11 +147,35 @@ async function main() {
         "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80",
       bannerUrl:
         "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=1200&q=80",
-      themeColor: "#E60012",
+      themeColor: "#F07418",
       layoutStyle: StoreLayoutStyle.LINK_BIO_MOBILE,
+      workspaceMode: WorkspaceMode.HYBRID,
+      plan: StorePlan.PRO,
+      isPublished: true,
+      isStorefrontPublic: true,
       isVerified: true,
       isActive: true,
       whatsappNumber: "6281234567890",
+    },
+  });
+
+  // Seed STAFF cashier for store1
+  const staffPasswordHash = await bcrypt.hash("Kasir123!", 12);
+  await prisma.user.upsert({
+    where: { email: "kasir@hilsakarya.id" },
+    update: {
+      name: "Kasir Kedai Segar",
+      role: UserRole.STAFF,
+      staffStoreId: store1.id,
+      passwordHash: staffPasswordHash,
+    },
+    create: {
+      name: "Kasir Kedai Segar",
+      email: "kasir@hilsakarya.id",
+      role: UserRole.STAFF,
+      staffStoreId: store1.id,
+      passwordHash: staffPasswordHash,
+      emailVerified: new Date(),
     },
   });
 
@@ -144,8 +183,12 @@ async function main() {
     {
       name: "Boba Sundae Signature",
       slug: "boba-sundae-signature",
+      sku: "KSN-001",
+      barcode: "8991001000011",
+      rackLocation: "Rak A1 - Dingin",
       description:
         "Es krim vanila lembut dengan topping boba brown sugar hangat dan saus karamel khas.",
+      costPrice: 9500,
       price: 18000,
       stock: 48,
       category: "Es Krim & Sundae",
@@ -157,8 +200,12 @@ async function main() {
     {
       name: "Fresh Squeezed Lemonade",
       slug: "fresh-squeezed-lemonade",
+      sku: "KSN-002",
+      barcode: "8991001000028",
+      rackLocation: "Rak B1 - Minuman",
       description:
         "Perasan lemon segar ukuran jumbo dengan es kristal dingin yang menyegarkan hari Anda.",
+      costPrice: 5500,
       price: 12000,
       stock: 75,
       category: "Minuman Segar",
@@ -170,8 +217,12 @@ async function main() {
     {
       name: "Matcha Creamy Milk Tea",
       slug: "matcha-creamy-milk-tea",
+      sku: "KSN-003",
+      barcode: "8991001000035",
+      rackLocation: "Rak B2 - Milk Tea",
       description:
         "Perpaduan teh hijau Uji Jepang autentik dan susu segar creamy dengan pilihan level gula.",
+      costPrice: 11000,
       price: 22000,
       stock: 30,
       category: "Milk Tea",
@@ -183,8 +234,12 @@ async function main() {
     {
       name: "Paket Rame 4 Cup Mix",
       slug: "paket-rame-4-cup-mix",
+      sku: "KSN-004",
+      barcode: "8991001000042",
+      rackLocation: "Etalase Promo",
       description:
         "Paket hemat 4 cup pilihan menu favorit untuk dinikmati bersama teman dan keluarga.",
+      costPrice: 32000,
       price: 62000,
       stock: 20,
       category: "Paket Hemat",
@@ -198,7 +253,12 @@ async function main() {
   for (const prod of store1Products) {
     await prisma.product.upsert({
       where: { storeId_slug: { storeId: store1.id, slug: prod.slug } },
-      update: {},
+      update: {
+        sku: prod.sku,
+        barcode: prod.barcode,
+        rackLocation: prod.rackLocation,
+        costPrice: prod.costPrice,
+      },
       create: {
         storeId: store1.id,
         ...prod,
@@ -206,19 +266,19 @@ async function main() {
     });
   }
 
-  // 4. Seed Demo Store Owner 2: Studio Kriya & Lifestyle
+  // 4. Seed Demo MERCHANT 2: Kriya Lokal Studio
   const owner2PasswordHash = await bcrypt.hash("Merchant123!", 12);
   const owner2 = await prisma.user.upsert({
     where: { email: "kriya@hilsakarya.id" },
     update: {
       name: "Siti Aminah",
-      role: UserRole.STORE_OWNER,
+      role: UserRole.MERCHANT,
       passwordHash: owner2PasswordHash,
     },
     create: {
       name: "Siti Aminah",
       email: "kriya@hilsakarya.id",
-      role: UserRole.STORE_OWNER,
+      role: UserRole.MERCHANT,
       passwordHash: owner2PasswordHash,
       emailVerified: new Date(),
     },
@@ -226,7 +286,11 @@ async function main() {
 
   const store2 = await prisma.store.upsert({
     where: { ownerId: owner2.id },
-    update: {},
+    update: {
+      workspaceMode: WorkspaceMode.STOREFRONT,
+      isPublished: true,
+      isStorefrontPublic: true,
+    },
     create: {
       ownerId: owner2.id,
       name: "Kriya Lokal Studio",
@@ -236,8 +300,12 @@ async function main() {
         "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80",
       bannerUrl:
         "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
-      themeColor: "#D90429",
+      themeColor: "#102850",
       layoutStyle: StoreLayoutStyle.RETAIL_GRID,
+      workspaceMode: WorkspaceMode.STOREFRONT,
+      plan: StorePlan.FREE,
+      isPublished: true,
+      isStorefrontPublic: true,
       isVerified: true,
       isActive: true,
       whatsappNumber: "6289876543210",
@@ -248,8 +316,12 @@ async function main() {
     {
       name: "Tumbler Thermal Merah 500ml",
       slug: "tumbler-thermal-merah-500ml",
+      sku: "KLS-101",
+      barcode: "8992002000101",
+      rackLocation: "Rak Display C1",
       description:
         "Botol minum stainless steel tahan panas dan dingin hingga 12 jam dengan finishing matte.",
+      costPrice: 75000,
       price: 129000,
       stock: 35,
       category: "Drinkware",
@@ -261,8 +333,12 @@ async function main() {
     {
       name: "Totebag Kanvas Premium",
       slug: "totebag-kanvas-premium",
+      sku: "KLS-102",
+      barcode: "8992002000102",
+      rackLocation: "Rak Display C2",
       description:
         "Tas belanja kanvas tebal 12oz dengan saku laptop internal dan jahitan ganda yang kuat.",
+      costPrice: 48000,
       price: 89000,
       stock: 50,
       category: "Tas & Aksesoris",
@@ -274,8 +350,12 @@ async function main() {
     {
       name: "Paket Hampers Kopi & Mug",
       slug: "paket-hampers-kopi-mug",
+      sku: "KLS-103",
+      barcode: "8992002000103",
+      rackLocation: "Rak Eksklusif D1",
       description:
         "Set kado eksklusif berisi mug keramik artisan dan kopi arabika Gayo 200gr.",
+      costPrice: 110000,
       price: 175000,
       stock: 15,
       category: "Hampers",
@@ -289,7 +369,12 @@ async function main() {
   for (const prod of store2Products) {
     await prisma.product.upsert({
       where: { storeId_slug: { storeId: store2.id, slug: prod.slug } },
-      update: {},
+      update: {
+        sku: prod.sku,
+        barcode: prod.barcode,
+        rackLocation: prod.rackLocation,
+        costPrice: prod.costPrice,
+      },
       create: {
         storeId: store2.id,
         ...prod,
@@ -297,7 +382,7 @@ async function main() {
     });
   }
 
-  // 5. Seed Sample Orders if none exist yet
+  // 5. Seed Sample Orders, Expenses, and Open CashShift if none exist
   const existingOrderCount = await prisma.order.count();
   if (existingOrderCount === 0) {
     const firstProd = await prisma.product.findFirst({
@@ -310,15 +395,15 @@ async function main() {
     if (firstProd) {
       await prisma.order.create({
         data: {
-          orderNumber: "HK-261207-DEMO1",
+          orderCode: "HK-20261209-DEMO1",
           storeId: store1.id,
+          channel: OrderChannel.POS,
           customerName: "Budi Santoso",
-          customerEmail: "budi.santoso@example.com",
           customerPhone: "081299887766",
-          shippingAddress: "Jl. Kemang Raya No. 18, Jakarta Selatan",
-          notes: "Tolong pisahkan es batu",
           totalAmount: firstProd.price * 2,
-          paymentMethod: PaymentMethod.QRIS,
+          cashReceived: 50000,
+          changeAmount: 50000 - firstProd.price * 2,
+          paymentMethod: PaymentMethod.CASH,
           status: OrderStatus.COMPLETED,
           items: {
             create: [
@@ -336,16 +421,17 @@ async function main() {
     if (secondProd) {
       await prisma.order.create({
         data: {
-          orderNumber: "HK-261207-DEMO2",
+          orderCode: "HK-20261209-DEMO2",
           storeId: store2.id,
+          channel: OrderChannel.ONLINE,
           customerName: "Nadia Putri",
           customerEmail: "nadia.putri@example.com",
           customerPhone: "081355443322",
           shippingAddress: "Jl. Dago Pakar No. 7, Bandung",
           notes: "Kemas rapi untuk kado",
           totalAmount: secondProd.price,
-          paymentMethod: PaymentMethod.BANK_TRANSFER,
-          status: OrderStatus.PAID,
+          paymentMethod: PaymentMethod.TRANSFER,
+          status: OrderStatus.PENDING_PAYMENT,
           items: {
             create: [
               {
@@ -360,6 +446,33 @@ async function main() {
     }
   }
 
+  const existingExpenseCount = await prisma.expense.count();
+  if (existingExpenseCount === 0) {
+    await prisma.expense.create({
+      data: {
+        storeId: store1.id,
+        title: "Pembelian Es Kristal & Susu Harian",
+        category: "Bahan Baku",
+        amount: 185000,
+        notes: "Restock pagi",
+      },
+    });
+  }
+
+  const existingShiftCount = await prisma.cashShift.count();
+  if (existingShiftCount === 0) {
+    await prisma.cashShift.create({
+      data: {
+        storeId: store1.id,
+        cashierId: owner1.id,
+        openingCash: 300000,
+        cashSales: 36000,
+        status: ShiftStatus.OPEN,
+        notes: "Shift Pagi",
+      },
+    });
+  }
+
   console.log("Seeding completed successfully.");
 }
 
@@ -371,4 +484,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

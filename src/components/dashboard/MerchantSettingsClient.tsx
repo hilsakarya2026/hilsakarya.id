@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   ExternalLink,
+  Globe,
   LayoutGrid,
   Save,
   Smartphone,
+  Trash2,
 } from "lucide-react";
 import { slugify } from "@/lib/slug-client";
 
@@ -20,6 +22,11 @@ interface StoreSettingsData {
   themeColor: string;
   layoutStyle: "LINK_BIO_MOBILE" | "RETAIL_GRID";
   whatsappNumber: string;
+  workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
+  isPublished: boolean;
+  isStorefrontPublic: boolean;
+  plan: "FREE" | "PRO";
+  customDomain: string;
 }
 
 export default function MerchantSettingsClient({
@@ -34,6 +41,81 @@ export default function MerchantSettingsClient({
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const [domainInput, setDomainInput] = useState(initialStore.customDomain);
+  const [domainSaving, setDomainSaving] = useState(false);
+  const [domainInfo, setDomainInfo] = useState<{
+    customDomain: string | null;
+    verified: boolean;
+    dnsGuide: { type: string; name: string; value: string; notes: string } | null;
+  } | null>(null);
+  const [domainMsg, setDomainMsg] = useState<string | null>(null);
+
+  async function handleSaveDomain(e: React.FormEvent) {
+    e.preventDefault();
+    setDomainSaving(true);
+    setDomainMsg(null);
+    try {
+      const res = await fetch("/api/domains", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: domainInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDomainMsg(data.error || "Gagal menyimpan custom domain.");
+      } else {
+        setDomainInfo({
+          customDomain: data.customDomain,
+          verified: data.verified,
+          dnsGuide: data.dnsGuide,
+        });
+        setDomainMsg("Custom domain berhasil disimpan! Silakan atur DNS di bawah.");
+        router.refresh();
+      }
+    } catch {
+      setDomainMsg("Gangguan jaringan saat mendaftarkan domain.");
+    } finally {
+      setDomainSaving(false);
+    }
+  }
+
+  async function handleCheckDomain() {
+    setDomainSaving(true);
+    setDomainMsg(null);
+    try {
+      const res = await fetch("/api/domains");
+      const data = await res.json();
+      if (res.ok) {
+        setDomainInfo({
+          customDomain: data.customDomain,
+          verified: data.verified,
+          dnsGuide: data.dnsGuide,
+        });
+        setDomainMsg(
+          data.verified
+            ? "Domain terverifikasi aktif!"
+            : "Domain belum terverifikasi. Pastikan DNS sudah diarahkan."
+        );
+      }
+    } finally {
+      setDomainSaving(false);
+    }
+  }
+
+  async function handleRemoveDomain() {
+    setDomainSaving(true);
+    try {
+      const res = await fetch("/api/domains", { method: "DELETE" });
+      if (res.ok) {
+        setDomainInput("");
+        setDomainInfo(null);
+        setDomainMsg("Custom domain dihapus.");
+        router.refresh();
+      }
+    } finally {
+      setDomainSaving(false);
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -53,6 +135,9 @@ export default function MerchantSettingsClient({
           themeColor: form.themeColor,
           layoutStyle: form.layoutStyle,
           whatsappNumber: form.whatsappNumber || null,
+          workspaceMode: form.workspaceMode,
+          isPublished: form.isPublished,
+          isStorefrontPublic: form.isStorefrontPublic,
         }),
       });
       const data = await res.json();
@@ -279,6 +364,85 @@ export default function MerchantSettingsClient({
           </div>
         </div>
 
+        {/* Workspace Mode & Publikasi */}
+        <div className="pt-4 border-t border-slate-100 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-2">
+              Mode Kerja (Workspace Mode)
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {(
+                [
+                  {
+                    id: "STOREFRONT",
+                    title: "Storefront Online",
+                    desc: "Fokus toko online & checkout WA",
+                  },
+                  {
+                    id: "POS",
+                    title: "Kasir POS",
+                    desc: "Fokus kasir lapangan offline-first",
+                  },
+                  {
+                    id: "HYBRID",
+                    title: "Hybrid (Keduanya)",
+                    desc: "Storefront + POS tersinkronisasi",
+                  },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      workspaceMode: m.id,
+                      isStorefrontPublic: m.id === "POS" ? false : true,
+                    })
+                  }
+                  className={`p-3 rounded-xl border-2 text-left transition cursor-pointer ${
+                    form.workspaceMode === m.id
+                      ? "border-[#F07418] bg-orange-50/60"
+                      : "border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="text-xs font-extrabold text-slate-900">
+                    {m.title}
+                  </div>
+                  <div className="text-[11px] font-medium text-slate-600 mt-0.5">
+                    {m.desc}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-5">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isPublished}
+                onChange={(e) =>
+                  setForm({ ...form, isPublished: e.target.checked })
+                }
+                className="rounded border-slate-300"
+              />
+              Publikasikan Toko di Direktori
+            </label>
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isStorefrontPublic}
+                onChange={(e) =>
+                  setForm({ ...form, isStorefrontPublic: e.target.checked })
+                }
+                className="rounded border-slate-300"
+              />
+              Aktifkan Halaman Storefront Publik (/s/{form.slug})
+            </label>
+          </div>
+        </div>
+
         <div className="pt-2 flex justify-end">
           <button
             type="submit"
@@ -291,6 +455,110 @@ export default function MerchantSettingsClient({
           </button>
         </div>
       </form>
+
+      {/* Custom Domain Manager (PRO) */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-orange-50 text-[#F07418]">
+              <Globe className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900">
+                Custom Domain Toko
+              </h2>
+              <p className="text-xs font-medium text-slate-600">
+                Hubungkan domain sendiri (misal: tokoanda.com) via Vercel Domains API.
+              </p>
+            </div>
+          </div>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+              form.plan === "PRO"
+                ? "bg-emerald-100 text-emerald-800"
+                : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            Paket {form.plan}
+          </span>
+        </div>
+
+        {form.plan !== "PRO" ? (
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs font-semibold text-amber-900">
+            Fitur Custom Domain eksklusif untuk akun <strong>PRO</strong>. Hubungi
+            Admin HilsaKarya.id untuk mengaktifkan paket PRO pada toko Anda.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <form onSubmit={handleSaveDomain} className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                value={domainInput}
+                onChange={(e) => setDomainInput(e.target.value)}
+                placeholder="contoh: tokoanda.com atau shop.tokoanda.com"
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={domainSaving || !domainInput.trim()}
+                className="px-5 py-2.5 rounded-xl bg-[#102850] text-white text-xs font-bold hover:opacity-95 disabled:opacity-50 cursor-pointer"
+              >
+                {domainSaving ? "Memproses..." : "Hubungkan Domain"}
+              </button>
+              {form.customDomain && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleCheckDomain}
+                    disabled={domainSaving}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    Cek Verifikasi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRemoveDomain}
+                    disabled={domainSaving}
+                    className="p-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                    title="Hapus Domain"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </form>
+
+            {domainMsg && (
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-semibold text-slate-700">
+                {domainMsg}
+              </div>
+            )}
+
+            {domainInfo?.dnsGuide && (
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
+                <div className="font-extrabold text-slate-900">
+                  Panduan Konfigurasi DNS ({domainInfo.verified ? "Terverifikasi" : "Menunggu DNS"})
+                </div>
+                <p className="text-slate-600 font-medium">{domainInfo.dnsGuide.notes}</p>
+                <div className="grid grid-cols-3 gap-2 bg-white p-3 rounded-xl border border-slate-200 font-mono text-[11px]">
+                  <div>
+                    <div className="text-slate-500 font-sans font-bold">Type</div>
+                    <div className="font-bold text-slate-900">{domainInfo.dnsGuide.type}</div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500 font-sans font-bold">Name</div>
+                    <div className="font-bold text-slate-900">{domainInfo.dnsGuide.name}</div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500 font-sans font-bold">Value</div>
+                    <div className="font-bold text-slate-900 break-all">{domainInfo.dnsGuide.value}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

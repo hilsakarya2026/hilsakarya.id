@@ -21,6 +21,11 @@ export default async function DashboardSettingsPage() {
         themeColor: ctx.store.themeColor,
         layoutStyle: ctx.store.layoutStyle,
         whatsappNumber: ctx.store.whatsappNumber ?? "",
+        workspaceMode: ctx.store.workspaceMode,
+        isPublished: ctx.store.isPublished,
+        isStorefrontPublic: ctx.store.isStorefrontPublic,
+        plan: ctx.store.plan,
+        customDomain: ctx.store.customDomain ?? "",
       }}
     />
   );

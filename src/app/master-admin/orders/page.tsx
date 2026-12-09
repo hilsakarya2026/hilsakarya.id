@@ -59,7 +59,7 @@ export default async function MasterAdminOrdersPage() {
                   <tr key={order.id} className="hover:bg-slate-50/60">
                     <td className="py-3.5 px-5">
                       <div className="font-bold text-slate-900">
-                        {order.orderNumber}
+                        {order.orderCode}
                       </div>
                       <div className="text-xs text-slate-400">
                         {formatDateTimeID(order.createdAt)}

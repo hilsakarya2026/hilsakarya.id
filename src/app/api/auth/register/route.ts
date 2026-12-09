@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { UserRole } from "@prisma/client";
+import { UserRole, WorkspaceMode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
 
@@ -10,6 +10,7 @@ const registerSchema = z.object({
   email: z.string().trim().email("Format email tidak valid"),
   password: z.string().min(6, "Kata sandi minimal 6 karakter").max(100),
   storeName: z.string().trim().min(2).max(60).optional(),
+  workspaceMode: z.enum(["STOREFRONT", "POS", "HYBRID"]).default("HYBRID"),
 });
 
 export async function POST(req: Request) {
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
         name: parsed.data.name,
         email,
         passwordHash,
-        role: UserRole.STORE_OWNER,
+        role: UserRole.MERCHANT,
       },
     });
 
@@ -50,18 +51,26 @@ export async function POST(req: Request) {
       name: parsed.data.storeName || user.name,
       email: user.email,
       role: user.role,
+      workspaceMode: parsed.data.workspaceMode as WorkspaceMode,
     });
 
     return NextResponse.json(
       {
-        message: "Akun dan toko berhasil dibuat",
+        message: "Akun dan workspace berhasil dibuat",
         user: {
           id: user.id,
           email: user.email,
           name: user.name,
           role: user.role,
         },
-        store: store ? { id: store.id, slug: store.slug, name: store.name } : null,
+        store: store
+          ? {
+              id: store.id,
+              slug: store.slug,
+              name: store.name,
+              workspaceMode: store.workspaceMode,
+            }
+          : null,
       },
       { status: 201 }
     );
@@ -73,4 +82,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

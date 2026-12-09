@@ -204,7 +204,7 @@ export default async function MasterAdminOverviewPage() {
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-slate-900 truncate">
-                      {order.orderNumber} · {order.customerName}
+                      {order.orderCode} · {order.customerName}
                     </div>
                     <div className="text-xs text-slate-400 truncate">
                       {order.store.name} · {formatDateTimeID(order.createdAt)}

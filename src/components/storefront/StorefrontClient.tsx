@@ -55,9 +55,9 @@ interface CartItem {
 }
 
 interface CreatedOrder {
-  orderNumber: string;
+  orderCode: string;
   totalAmount: number;
-  paymentMethod: "QRIS" | "BANK_TRANSFER" | "COD";
+  paymentMethod: "QRIS" | "TRANSFER" | "COD";
   customerName: string;
   items: { quantity: number; priceAtPurchase: number; product: { name: string } }[];
 }
@@ -90,7 +90,7 @@ export default function StorefrontClient({
   const [shippingAddress, setShippingAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<
-    "QRIS" | "BANK_TRANSFER" | "COD"
+    "QRIS" | "TRANSFER" | "COD"
   >("QRIS");
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -257,14 +257,14 @@ export default function StorefrontClient({
   }
 
   const isMobileBio = store.layoutStyle === "LINK_BIO_MOBILE";
-  const theme = store.themeColor || "#E60012";
+  const theme = store.themeColor || "#F07418";
 
   const whatsappConfirmUrl = useMemo(() => {
     if (!store.whatsappNumber || !createdOrder) return null;
     const digits = store.whatsappNumber.replace(/[^0-9]/g, "");
     const lines = [
       `Halo *${store.name}*, saya baru saja membuat pesanan:`,
-      `No. Order: *${createdOrder.orderNumber}*`,
+      `No. Order: *${createdOrder.orderCode}*`,
       `Nama: ${createdOrder.customerName}`,
       `Pembayaran: ${createdOrder.paymentMethod}`,
       `Total: *${formatRupiah(createdOrder.totalAmount)}*`,
@@ -874,7 +874,7 @@ export default function StorefrontClient({
                         [
                           { id: "QRIS", label: "QRIS", icon: QrCode },
                           {
-                            id: "BANK_TRANSFER",
+                            id: "TRANSFER",
                             label: "Transfer",
                             icon: CreditCard,
                           },
@@ -910,11 +910,11 @@ export default function StorefrontClient({
                     <CheckCircle2 className="w-9 h-9" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Nomor Pesanan
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Kode Invoice Pesanan
                     </p>
                     <h3 className="text-xl font-extrabold text-slate-900 mt-1">
-                      {createdOrder.orderNumber}
+                      {createdOrder.orderCode}
                     </h3>
                     <p className="text-sm text-slate-600 mt-1">
                       Terima kasih,{" "}

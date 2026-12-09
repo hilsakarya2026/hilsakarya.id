@@ -7,6 +7,8 @@ import { requireMasterAdmin } from "@/lib/auth-helpers";
 const patchStoreSchema = z.object({
   isVerified: z.boolean().optional(),
   isActive: z.boolean().optional(),
+  isPublished: z.boolean().optional(),
+  plan: z.enum(["FREE", "PRO"]).optional(),
 });
 
 export async function PATCH(

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { PaymentMethod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { generateOrderNumber } from "@/lib/format";
+import { generateOrderCode } from "@/lib/format";
 
 const checkoutSchema = z.object({
   storeSlug: z.string().trim().min(1),
@@ -11,7 +11,7 @@ const checkoutSchema = z.object({
   customerPhone: z.string().trim().min(7, "Nomor HP/WhatsApp wajib diisi").max(30),
   shippingAddress: z.string().trim().min(5, "Alamat pengiriman wajib diisi").max(500),
   notes: z.string().trim().max(300).optional(),
-  paymentMethod: z.enum(["QRIS", "BANK_TRANSFER", "COD"]),
+  paymentMethod: z.enum(["QRIS", "TRANSFER", "COD"]),
   items: z
     .array(
       z.object({
@@ -48,13 +48,13 @@ export async function POST(req: Request) {
     const orderResult = await prisma.$transaction(async (tx) => {
       const store = await tx.store.findUnique({
         where: { slug: input.storeSlug },
-        select: { id: true, name: true, isActive: true },
+        select: { id: true, name: true, isActive: true, isPublished: true, isStorefrontPublic: true },
       });
 
       if (!store) {
         throw new Error("STORE_NOT_FOUND");
       }
-      if (!store.isActive) {
+      if (!store.isActive || !store.isPublished || !store.isStorefrontPublic) {
         throw new Error("STORE_INACTIVE");
       }
 
@@ -104,8 +104,9 @@ export async function POST(req: Request) {
 
       const order = await tx.order.create({
         data: {
-          orderNumber: generateOrderNumber(),
+          orderCode: generateOrderCode(),
           storeId: store.id,
+          channel: "ONLINE",
           customerName: input.customerName,
           customerEmail: input.customerEmail.toLowerCase(),
           customerPhone: input.customerPhone,
@@ -113,7 +114,7 @@ export async function POST(req: Request) {
           notes: input.notes || null,
           totalAmount,
           paymentMethod: input.paymentMethod as PaymentMethod,
-          status: "PENDING",
+          status: "PENDING_PAYMENT",
           items: {
             create: orderItemsData,
           },

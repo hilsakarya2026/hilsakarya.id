@@ -18,7 +18,7 @@ export interface AdminUserItem {
   name: string;
   email: string;
   image: string | null;
-  role: "MASTER_ADMIN" | "STORE_OWNER";
+  role: "ADMIN" | "MERCHANT" | "STAFF";
   authMethod: string;
   storeName: string | null;
   storeSlug: string | null;
@@ -35,7 +35,7 @@ export default function MasterUsersClient({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"ALL" | "MASTER_ADMIN" | "STORE_OWNER">("ALL");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | "ADMIN" | "MERCHANT" | "STAFF">("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -55,7 +55,7 @@ export default function MasterUsersClient({
     setTimeout(() => setRefreshing(false), 600);
   }
 
-  async function changeRole(userId: string, nextRole: "MASTER_ADMIN" | "STORE_OWNER") {
+  async function changeRole(userId: string, nextRole: "ADMIN" | "MERCHANT" | "STAFF") {
     setBusyId(userId);
     try {
       const res = await fetch(`/api/master-admin/users/${userId}`, {
@@ -125,12 +125,16 @@ export default function MasterUsersClient({
           [
             { id: "ALL", label: `Semua (${users.length})` },
             {
-              id: "STORE_OWNER",
-              label: `Store Owner (${users.filter((u) => u.role === "STORE_OWNER").length})`,
+              id: "MERCHANT",
+              label: `Merchant (${users.filter((u) => u.role === "MERCHANT").length})`,
             },
             {
-              id: "MASTER_ADMIN",
-              label: `Master Admin (${users.filter((u) => u.role === "MASTER_ADMIN").length})`,
+              id: "STAFF",
+              label: `Staff POS (${users.filter((u) => u.role === "STAFF").length})`,
+            },
+            {
+              id: "ADMIN",
+              label: `Admin (${users.filter((u) => u.role === "ADMIN").length})`,
             },
           ] as const
         ).map((tab) => (
@@ -233,7 +237,7 @@ export default function MasterUsersClient({
                       {user.id === currentAdminId ? (
                         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700">
                           <Shield className="w-3 h-3" />
-                          <span>MASTER_ADMIN (Anda)</span>
+                          <span>ADMIN (Anda)</span>
                         </span>
                       ) : (
                         <select
@@ -242,13 +246,14 @@ export default function MasterUsersClient({
                           onChange={(e) =>
                             changeRole(
                               user.id,
-                              e.target.value as "MASTER_ADMIN" | "STORE_OWNER"
+                              e.target.value as "ADMIN" | "MERCHANT" | "STAFF"
                             )
                           }
                           className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                         >
-                          <option value="STORE_OWNER">STORE_OWNER</option>
-                          <option value="MASTER_ADMIN">MASTER_ADMIN</option>
+                          <option value="MERCHANT">MERCHANT</option>
+                          <option value="STAFF">STAFF</option>
+                          <option value="ADMIN">ADMIN</option>
                         </select>
                       )}
                     </td>

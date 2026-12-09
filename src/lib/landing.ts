@@ -31,9 +31,13 @@ export const getShowcaseData = unstable_cache(
     try {
       const [stores, products] = await Promise.all([
         prisma.store.findMany({
-          where: { isActive: true },
+          where: {
+            isActive: true,
+            isPublished: true,
+            isStorefrontPublic: true,
+          },
           orderBy: [{ isVerified: "desc" }, { createdAt: "desc" }],
-          take: 6,
+          take: 12,
           select: {
             id: true,
             name: true,
@@ -43,6 +47,8 @@ export const getShowcaseData = unstable_cache(
             bannerUrl: true,
             themeColor: true,
             isVerified: true,
+            workspaceMode: true,
+            plan: true,
             _count: {
               select: {
                 products: { where: { isActive: true } },
@@ -53,10 +59,14 @@ export const getShowcaseData = unstable_cache(
         prisma.product.findMany({
           where: {
             isActive: true,
-            store: { isActive: true },
+            store: {
+              isActive: true,
+              isPublished: true,
+              isStorefrontPublic: true,
+            },
           },
           orderBy: [{ store: { isVerified: "desc" } }, { createdAt: "desc" }],
-          take: 8,
+          take: 16,
           select: {
             id: true,
             name: true,

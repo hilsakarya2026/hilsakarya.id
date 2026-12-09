@@ -1,0 +1,19 @@
+{
+  "name": "HilsaKarya POS & Storefront",
+  "short_name": "HilsaKarya POS",
+  "description": "Kasir lapangan offline-first dan platform toko online HilsaKarya.id",
+  "start_url": "/pos",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#102850",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/logo-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

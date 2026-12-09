@@ -34,6 +34,9 @@ export default function LoginClient({
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [storeName, setStoreName] = useState("");
+  const [workspaceMode, setWorkspaceMode] = useState<
+    "HYBRID" | "STOREFRONT" | "POS"
+  >("HYBRID");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -68,7 +71,13 @@ export default function LoginClient({
         const res = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, password, storeName }),
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+            storeName,
+            workspaceMode,
+          }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -95,11 +104,20 @@ export default function LoginClient({
       const sessionRes = await fetch("/api/auth/session", { cache: "no-store" });
       const sessionData = await sessionRes.json();
       const role = sessionData?.user?.role;
+      const userWorkspace = sessionData?.user?.workspaceMode;
 
-      if (role === "MASTER_ADMIN") {
-        router.push("/master-admin");
+      if (role === "ADMIN") {
+        router.push("/admin");
+      } else if (role === "STAFF" || userWorkspace === "POS") {
+        router.push("/pos");
       } else {
-        router.push(callbackUrl && !callbackUrl.startsWith("/master-admin") ? callbackUrl : "/dashboard");
+        router.push(
+          callbackUrl &&
+            !callbackUrl.startsWith("/admin") &&
+            !callbackUrl.startsWith("/master-admin")
+            ? callbackUrl
+            : "/dashboard"
+        );
       }
       router.refresh();
     } catch {
@@ -246,8 +264,8 @@ export default function LoginClient({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Nama Toko (Opsional)
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    Nama Toko / Usaha (Opsional)
                   </label>
                   <div className="relative">
                     <Store className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -256,8 +274,56 @@ export default function LoginClient({
                       value={storeName}
                       onChange={(e) => setStoreName(e.target.value)}
                       placeholder="Contoh: Kopi Kenangan Senja"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
                     />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    Pilih Mode Workspace
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        {
+                          id: "HYBRID",
+                          title: "Hybrid",
+                          desc: "Toko + Kasir",
+                        },
+                        {
+                          id: "STOREFRONT",
+                          title: "Storefront",
+                          desc: "Toko Online",
+                        },
+                        {
+                          id: "POS",
+                          title: "Kasir POS",
+                          desc: "Offline-First",
+                        },
+                      ] as const
+                    ).map((opt) => {
+                      const active = workspaceMode === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setWorkspaceMode(opt.id)}
+                          className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                            active
+                              ? "border-[#F07418] bg-orange-50/70"
+                              : "border-slate-200 hover:bg-slate-50"
+                          }`}
+                        >
+                          <div className="text-xs font-extrabold text-slate-900">
+                            {opt.title}
+                          </div>
+                          <div className="text-[11px] font-semibold text-slate-600">
+                            {opt.desc}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </>

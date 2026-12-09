@@ -18,6 +18,10 @@ export interface MerchantProductItem {
   name: string;
   slug: string;
   description: string | null;
+  sku: string | null;
+  barcode: string | null;
+  rackLocation: string | null;
+  costPrice: number;
   price: number;
   stock: number;
   category: string;
@@ -35,6 +39,10 @@ interface MerchantProductsClientProps {
 const emptyForm = {
   name: "",
   description: "",
+  sku: "",
+  barcode: "",
+  rackLocation: "",
+  costPrice: "0",
   price: "25000",
   stock: "20",
   category: "Umum",
@@ -67,6 +75,10 @@ export default function MerchantProductsClient({
     setForm({
       name: p.name,
       description: p.description ?? "",
+      sku: p.sku ?? "",
+      barcode: p.barcode ?? "",
+      rackLocation: p.rackLocation ?? "",
+      costPrice: String(p.costPrice ?? 0),
       price: String(p.price),
       stock: String(p.stock),
       category: p.category,
@@ -87,6 +99,10 @@ export default function MerchantProductsClient({
     const payload = {
       name: form.name,
       description: form.description || null,
+      sku: form.sku || null,
+      barcode: form.barcode || null,
+      rackLocation: form.rackLocation || null,
+      costPrice: Number(form.costPrice || 0),
       price: Number(form.price),
       stock: Number(form.stock),
       category: form.category || "Umum",
@@ -336,10 +352,67 @@ export default function MerchantProductsClient({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Harga (IDR) *
+                    SKU
+                  </label>
+                  <input
+                    type="text"
+                    value={form.sku}
+                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                    placeholder="HK-001"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Barcode
+                  </label>
+                  <input
+                    type="text"
+                    value={form.barcode}
+                    onChange={(e) =>
+                      setForm({ ...form, barcode: e.target.value })
+                    }
+                    placeholder="8991234567890"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Lokasi Rak
+                  </label>
+                  <input
+                    type="text"
+                    value={form.rackLocation}
+                    onChange={(e) =>
+                      setForm({ ...form, rackLocation: e.target.value })
+                    }
+                    placeholder="Rak A-01"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    HPP / Modal
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.costPrice}
+                    onChange={(e) =>
+                      setForm({ ...form, costPrice: e.target.value })
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Harga Jual *
                   </label>
                   <input
                     type="number"

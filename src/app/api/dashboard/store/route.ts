@@ -22,6 +22,9 @@ const updateStoreSchema = z.object({
     .regex(/^#[0-9A-Fa-f]{6}$/, "Format warna harus hex (#RRGGBB)"),
   layoutStyle: z.enum(["LINK_BIO_MOBILE", "RETAIL_GRID"]),
   whatsappNumber: z.string().trim().max(25).nullable().optional(),
+  workspaceMode: z.enum(["STOREFRONT", "POS", "HYBRID"]).optional(),
+  isPublished: z.boolean().optional(),
+  isStorefrontPublic: z.boolean().optional(),
 });
 
 export async function PATCH(req: Request) {
@@ -69,6 +72,11 @@ export async function PATCH(req: Request) {
         themeColor: d.themeColor,
         layoutStyle: d.layoutStyle,
         whatsappNumber: d.whatsappNumber || null,
+        ...(d.workspaceMode !== undefined ? { workspaceMode: d.workspaceMode } : {}),
+        ...(d.isPublished !== undefined ? { isPublished: d.isPublished } : {}),
+        ...(d.isStorefrontPublic !== undefined
+          ? { isStorefrontPublic: d.isStorefrontPublic }
+          : {}),
       },
     });
 
