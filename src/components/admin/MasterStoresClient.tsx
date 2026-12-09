@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
   ExternalLink,
@@ -32,9 +33,18 @@ export default function MasterStoresClient({
 }: {
   initialStores: AdminStoreItem[];
 }) {
-  const [stores, setStores] = useState(initialStores);
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      router.refresh();
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [router]);
+
+  const stores = initialStores;
 
   const filtered = stores.filter((s) => {
     const q = query.trim().toLowerCase();
@@ -59,9 +69,7 @@ export default function MasterStoresClient({
         body: JSON.stringify({ [field]: nextValue }),
       });
       if (res.ok) {
-        setStores((prev) =>
-          prev.map((s) => (s.id === id ? { ...s, [field]: nextValue } : s))
-        );
+        router.refresh();
       }
     } finally {
       setBusyId(null);

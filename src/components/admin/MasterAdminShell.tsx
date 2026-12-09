@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Store,
+  Users,
   X,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ interface MasterAdminShellProps {
 const navItems = [
   { href: "/master-admin", label: "Overview", icon: LayoutDashboard },
   { href: "/master-admin/landing-cms", label: "Landing Page CMS", icon: Paintbrush },
+  { href: "/master-admin/users", label: "Daftar Pengguna", icon: Users },
   { href: "/master-admin/stores", label: "Manajemen Toko", icon: Store },
   { href: "/master-admin/orders", label: "Monitor Pesanan", icon: ShoppingBag },
 ];

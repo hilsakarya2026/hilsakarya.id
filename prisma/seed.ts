@@ -31,6 +31,9 @@ async function main() {
       headOfficeAddress: DEFAULT_LANDING_CONFIG.headOfficeAddress,
       officialStatementTitle: DEFAULT_LANDING_CONFIG.officialStatementTitle,
       officialStatementBody: DEFAULT_LANDING_CONFIG.officialStatementBody,
+      whatsappUrl: DEFAULT_LANDING_CONFIG.whatsappUrl,
+      instagramUrl: DEFAULT_LANDING_CONFIG.instagramUrl,
+      tiktokUrl: DEFAULT_LANDING_CONFIG.tiktokUrl,
       footerDescription: DEFAULT_LANDING_CONFIG.footerDescription,
       copyrightText: DEFAULT_LANDING_CONFIG.copyrightText,
     },
@@ -56,12 +59,15 @@ async function main() {
       headOfficeAddress: DEFAULT_LANDING_CONFIG.headOfficeAddress,
       officialStatementTitle: DEFAULT_LANDING_CONFIG.officialStatementTitle,
       officialStatementBody: DEFAULT_LANDING_CONFIG.officialStatementBody,
+      whatsappUrl: DEFAULT_LANDING_CONFIG.whatsappUrl,
+      instagramUrl: DEFAULT_LANDING_CONFIG.instagramUrl,
+      tiktokUrl: DEFAULT_LANDING_CONFIG.tiktokUrl,
       footerDescription: DEFAULT_LANDING_CONFIG.footerDescription,
       copyrightText: DEFAULT_LANDING_CONFIG.copyrightText,
     },
   });
 
-  // 2. Seed MASTER_ADMIN user
+  // 2. Seed dedicated MASTER_ADMIN accounts
   const adminPasswordHash = await bcrypt.hash("Admin123!", 12);
   await prisma.user.upsert({
     where: { email: "admin@platform.com" },
@@ -75,6 +81,23 @@ async function main() {
       email: "admin@platform.com",
       role: UserRole.MASTER_ADMIN,
       passwordHash: adminPasswordHash,
+      emailVerified: new Date(),
+    },
+  });
+
+  const masterPasswordHash = await bcrypt.hash("MasterHilsa2026!", 12);
+  await prisma.user.upsert({
+    where: { email: "master@hilsakarya.id" },
+    update: {
+      name: "Owner Master Admin",
+      role: UserRole.MASTER_ADMIN,
+      passwordHash: masterPasswordHash,
+    },
+    create: {
+      name: "Owner Master Admin",
+      email: "master@hilsakarya.id",
+      role: UserRole.MASTER_ADMIN,
+      passwordHash: masterPasswordHash,
       emailVerified: new Date(),
     },
   });

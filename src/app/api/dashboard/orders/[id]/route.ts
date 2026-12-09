@@ -25,17 +25,6 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
-    const existing = await prisma.order.findFirst({
-      where: { id, storeId: ctx.store.id },
-    });
-
-    if (!existing) {
-      return NextResponse.json(
-        { error: "Pesanan tidak ditemukan" },
-        { status: 404 }
-      );
-    }
-
     const body = await req.json();
     const parsed = statusSchema.safeParse(body);
 
@@ -43,13 +32,60 @@ export async function PATCH(
       return NextResponse.json({ error: "Status tidak valid" }, { status: 400 });
     }
 
-    const updated = await prisma.order.update({
-      where: { id },
-      data: { status: parsed.data.status },
+    const nextStatus = parsed.data.status;
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const existing = await tx.order.findFirst({
+        where: { id, storeId: ctx.store!.id },
+        include: { items: true },
+      });
+
+      if (!existing) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (existing.status !== "CANCELLED" && nextStatus === "CANCELLED") {
+        // Restore product stock when an active order is cancelled
+        for (const item of existing.items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
+      } else if (existing.status === "CANCELLED" && nextStatus !== "CANCELLED") {
+        // Re-reserve stock if a cancelled order is reopened
+        for (const item of existing.items) {
+          const decremented = await tx.product.updateMany({
+            where: { id: item.productId, stock: { gte: item.quantity } },
+            data: { stock: { decrement: item.quantity } },
+          });
+          if (decremented.count === 0) {
+            throw new Error("INSUFFICIENT_STOCK");
+          }
+        }
+      }
+
+      return tx.order.update({
+        where: { id },
+        data: { status: nextStatus },
+      });
     });
 
     return NextResponse.json({ order: updated });
   } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (msg === "NOT_FOUND") {
+      return NextResponse.json(
+        { error: "Pesanan tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+    if (msg === "INSUFFICIENT_STOCK") {
+      return NextResponse.json(
+        { error: "Stok produk tidak mencukupi untuk mengaktifkan ulang pesanan" },
+        { status: 400 }
+      );
+    }
     console.error("Order status PATCH error:", err);
     return NextResponse.json(
       { error: "Gagal memperbarui status pesanan" },
@@ -57,4 +93,3 @@ export async function PATCH(
     );
   }
 }
-

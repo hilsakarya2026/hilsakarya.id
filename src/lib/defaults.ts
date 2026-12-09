@@ -37,6 +37,9 @@ export interface LandingConfigData {
   headOfficeAddress: string;
   officialStatementTitle: string;
   officialStatementBody: string;
+  whatsappUrl: string | null;
+  instagramUrl: string | null;
+  tiktokUrl: string | null;
   footerDescription: string;
   copyrightText: string;
 }
@@ -44,9 +47,9 @@ export interface LandingConfigData {
 export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
   id: "main",
   platformName: "HilsaKarya.id",
-  logoUrl: null,
-  primaryColor: "#E60012",
-  secondaryColor: "#FFF5F5",
+  logoUrl: "/logo-hilsakarya.png",
+  primaryColor: "#102850",
+  secondaryColor: "#FFFFFF",
   heroTitle: "Bangun Toko Online & Link-in-Bio Berkelas dalam 30 Detik",
   heroSubtitle:
     "Platform etalase digital terpercaya untuk UMKM, kreator, dan brand retail Indonesia. Kelola katalog produk, terima pesanan instan via QRIS & WhatsApp, dan tampil profesional di satu tautan.",
@@ -105,13 +108,16 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
         "Pasang tautan /s/nama-toko di bio media sosial dan pantau seluruh pesanan masuk dari dashboard merchant.",
     },
   ],
-  hotline: "0800-1-500-888 (Bebas Pulsa)",
+  hotline: "0895710924080",
   operationalHours: "Senin – Minggu, 08.00 – 21.00 WIB",
   headOfficeAddress:
     "Gedung HilsaKarya Tower Lt. 12, Jl. Jenderal Sudirman Kav. 52–53, Kebayoran Baru, Jakarta Selatan 12190",
   officialStatementTitle: "Pernyataan Resmi & Pemberitahuan Anti-Penipuan",
   officialStatementBody:
     "HilsaKarya.id tidak pernah memungut biaya aktivasi akun merchant maupun meminta kode OTP, kata sandi, atau transfer dana ke rekening pribadi. Seluruh layanan verifikasi toko resmi dan dukungan pelanggan hanya dilakukan melalui domain resmi hilsakarya.id serta saluran kontak terverifikasi di bawah ini.",
+  whatsappUrl: "https://wa.me/62895710924080",
+  instagramUrl: "https://instagram.com/hilsakarya.id",
+  tiktokUrl: "https://tiktok.com/@hilsakarya.id",
   footerDescription:
     "Platform SaaS toko online dan link-in-bio storefront berstandar korporat-retail untuk mendorong pertumbuhan UMKM dan brand lokal Indonesia.",
   copyrightText:
@@ -207,6 +213,18 @@ export function normalizeLandingConfig(
       raw.officialStatementBody.trim()
         ? raw.officialStatementBody
         : DEFAULT_LANDING_CONFIG.officialStatementBody,
+    whatsappUrl:
+      typeof raw.whatsappUrl === "string" && raw.whatsappUrl.trim()
+        ? raw.whatsappUrl
+        : DEFAULT_LANDING_CONFIG.whatsappUrl,
+    instagramUrl:
+      typeof raw.instagramUrl === "string" && raw.instagramUrl.trim()
+        ? raw.instagramUrl
+        : DEFAULT_LANDING_CONFIG.instagramUrl,
+    tiktokUrl:
+      typeof raw.tiktokUrl === "string" && raw.tiktokUrl.trim()
+        ? raw.tiktokUrl
+        : DEFAULT_LANDING_CONFIG.tiktokUrl,
     footerDescription:
       typeof raw.footerDescription === "string" && raw.footerDescription.trim()
         ? raw.footerDescription

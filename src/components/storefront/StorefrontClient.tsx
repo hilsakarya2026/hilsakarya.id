@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -70,6 +71,7 @@ export default function StorefrontClient({
   store,
   platformName,
 }: StorefrontClientProps) {
+  const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
@@ -246,6 +248,7 @@ export default function StorefrontClient({
       setCreatedOrder(data.order);
       setCart([]);
       setDrawerStep("receipt");
+      router.refresh();
     } catch {
       setCheckoutError("Koneksi terganggu. Silakan coba lagi.");
     } finally {

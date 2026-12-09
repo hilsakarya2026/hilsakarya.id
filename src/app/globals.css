@@ -20,3 +20,42 @@ body {
   color: var(--foreground);
   font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
+
+@keyframes waveDriftSlow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes waveDriftReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-wave-slow {
+  animation: waveDriftSlow 18s linear infinite;
+}
+
+.animate-wave-reverse {
+  animation: waveDriftReverse 24s linear infinite;
+}
+
+@keyframes birdFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.04);
+  }
+}
+
+.animate-bird-float {
+  animation: birdFloat 1.8s ease-in-out infinite;
+}

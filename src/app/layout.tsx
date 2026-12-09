@@ -10,7 +10,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "HilsaKarya.id — Platform Toko Online & Link-in-Bio Storefront",
+  title: "HilsaKarya Indonesia",
   description:
     "Bangun toko online dan etalase link-in-bio terpercaya untuk UMKM, kreator, dan brand retail Indonesia.",
 };

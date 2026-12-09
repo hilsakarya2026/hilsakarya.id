@@ -671,6 +671,51 @@ export default function LandingCmsClient({
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
               />
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Link WhatsApp (QR)
+                </label>
+                <input
+                  type="url"
+                  value={form.whatsappUrl ?? ""}
+                  onChange={(e) =>
+                    setForm({ ...form, whatsappUrl: e.target.value || null })
+                  }
+                  placeholder="https://wa.me/628..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Link Instagram (QR)
+                </label>
+                <input
+                  type="url"
+                  value={form.instagramUrl ?? ""}
+                  onChange={(e) =>
+                    setForm({ ...form, instagramUrl: e.target.value || null })
+                  }
+                  placeholder="https://instagram.com/..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Link TikTok (QR)
+                </label>
+                <input
+                  type="url"
+                  value={form.tiktokUrl ?? ""}
+                  onChange={(e) =>
+                    setForm({ ...form, tiktokUrl: e.target.value || null })
+                  }
+                  placeholder="https://tiktok.com/@..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+            </div>
           </div>
         )}
 

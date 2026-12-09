@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ShoppingBag } from "lucide-react";
 import { formatDateTimeID, formatRupiah } from "@/lib/format";
 
@@ -38,8 +39,17 @@ export default function MerchantOrdersClient({
 }: {
   initialOrders: MerchantOrderItem[];
 }) {
-  const [orders, setOrders] = useState(initialOrders);
+  const router = useRouter();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      router.refresh();
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [router]);
+
+  const orders = initialOrders;
 
   async function updateStatus(orderId: string, nextStatus: string) {
     setUpdatingId(orderId);
@@ -50,11 +60,7 @@ export default function MerchantOrdersClient({
         body: JSON.stringify({ status: nextStatus }),
       });
       if (res.ok) {
-        setOrders((prev) =>
-          prev.map((o) =>
-            o.id === orderId ? { ...o, status: nextStatus } : o
-          )
-        );
+        router.refresh();
       }
     } finally {
       setUpdatingId(null);

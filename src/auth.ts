@@ -103,8 +103,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.storeSlug = user.storeSlug ?? null;
       }
 
-      // Sync latest role and store details from DB on sign-in or session update
-      if (token.id && (user || trigger === "update" || !token.storeSlug)) {
+      // Sync latest role and store details from DB on sign-in, session update, or missing storeSlug for STORE_OWNER
+      if (
+        token.id &&
+        (user ||
+          trigger === "update" ||
+          (token.role === UserRole.STORE_OWNER && !token.storeSlug))
+      ) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
           include: { store: { select: { id: true, slug: true } } },

@@ -11,7 +11,6 @@ import {
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
   Store,
   User,
 } from "lucide-react";
@@ -92,8 +91,8 @@ export default function LoginClient({
         return;
       }
 
-      // Fetch updated session to determine RBAC redirect
-      const sessionRes = await fetch("/api/auth/session");
+      // Fetch updated session (no-store) to determine RBAC redirect
+      const sessionRes = await fetch("/api/auth/session", { cache: "no-store" });
       const sessionData = await sessionRes.json();
       const role = sessionData?.user?.role;
 
@@ -109,27 +108,19 @@ export default function LoginClient({
     }
   }
 
-  function fillDemo(demoEmail: string, demoPass: string) {
-    setMode("login");
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError(null);
-  }
-
   return (
-    <div className="min-h-screen bg-[#FFF8F8] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F6F8FC] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link
           href="/"
           className="inline-flex items-center gap-2.5 text-2xl font-extrabold tracking-tight"
           style={{ color: primaryColor }}
         >
-          <span
-            className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-md"
-            style={{ backgroundColor: primaryColor }}
-          >
-            <Store className="w-5 h-5" />
-          </span>
+          <img
+            src="/logo-mark.png"
+            alt={platformName}
+            className="w-11 h-11 object-contain"
+          />
           <span>{platformName}</span>
         </Link>
         <h1 className="mt-5 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -145,7 +136,7 @@ export default function LoginClient({
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl shadow-red-950/5 rounded-3xl border border-red-100 sm:px-9">
+        <div className="bg-white py-8 px-6 shadow-xl shadow-slate-900/5 rounded-3xl border border-slate-200/80 sm:px-9">
           {/* Prominent Google OAuth Button */}
           <button
             type="button"
@@ -335,40 +326,6 @@ export default function LoginClient({
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
-
-          {/* Quick Demo Credentials */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-red-500" />
-              Akun Demo (Seed)
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo("admin@platform.com", "Admin123!")}
-                className="text-left p-2.5 rounded-xl border border-slate-200 hover:border-red-200 hover:bg-red-50/50 transition-colors cursor-pointer"
-              >
-                <div className="text-xs font-bold text-slate-800">
-                  Master Admin
-                </div>
-                <div className="text-[11px] text-slate-500 truncate">
-                  admin@platform.com
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo("boba@hilsakarya.id", "Merchant123!")}
-                className="text-left p-2.5 rounded-xl border border-slate-200 hover:border-red-200 hover:bg-red-50/50 transition-colors cursor-pointer"
-              >
-                <div className="text-xs font-bold text-slate-800">
-                  Store Owner
-                </div>
-                <div className="text-[11px] text-slate-500 truncate">
-                  boba@hilsakarya.id
-                </div>
-              </button>
-            </div>
-          </div>
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-500">
