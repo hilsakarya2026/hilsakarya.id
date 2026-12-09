@@ -188,27 +188,49 @@ export function InitialSplashLoader({
               Official Statement
             </h2>
 
-            <div className="mt-4 max-h-[44vh] overflow-y-auto pr-2 text-left text-xs sm:text-[13px] text-slate-600 leading-relaxed space-y-3">
-              <p className="font-semibold text-slate-800">
+            <div className="mt-4 max-h-[46vh] overflow-y-auto pr-2.5 text-left text-xs sm:text-[13px] text-slate-700 leading-relaxed space-y-3">
+              <p className="font-bold text-slate-900">
                 {officialStatementTitle}
               </p>
               <p>{officialStatementBody}</p>
-              <p>
-                Untuk informasi resmi mengenai pendaftaran toko, verifikasi
-                merchant, maupun kerja sama {platformName}, harap hanya merujuk
-                pada domain resmi kami serta hotline layanan resmi:{" "}
-                <span className="font-bold text-slate-900">{hotline}</span>.
+              <p className="font-semibold text-slate-800">
+                Sehubungan dengan hal tersebut, kami menyampaikan pernyataan resmi sebagai berikut:
               </p>
-              <ol className="list-decimal pl-4 space-y-1.5">
+              <ol className="list-decimal pl-4 space-y-2">
                 <li>
-                  {platformName} tidak pernah meminta kode OTP, kata sandi,
-                  atau transfer biaya pendaftaran akun ke rekening pribadi.
+                  Perusahaan kami secara resmi hanya mengoperasikan ekosistem digital dengan merek{" "}
+                  <span className="font-bold text-slate-900">&ldquo;{platformName}&rdquo;</span>{" "}
+                  (layanan Storefront Toko Online, Katalog Digital, dan Kasir Lapangan POS). Segala bentuk merek tiruan, situs palsu, maupun pihak lain yang menambahkan awalan/akhiran menyerupai{" "}
+                  <span className="font-bold text-slate-900">{platformName}</span> atau mengklaim bekerja sama tanpa izin tertulis tidak memiliki hubungan apa pun dengan kami.
                 </li>
                 <li>
-                  Seluruh transaksi toko dan verifikasi lencana resmi hanya
-                  dikelola melalui sistem dashboard {platformName}.
+                  Satu-satunya situs resmi kami adalah{" "}
+                  <span className="font-bold text-slate-900">hilsakarya.id</span> dan saluran hotline layanan resmi kami adalah{" "}
+                  <span className="font-bold text-slate-900">{hotline}</span>. Kami tidak pernah menunjuk pihak ketiga mana pun untuk memungut biaya pendaftaran toko, meminta kode OTP, kata sandi, maupun transfer dana ke rekening pribadi.
+                </li>
+                <li>
+                  Kami mengimbau seluruh mitra merchant dan pelanggan agar senantiasa waspada, memverifikasi setiap informasi hanya melalui kanal resmi kami, dan berhati-hati terhadap segala bentuk penipuan.{" "}
+                  <span className="font-bold text-slate-900">HilsaKarya Group</span> berhak penuh mengambil tindakan hukum terhadap pihak-pihak yang menyalahgunakan nama maupun identitas merek kami.
                 </li>
               </ol>
+
+              <p>Demikian pernyataan resmi ini kami sampaikan untuk menjadi perhatian bersama.</p>
+
+              {/* Right-aligned Official Signature Block (TTD HilsaKarya Group) */}
+              <div className="pt-4 mt-3 border-t border-slate-100 text-right space-y-0.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  TTD,
+                </p>
+                <p
+                  className="text-sm font-extrabold tracking-tight"
+                  style={{ color: primaryColor }}
+                >
+                  HilsaKarya Group
+                </p>
+                <p className="text-[11px] font-medium text-slate-500">
+                  Indonesia · 2026
+                </p>
+              </div>
             </div>
 
             <div className="mt-6">

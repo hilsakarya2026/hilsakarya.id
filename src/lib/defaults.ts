@@ -116,7 +116,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
     "Gedung HilsaKarya Tower Lt. 12, Jl. Jenderal Sudirman Kav. 52–53, Kebayoran Baru, Jakarta Selatan 12190",
   officialStatementTitle: "Pernyataan Resmi & Pemberitahuan Anti-Penipuan",
   officialStatementBody:
-    "HilsaKarya.id tidak pernah memungut biaya aktivasi akun merchant maupun meminta kode OTP, kata sandi, atau transfer dana ke rekening pribadi. Seluruh layanan verifikasi toko resmi dan dukungan pelanggan hanya dilakukan melalui domain resmi hilsakarya.id serta saluran kontak terverifikasi di bawah ini.",
+    "Demi menjaga keamanan dan kenyamanan seluruh mitra merchant serta pelanggan di Indonesia, HilsaKarya Group menegaskan bahwa seluruh layanan pendaftaran toko online, aktivasi Kasir POS, verifikasi akun resmi, dan dukungan pelanggan hanya dilakukan melalui situs resmi hilsakarya.id serta hotline terverifikasi kami.",
   whatsappUrl: "https://wa.me/62895710924080",
   instagramUrl: "https://instagram.com/hilsakarya.id",
   tiktokUrl: "https://tiktok.com/@hilsakarya.id",
