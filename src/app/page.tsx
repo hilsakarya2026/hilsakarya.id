@@ -11,7 +11,7 @@ import {
   Sparkles,
   Store,
 } from "lucide-react";
-import { auth } from "@/auth";
+import { getSafeSession } from "@/lib/auth-helpers";
 import { getLandingConfig, getShowcaseData } from "@/lib/landing";
 import { formatRupiah } from "@/lib/format";
 import LandingNavbar from "@/components/landing/LandingNavbar";
@@ -42,7 +42,7 @@ const MAP_PINS = [
 
 export default async function HomePage() {
   const [session, config, showcase] = await Promise.all([
-    auth(),
+    getSafeSession(),
     getLandingConfig(),
     getShowcaseData(),
   ]);

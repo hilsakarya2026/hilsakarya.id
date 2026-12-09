@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getSafeSession } from "@/lib/auth-helpers";
 import { getLandingConfig } from "@/lib/landing";
 import LoginClient from "@/components/auth/LoginClient";
 
@@ -10,7 +10,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ callbackUrl?: string }>;
 }) {
-  const session = await auth();
+  const session = await getSafeSession();
   const params = await searchParams;
 
   if (session?.user) {

@@ -3,8 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
 
+export async function getSafeSession() {
+  try {
+    return await auth();
+  } catch (err) {
+    console.error("Auth session error:", err);
+    return null;
+  }
+}
+
 export async function requireSession() {
-  const session = await auth();
+  const session = await getSafeSession();
   if (!session?.user?.id) {
     return null;
   }
