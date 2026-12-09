@@ -118,7 +118,6 @@ export default function PosRegisterClient({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products]);
 
   // Camera BarcodeDetector Scanner
@@ -194,7 +193,6 @@ export default function PosRegisterClient({
       if (rafId) cancelAnimationFrame(rafId);
       stream?.getTracks().forEach((t) => t.stop());
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scannerOpen, products]);
 
   const categories = useMemo(() => {

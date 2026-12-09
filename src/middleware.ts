@@ -30,7 +30,8 @@ export default auth((req) => {
     customHost &&
     !pathname.startsWith("/api") &&
     !pathname.startsWith("/_next") &&
-    !pathname.startsWith("/sites")
+    !pathname.startsWith("/sites") &&
+    !/\.[a-z0-9]+$/i.test(pathname)
   ) {
     const rewriteUrl = req.nextUrl.clone();
     rewriteUrl.pathname = `/sites/${customHost}${pathname === "/" ? "" : pathname}`;
@@ -39,7 +40,6 @@ export default auth((req) => {
 
   const session = req.auth;
   const userRole = session?.user?.role;
-  const workspaceMode = session?.user?.workspaceMode;
 
   // 2. Protect Admin UI & API (/admin/* and /master-admin/*)
   if (pathname.startsWith("/admin") || pathname.startsWith("/master-admin")) {
@@ -89,19 +89,13 @@ export default auth((req) => {
   }
 
   // 4. Protect POS Workspace UI & API (/pos/*)
+  // Live workspaceMode check is enforced in /pos/layout.tsx from PostgreSQL
+  // so switching workspaceMode in Settings takes effect immediately without re-login.
   if (pathname.startsWith("/pos")) {
     if (!session?.user) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
-    }
-    if (
-      userRole === "MERCHANT" &&
-      workspaceMode === "STOREFRONT"
-    ) {
-      return NextResponse.redirect(
-        new URL("/dashboard/settings?hint=enable-pos", req.url)
-      );
     }
   }
 

@@ -16,6 +16,12 @@ export default async function PosLayout({
   if (!ctx.store) {
     redirect("/admin");
   }
+  if (
+    ctx.session.user.role === "MERCHANT" &&
+    ctx.store.workspaceMode === "STOREFRONT"
+  ) {
+    redirect("/dashboard/settings?hint=enable-pos");
+  }
 
   return (
     <PosShell

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
   ExternalLink,
@@ -35,6 +35,8 @@ export default function MerchantSettingsClient({
   initialStore: StoreSettingsData;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const hintEnablePos = searchParams.get("hint") === "enable-pos";
   const [form, setForm] = useState(initialStore);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -162,6 +164,15 @@ export default function MerchantSettingsClient({
 
   return (
     <div className="space-y-6">
+      {hintEnablePos && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs font-bold text-amber-900">
+          Mode toko Anda saat ini hanya <strong>STOREFRONT</strong>. Ubah{" "}
+          <strong>Mode Kerja (Workspace Mode)</strong> ke <strong>POS</strong>{" "}
+          atau <strong>HYBRID</strong> di bawah lalu klik Simpan untuk membuka
+          Kasir POS.
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">
