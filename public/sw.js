@@ -1,5 +1,13 @@
-const CACHE_NAME = "hilsakarya-pos-v1";
-const APP_SHELL = ["/pos", "/pos/barcodes", "/pos/opname", "/pos/shifts", "/logo-mark.png", "/manifest.json"];
+const CACHE_NAME = "hilsakarya-pos-v2";
+const APP_SHELL = [
+  "/pos",
+  "/pos/barcodes",
+  "/pos/opname",
+  "/pos/shifts",
+  "/logo-mark.png",
+  "/pwa-splash.jpg",
+  "/manifest.json",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

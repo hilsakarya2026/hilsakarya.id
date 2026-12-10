@@ -1,5 +1,6 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
-import Google from "next-auth/providers/google";
+// [GOOGLE_OAUTH_TEMPORARILY_DISABLED] Aktifkan kembali saat sudah siap rilis publik
+// import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
@@ -73,15 +74,16 @@ const providers: NextAuthConfig["providers"] = [
   }),
 ];
 
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-  providers.unshift(
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      allowDangerousEmailAccountLinking: true,
-    })
-  );
-}
+// [GOOGLE_OAUTH_TEMPORARILY_DISABLED] Aktifkan kembali saat sudah siap rilis publik
+// if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+//   providers.unshift(
+//     Google({
+//       clientId: process.env.GOOGLE_CLIENT_ID,
+//       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+//       allowDangerousEmailAccountLinking: true,
+//     })
+//   );
+// }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,

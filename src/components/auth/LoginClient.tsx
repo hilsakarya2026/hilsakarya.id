@@ -25,6 +25,7 @@ interface LoginClientProps {
 export default function LoginClient({
   platformName,
   primaryColor,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   googleEnabled,
   callbackUrl,
 }: LoginClientProps) {
@@ -39,26 +40,28 @@ export default function LoginClient({
   >("HYBRID");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  // [GOOGLE_OAUTH_TEMPORARILY_DISABLED] Aktifkan kembali saat sudah siap rilis publik
+  // const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  async function handleGoogleLogin() {
-    setError(null);
-    if (!googleEnabled) {
-      setError(
-        "Google OAuth belum dikonfigurasi di .env (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET). Anda dapat masuk dengan email & kata sandi di bawah."
-      );
-      return;
-    }
-    setGoogleLoading(true);
-    try {
-      await signIn("google", { callbackUrl: callbackUrl || "/dashboard" });
-    } catch {
-      setError("Gagal menghubungkan ke Google OAuth.");
-      setGoogleLoading(false);
-    }
-  }
+  // [GOOGLE_OAUTH_TEMPORARILY_DISABLED]
+  // async function handleGoogleLogin() {
+  //   setError(null);
+  //   if (!googleEnabled) {
+  //     setError(
+  //       "Google OAuth belum dikonfigurasi di .env (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET). Anda dapat masuk dengan email & kata sandi di bawah."
+  //     );
+  //     return;
+  //   }
+  //   setGoogleLoading(true);
+  //   try {
+  //     await signIn("google", { callbackUrl: callbackUrl || "/dashboard" });
+  //   } catch {
+  //     setError("Gagal menghubungkan ke Google OAuth.");
+  //     setGoogleLoading(false);
+  //   }
+  // }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -154,7 +157,7 @@ export default function LoginClient({
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-6 shadow-xl shadow-slate-900/5 rounded-3xl border border-slate-200/80 sm:px-9">
-          {/* Prominent Google OAuth Button */}
+          {/* [GOOGLE_OAUTH_TEMPORARILY_DISABLED]
           <button
             type="button"
             onClick={handleGoogleLogin}
@@ -186,7 +189,6 @@ export default function LoginClient({
             </span>
           </button>
 
-          {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-200" />
@@ -197,6 +199,7 @@ export default function LoginClient({
               </span>
             </div>
           </div>
+          */}
 
           {/* Mode Toggle */}
           <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 mb-5">

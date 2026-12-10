@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#102850",
-  "orientation": "any",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "/logo-mark.png",
@@ -14,6 +14,13 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "/pwa-splash.jpg",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "HilsaKarya.id — Karya & Solusi"
+    }
   ]
 }
-
