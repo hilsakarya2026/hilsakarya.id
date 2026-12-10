@@ -10,7 +10,33 @@ const MAIN_HOSTS = new Set([
   "hilsakarya.vercel.app",
   "hilsakarya.id",
   "www.hilsakarya.id",
+  "hilsakarya.web.id",
+  "www.hilsakarya.web.id",
 ]);
+
+if (process.env.NEXT_PUBLIC_ROOT_DOMAIN) {
+  const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN.trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .replace(/^www\./, "");
+  if (root) {
+    MAIN_HOSTS.add(root);
+    MAIN_HOSTS.add(`www.${root}`);
+  }
+}
+
+if (process.env.NEXT_PUBLIC_APP_URL) {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_APP_URL).hostname.toLowerCase();
+    if (host) {
+      MAIN_HOSTS.add(host);
+      MAIN_HOSTS.add(host.startsWith("www.") ? host.slice(4) : `www.${host}`);
+    }
+  } catch {
+    // ignore malformed URL
+  }
+}
 
 function isCustomDomainHost(hostHeader: string | null): string | null {
   if (!hostHeader) return null;
