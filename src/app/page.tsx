@@ -89,10 +89,10 @@ export default async function HomePage() {
       />
 
       <main className="flex-1">
-        {/* 1. HERO + DOTTED MAP + FLOATING STATS CARD */}
+        {/* 1. HERO + DOTTED MAP + FLOATING STATS CARD (Locked Above-the-Fold Proportion Across All Laptops at 100% Zoom) */}
         <section
           id="beranda"
-          className="relative overflow-hidden pt-8 pb-12 sm:pt-10 sm:pb-16 scroll-mt-20"
+          className="relative overflow-hidden pt-6 pb-10 sm:pt-8 sm:pb-12 lg:min-h-[calc(100svh-5rem)] lg:flex lg:flex-col lg:justify-center scroll-mt-20"
           style={{
             background: `linear-gradient(180deg, ${secondaryColor} 0%, #FFFFFF 100%)`,
           }}
@@ -150,7 +150,7 @@ export default async function HomePage() {
                   <span>Karya &amp; Solusi · Etalase Digital Terpercaya</span>
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-slate-900 leading-[1.12] tracking-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-[clamp(2.6rem,3.6vw,3.45rem)] font-extrabold text-slate-900 leading-[1.12] tracking-tight">
                   {config.heroTitle}
                 </h1>
 
@@ -194,7 +194,7 @@ export default async function HomePage() {
                       <img
                         src={config.heroImageUrl}
                         alt={config.platformName}
-                        className="w-full h-72 sm:h-88 object-cover rounded-[1.5rem]"
+                        className="w-full h-64 sm:h-76 lg:h-[clamp(17.5rem,23vw,22rem)] object-cover rounded-[1.5rem]"
                       />
                     ) : (
                       <div
@@ -227,7 +227,7 @@ export default async function HomePage() {
             </div>
 
             {/* FLOATING WHITE CREDIBILITY STATS CARD (Value Highlights -> Auto-switches to Live DB Counts at Scale) */}
-            <div className="mt-14 max-w-4xl mx-auto">
+            <div className="mt-8 lg:mt-[clamp(2rem,3.5vh,3.25rem)] max-w-4xl mx-auto">
               <div className="bg-white/95 backdrop-blur-md rounded-3xl px-6 py-7 sm:px-10 sm:py-8 shadow-[0_20px_50px_-15px_rgba(16,40,80,0.12)] border border-slate-100">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
                   {(showcase.metrics.activeStoreCount >= 50 &&
@@ -297,33 +297,35 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-
-            {/* PROMO / KEUNGGULAN CARDS */}
-            {config.promoCardsJson.length > 0 && (
-              <div
-                id="keunggulan"
-                className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5"
-              >
-                {config.promoCardsJson.map((card, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col"
-                  >
-                    <span className="self-start inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3 bg-orange-50 text-[#C85605] border border-orange-200/70">
-                      {card.badge}
-                    </span>
-                    <h3 className="text-base font-extrabold text-slate-900 mb-1.5 leading-snug">
-                      {card.title}
-                    </h3>
-                    <p className="text-sm font-medium text-slate-600 leading-relaxed">
-                      {card.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </section>
+
+        {/* 1B. PROMO / KEUNGGULAN CARDS (Cleanly Below the First Viewport Fold) */}
+        {config.promoCardsJson.length > 0 && (
+          <section
+            id="keunggulan"
+            className="py-10 sm:py-14 bg-white scroll-mt-20"
+          >
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+              {config.promoCardsJson.map((card, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col"
+                >
+                  <span className="self-start inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3 bg-orange-50 text-[#C85605] border border-orange-200/70">
+                    {card.badge}
+                  </span>
+                  <h3 className="text-base font-extrabold text-slate-900 mb-1.5 leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm font-medium text-slate-600 leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 2. EDITORIAL KISAH KAMI & 3 LANGKAH */}
         <section
