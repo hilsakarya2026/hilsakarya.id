@@ -133,11 +133,11 @@ export default async function HomePage() {
             ))}
           </svg>
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              <div className="lg:col-span-7 space-y-4">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 relative">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <div className="lg:col-span-7 space-y-5">
                 <div
-                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white border shadow-2xs"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white border shadow-2xs"
                   style={{
                     color: primaryColor,
                     borderColor: `${primaryColor}22`,
@@ -150,18 +150,18 @@ export default async function HomePage() {
                   <span>Karya &amp; Solusi · Etalase Digital Terpercaya</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-slate-900 leading-[1.15] tracking-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-slate-900 leading-[1.12] tracking-tight">
                   {config.heroTitle}
                 </h1>
 
-                <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+                <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed font-medium">
                   {config.heroSubtitle}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <div className="flex flex-wrap items-center gap-4 pt-2">
                   <Link
                     href={primaryCtaHref}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-bold text-white shadow-lg hover:opacity-95 active:scale-[0.99] transition-all"
+                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-sm sm:text-base font-extrabold text-white shadow-lg hover:opacity-95 active:scale-[0.99] transition-all"
                     style={{
                       backgroundColor: ACCENT_ORANGE,
                       boxShadow: "0 12px 24px -8px rgba(240, 116, 24, 0.45)",
@@ -175,7 +175,7 @@ export default async function HomePage() {
                     href={
                       firstStoreSlug ? `/s/${firstStoreSlug}` : "#eksplor-toko"
                     }
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-bold bg-white border-2 hover:bg-slate-50 transition-all"
+                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-sm sm:text-base font-extrabold bg-white border-2 hover:bg-slate-50 transition-all"
                     style={{
                       color: primaryColor,
                       borderColor: `${primaryColor}30`,
@@ -189,16 +189,16 @@ export default async function HomePage() {
 
               <div className="lg:col-span-5">
                 <div className="relative">
-                  <div className="rounded-[1.75rem] p-2.5 bg-white shadow-xl border border-slate-100">
+                  <div className="rounded-[2rem] p-3 bg-white shadow-xl border border-slate-100">
                     {config.heroImageUrl ? (
                       <img
                         src={config.heroImageUrl}
                         alt={config.platformName}
-                        className="w-full h-60 sm:h-72 object-cover rounded-[1.35rem]"
+                        className="w-full h-72 sm:h-88 object-cover rounded-[1.5rem]"
                       />
                     ) : (
                       <div
-                        className="w-full h-60 sm:h-72 rounded-[1.35rem] flex items-center justify-center text-white"
+                        className="w-full h-72 sm:h-88 rounded-[1.5rem] flex items-center justify-center text-white"
                         style={{ backgroundColor: primaryColor }}
                       >
                         <Store className="w-16 h-16 opacity-90" />
@@ -422,27 +422,27 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 4. FULL-BLEED SLANTED BRAND PROFILE / MASCOT SECTION (Mixue Images 2 & 4) */}
+        {/* 4. FULL-BLEED SLANTED BRAND PROFILE / MASCOT SECTION (Mixue Image 2 Exact Proportion) */}
         <section id="brand-profile" className="relative bg-white overflow-hidden">
-          <div className="w-full relative">
-            {/* Top Row: Mascot + Heading + Info */}
-            <div className="max-w-7xl mx-auto px-6 sm:px-12 relative z-20 pt-4 pb-10 lg:pb-14 grid grid-cols-1 lg:grid-cols-12 items-start">
-              {/* Transparent Bird Mascot Positioned Like Snow King (Images 2 & 4) */}
-              <div className="lg:col-span-6 flex justify-center lg:justify-end lg:pr-10 pt-2 pb-6 lg:pb-0">
+          <div className="w-full relative pt-8 lg:pt-12">
+            {/* Top Row: Large 3D Flying Mascot + Bold Heading + Info */}
+            <div className="max-w-7xl mx-auto px-6 sm:px-12 relative z-20 pt-4 pb-14 lg:pb-24 min-h-[520px] lg:min-h-[620px] grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+              {/* Large 3D Transparent Flying Mascot Positioned Like Snow King (Image 2) */}
+              <div className="lg:col-span-6 flex justify-center lg:justify-center lg:pr-8 -mt-4 lg:-mt-10 pb-4 lg:pb-0">
                 <img
-                  src="/logo-mark.png"
+                  src="/mascot-hero.png"
                   alt={config.platformName}
-                  className="w-44 h-44 sm:w-56 sm:h-56 object-contain drop-shadow-2xl"
+                  className="w-72 h-72 sm:w-96 sm:h-96 lg:w-[460px] lg:h-[460px] xl:w-[500px] xl:h-[500px] object-contain drop-shadow-2xl"
                 />
               </div>
 
               {/* Right Identity Details */}
-              <div className="lg:col-span-6 lg:pl-6 space-y-4">
-                <h3 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+              <div className="lg:col-span-6 lg:pl-8 space-y-5">
+                <h3 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-slate-900 leading-[1.1] tracking-tight">
                   {config.platformName}
                   <span className="block">Telah Hadir</span>
                 </h3>
-                <div className="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed pt-2">
+                <div className="space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed pt-3">
                   <p>
                     <span className="font-extrabold text-slate-900">
                       Nama |
@@ -487,22 +487,23 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Slanted Left Navy Block Flush to Left Edge (Smooth rounded-tr without clipPath seam) */}
+            {/* Large Slanted Left Navy Block Flush to Left Edge (Tall Sweeping Shape like Mixue Image 2) */}
             <div
-              className="hidden lg:block absolute left-0 bottom-0 w-[49%] h-[76%] z-10 overflow-hidden rounded-tr-[4.5rem]"
+              data-dark-surface="true"
+              className="hidden lg:block absolute left-0 bottom-0 w-[49%] h-[84%] z-10 overflow-hidden rounded-tr-[5.5rem]"
               style={{
                 background: `linear-gradient(135deg, ${primaryColor} 0%, #1B3B6F 100%)`,
-                transform: "skewY(3.5deg)",
+                transform: "skewY(5deg)",
                 transformOrigin: "bottom left",
               }}
             >
               <div
-                className="h-full flex items-center justify-center pb-20"
-                style={{ transform: "skewY(-3.5deg)" }}
+                className="h-full flex items-center justify-center pb-24"
+                style={{ transform: "skewY(-5deg)" }}
               >
                 <span
                   aria-hidden="true"
-                  className="text-7xl xl:text-8xl font-extrabold tracking-tighter text-white/10 select-none uppercase"
+                  className="text-8xl xl:text-[7.5rem] font-extrabold tracking-tighter text-white/10 select-none uppercase"
                 >
                   HILSAKARYA
                 </span>
