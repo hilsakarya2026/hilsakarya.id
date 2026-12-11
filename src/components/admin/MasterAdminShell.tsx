@@ -63,7 +63,7 @@ export default function MasterAdminShell({
           >
             <span className="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center p-1.5 shadow-inner shrink-0">
               <img
-                src="/logo-mark.png"
+                src="/logo-mark-dark.png"
                 alt={platformName}
                 className="w-full h-full object-contain"
               />

@@ -562,7 +562,10 @@ export default async function HomePage() {
         </section>
 
         {/* 8. CTA BANNER "Wujudkan Toko Impianmu" (Screenshots 3 & 4) */}
-        <section className="relative py-16 sm:py-20 overflow-hidden bg-slate-950 text-white">
+        <section
+          data-dark-surface="true"
+          className="relative py-16 sm:py-20 overflow-hidden bg-slate-950 text-white"
+        >
           <img
             src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1600&q=80"
             alt=""
@@ -635,6 +638,7 @@ export default async function HomePage() {
       {/* 10. MIXUE-INSPIRED CORPORATE FOOTER WITH WA, IG & TIKTOK QR CODES (Screenshots 4, 5, 6) */}
       <footer
         id="kontak"
+        data-dark-surface="true"
         className="relative overflow-hidden text-white pt-10 pb-12"
         style={{ backgroundColor: primaryColor }}
       >
@@ -658,7 +662,7 @@ export default async function HomePage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-9">
             <div className="inline-flex items-center gap-3.5">
               <img
-                src="/logo-mark.png"
+                src="/logo-mark-dark.png"
                 alt={config.platformName}
                 className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-md"
               />

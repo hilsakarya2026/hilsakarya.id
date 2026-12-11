@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Award,
   Briefcase,
@@ -150,6 +150,7 @@ export function MilestoneTimelineSection({
     <section id="sejarah" className="pt-4 pb-6 bg-white scroll-mt-20">
       {/* Top Full-Bleed Colored Banner with Blended Background Photo */}
       <div
+        data-dark-surface="true"
         className="w-full relative overflow-hidden rounded-tr-[5rem] sm:rounded-tr-[8rem] text-white shadow-xl"
         style={{ backgroundColor: primaryColor }}
       >
@@ -667,6 +668,43 @@ export function FloatingMascotQr({
   whatsappUrl?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [overDark, setOverDark] = useState(false);
+  const mascotRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const checkSurface = () => {
+      if (!mascotRef.current) return;
+      const rect = mascotRef.current.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const darkEls = document.querySelectorAll<HTMLElement>(
+        '[data-dark-surface="true"]'
+      );
+      let isDark = false;
+      darkEls.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+          isDark = true;
+        }
+      });
+      setOverDark(isDark);
+    };
+
+    const scheduleCheck = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkSurface);
+    };
+
+    scheduleCheck();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
+    };
+  }, []);
 
   return (
     <div
@@ -730,17 +768,28 @@ export function FloatingMascotQr({
         </div>
       </div>
 
-      {/* Large Transparent Bird Mascot (Compact on Mobile so it never covers content) */}
+      {/* Large Transparent Bird Mascot — smoothly cross-fades to white-outlined version over dark sections */}
       <button
+        ref={mascotRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Toggle WhatsApp QR Code"
-        className="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
+        className="relative w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
       >
         <img
           src="/logo-mark.png"
           alt={platformName}
-          className="w-full h-full object-contain drop-shadow-lg"
+          className={`absolute inset-0 w-full h-full object-contain drop-shadow-lg transition-opacity duration-300 ${
+            overDark ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <img
+          src="/logo-mark-dark.png"
+          alt=""
+          aria-hidden="true"
+          className={`absolute inset-0 w-full h-full object-contain drop-shadow-lg transition-opacity duration-300 ${
+            overDark ? "opacity-100" : "opacity-0"
+          }`}
         />
       </button>
     </div>
