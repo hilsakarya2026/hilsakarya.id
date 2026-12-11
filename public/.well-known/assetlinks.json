@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.hilsakarya.app",
+      "sha256_cert_fingerprints": [
+        "21:19:23:AA:69:71:5A:C1:77:7B:2C:31:BC:C9:C5:26:AB:01:E3:64:DF:54:D1:2E:AD:97:0E:96:49:B3:AE:67"
+      ]
+    }
+  }
+]

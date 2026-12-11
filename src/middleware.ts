@@ -136,6 +136,6 @@ export default auth((req) => {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.png|manifest.json|sw.js|logo-mark.png|logo-mark-dark.png|logo-hilsakarya.png|mascot-ask.png|mascot-hero.png|pwa-icon.png|pwa-icon-192.png|pwa-icon-maskable.png|qr-whatsapp.png).*)",
+    "/((?!_next/static|_next/image|\\.well-known|favicon.ico|icon.png|manifest.json|sw.js|logo-mark.png|logo-mark-dark.png|logo-hilsakarya.png|mascot-ask.png|mascot-hero.png|pwa-icon.png|pwa-icon-192.png|pwa-icon-maskable.png|qr-whatsapp.png).*)",
   ],
 };

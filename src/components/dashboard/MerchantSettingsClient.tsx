@@ -497,7 +497,7 @@ export default function MerchantSettingsClient({
         {form.plan !== "PRO" ? (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs font-semibold text-amber-900">
             Fitur Custom Domain eksklusif untuk akun <strong>PRO</strong>. Hubungi
-            Admin HilsaKarya.id untuk mengaktifkan paket PRO pada toko Anda.
+            Admin hilsakarya.id untuk mengaktifkan paket PRO pada toko Anda.
           </div>
         ) : (
           <div className="space-y-4">

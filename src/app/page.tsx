@@ -443,14 +443,14 @@ export default async function HomePage() {
               <div className="lg:col-span-6 lg:pl-8 space-y-5">
                 <h3 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-slate-900 leading-[1.1] tracking-tight">
                   Kenalan dengan
-                  <span className="block text-[#102850]">HilsaKarya</span>
+                  <span className="block text-[#102850]">hilsakarya.id</span>
                 </h3>
                 <div className="space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed pt-3">
                   <p>
                     <span className="font-extrabold text-slate-900">
                       Nama Brand |
                     </span>{" "}
-                    HilsaKarya (HilsaKarya Group)
+                    hilsakarya.id (hilsakarya.id group)
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
@@ -616,7 +616,7 @@ export default async function HomePage() {
               </h2>
               <p className="text-sm sm:text-base text-white/90 font-medium">
                 Mulai gratis sekarang — kelola katalog produk, kasir harian,
-                stok barang, dan laporan keuangan usaha bersama HilsaKarya.
+                stok barang, dan laporan keuangan usaha bersama hilsakarya.id.
               </p>
             </div>
 

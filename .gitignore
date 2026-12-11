@@ -40,3 +40,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# android TWA wrapper
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/.idea/
+/android/*.jks
+/android/*.keystore
+/android/keystore.properties
+/android/app/release/
+/android/app/debug/

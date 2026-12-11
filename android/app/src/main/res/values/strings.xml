@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_pos_short">Kasir POS</string>
+    <string name="shortcut_pos_long">Buka Kasir POS</string>
+    <string name="shortcut_dashboard_short">Dashboard</string>
+    <string name="shortcut_dashboard_long">Dashboard Merchant</string>
+
+    <string-array name="additional_trusted_origins">
+        <item>https://hilsakarya.web.id</item>
+        <item>https://hilsakarya.id</item>
+        <item>https://www.hilsakarya.id</item>
+    </string-array>
+</resources>

@@ -28,7 +28,7 @@ export default async function AdminAccountPage() {
         </h1>
         <p className="text-sm font-medium text-slate-600 mt-0.5">
           Ubah nama, alamat email login, dan kata sandi akun Administrator{" "}
-          <strong>HilsaKarya.id</strong>.
+          <strong>hilsakarya.id</strong>.
         </p>
       </div>
 

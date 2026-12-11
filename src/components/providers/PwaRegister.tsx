@@ -45,12 +45,12 @@ export default function PwaRegister() {
     >
       <img
         src="/pwa-icon.png"
-        alt="HilsaKarya"
+        alt="hilsakarya.id"
         className="w-36 h-36 sm:w-44 sm:h-44 object-contain select-none"
       />
       <div className="text-center">
         <div className="text-xl font-extrabold tracking-tight text-[#102850]">
-          HILSAKARYA
+          hilsakarya.id
         </div>
         <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F07418] mt-0.5">
           Karya &amp; Solusi

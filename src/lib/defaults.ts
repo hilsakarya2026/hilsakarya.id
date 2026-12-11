@@ -48,7 +48,7 @@ export interface LandingConfigData {
 
 export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
   id: "main",
-  platformName: "HilsaKarya.id",
+  platformName: "hilsakarya.id",
   logoUrl: "/logo-hilsakarya.png",
   primaryColor: "#102850",
   secondaryColor: "#FFFFFF",
@@ -87,7 +87,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
   ],
   aboutTitle: "Solusi Praktis untuk UMKM & Pemilik Toko Modern",
   aboutDescription:
-    "HilsaKarya lahir dari kebutuhan nyata pelaku usaha lokal yang ingin pencatatan toko lebih rapi tanpa ribet. Baik untuk kedai minuman, warung modern, kuliner rumahan, maupun toko retail — Anda bisa mengelola etalase online, kasir di tempat, stok barang, hingga arus kas harian dari satu tempat yang ringan dan mudah dipahami.",
+    "hilsakarya.id lahir dari kebutuhan nyata pelaku usaha lokal yang ingin pencatatan toko lebih rapi tanpa ribet. Baik untuk kedai minuman, warung modern, kuliner rumahan, maupun toko retail — Anda bisa mengelola etalase online, kasir di tempat, stok barang, hingga arus kas harian dari satu tempat yang ringan dan mudah dipahami.",
   aboutImageUrl:
     "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80",
   howItWorksJson: [
@@ -116,17 +116,17 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
     "Jl. Gardu Seri, Kp. Bojong Galeuh RT 002 / RW 009, Desa Cimanggu I, Kecamatan Cibungbulang, Kabupaten Bogor",
   officialStatementTitle: "Pernyataan Resmi & Pemberitahuan Anti-Penipuan",
   officialStatementBody:
-    "Demi menjaga keamanan dan kenyamanan seluruh mitra toko serta pelanggan, HilsaKarya Group menegaskan bahwa seluruh layanan pendaftaran toko, aktivasi kasir digital, verifikasi akun resmi, dan dukungan pelanggan hanya dilakukan melalui situs resmi serta hotline terverifikasi kami.",
+    "Demi menjaga keamanan dan kenyamanan seluruh mitra toko serta pelanggan, hilsakarya.id group menegaskan bahwa seluruh layanan pendaftaran toko, aktivasi kasir digital, verifikasi akun resmi, dan dukungan pelanggan hanya dilakukan melalui situs resmi serta hotline terverifikasi kami.",
   whatsappUrl: "https://wa.me/62895710924080",
   instagramUrl: "https://instagram.com/hilsakarya.id",
   tiktokUrl: "https://tiktok.com/@hilsakarya.id",
   footerDescription:
     "Aplikasi Toko Online dan Kasir Digital terpadu untuk membantu UMKM dan pemilik toko di Indonesia berjualan lebih rapi, cepat, dan terukur.",
   copyrightText:
-    "© 2026 HilsaKarya Group. Seluruh hak cipta dilindungi.",
+    "© 2026 hilsakarya.id group. Seluruh hak cipta dilindungi.",
   maintenanceMode: false,
   maintenanceMessage:
-    "Sistem HilsaKarya.id sedang menjalani pemeliharaan terjadwal untuk peningkatan kecepatan & kualitas layanan. Kami akan segera kembali online.",
+    "Sistem hilsakarya.id sedang menjalani pemeliharaan terjadwal untuk peningkatan kecepatan & kualitas layanan. Kami akan segera kembali online.",
 };
 
 export function normalizeLandingConfig(

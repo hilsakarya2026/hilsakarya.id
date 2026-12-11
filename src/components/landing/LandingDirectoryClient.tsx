@@ -234,7 +234,7 @@ export default function LandingDirectoryClient({
                   </div>
                 </div>
                 <p className="text-xs font-medium text-slate-600 line-clamp-2 flex-1">
-                  {store.bio || "Toko online resmi terverifikasi di HilsaKarya.id."}
+                  {store.bio || "Toko online resmi terverifikasi di hilsakarya.id."}
                 </p>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
                   <span>{store._count.products} Produk Aktif</span>

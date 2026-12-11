@@ -63,7 +63,7 @@ const CULTURE_CARDS: CultureCardItem[] = [
     id: "filosofi",
     title: "Filosofi Mitra",
     description:
-      "Pertumbuhan HilsaKarya berawal dari tumbuhnya usaha para pengguna kami — mulai dari usaha rumahan, kedai, hingga toko retail.",
+      "Pertumbuhan hilsakarya.id berawal dari tumbuhnya usaha para pengguna kami — mulai dari usaha rumahan, kedai, hingga toko retail.",
     imageUrl:
       "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80",
     icon: Handshake,
@@ -807,7 +807,7 @@ export function FloatingMascotQr({
           target={whatsappUrl ? "_blank" : undefined}
           rel={whatsappUrl ? "noopener noreferrer" : undefined}
           className="block w-32 h-32 mx-auto rounded-xl bg-white p-1.5 border border-slate-100 shadow-xs hover:scale-105 transition-transform"
-          title="Chat WhatsApp HilsaKarya.id"
+          title="Chat WhatsApp hilsakarya.id"
         >
           <img
             src="/qr-whatsapp.png"

@@ -30,7 +30,7 @@ export function BirdLoadingView({
         >
           <img
             src="/logo-mark.png"
-            alt="Loading HilsaKarya.id"
+            alt="Loading hilsakarya.id"
             className="w-28 h-28 sm:w-32 sm:h-32 object-contain animate-bird-float drop-shadow-md"
           />
           <span
@@ -211,7 +211,7 @@ export function InitialSplashLoader({
                 </li>
                 <li>
                   Kami mengimbau seluruh mitra merchant dan pelanggan agar senantiasa waspada, memverifikasi setiap informasi hanya melalui kanal resmi kami, dan berhati-hati terhadap segala bentuk penipuan.{" "}
-                  <span className="font-bold text-slate-900">HilsaKarya Group</span> berhak penuh mengambil tindakan hukum terhadap pihak-pihak yang menyalahgunakan nama maupun identitas merek kami.
+                  <span className="font-bold text-slate-900">hilsakarya.id group</span> berhak penuh mengambil tindakan hukum terhadap pihak-pihak yang menyalahgunakan nama maupun identitas merek kami.
                 </li>
               </ol>
 
@@ -226,7 +226,7 @@ export function InitialSplashLoader({
                   className="text-sm font-extrabold tracking-tight"
                   style={{ color: primaryColor }}
                 >
-                  HilsaKarya Group
+                  hilsakarya.id group
                 </p>
                 <p className="text-[11px] font-medium text-slate-500">
                   Indonesia · 2026

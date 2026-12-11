@@ -1,5 +1,6 @@
-const CACHE_NAME = "hilsakarya-pos-v3";
+const CACHE_NAME = "hilsakarya-pos-v4";
 const APP_SHELL = [
+  "/",
   "/pos",
   "/pos/barcodes",
   "/pos/opname",
@@ -32,18 +33,25 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/.well-known/")) return;
 
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok && (url.pathname.startsWith("/pos") || url.pathname.startsWith("/_next/static"))) {
+        if (
+          res.ok &&
+          (url.pathname === "/" ||
+            url.pathname.startsWith("/pos") ||
+            url.pathname.startsWith("/_next/static"))
+        ) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match("/pos")))
+      .catch(() =>
+        caches.match(req).then((cached) => cached || caches.match("/pos") || caches.match("/"))
+      )
   );
 });
 

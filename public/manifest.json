@@ -1,8 +1,10 @@
 {
-  "name": "HilsaKarya",
-  "short_name": "HilsaKarya",
-  "description": "Kasir lapangan offline-first dan platform toko online HilsaKarya",
-  "start_url": "/pos",
+  "id": "/",
+  "name": "hilsakarya.id",
+  "short_name": "hilsakarya.id",
+  "description": "Bangun toko online, etalase link-in-bio, dan kasir POS offline-first terpercaya untuk UMKM Indonesia.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#102850",
@@ -25,6 +27,34 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kasir POS",
+      "short_name": "Kasir",
+      "description": "Buka aplikasi kasir POS lapangan",
+      "url": "/pos",
+      "icons": [
+        {
+          "src": "/pwa-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Dashboard Merchant",
+      "short_name": "Dashboard",
+      "description": "Kelola toko, produk, dan pesanan",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/pwa-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
