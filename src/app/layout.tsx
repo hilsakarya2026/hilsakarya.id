@@ -11,15 +11,15 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "HilsaKarya Indonesia",
+  title: "HilsaKarya",
   description:
     "Bangun toko online, etalase link-in-bio, dan kasir POS offline-first terpercaya untuk UMKM Indonesia.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "HilsaKarya.id",
-    startupImage: ["/pwa-splash.jpg"],
+    title: "HilsaKarya",
+    startupImage: ["/pwa-icon.png"],
   },
 };
 

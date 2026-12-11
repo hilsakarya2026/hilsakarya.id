@@ -226,12 +226,29 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* FLOATING WHITE CREDIBILITY STATS CARD */}
+            {/* FLOATING WHITE CREDIBILITY STATS CARD (Live Synced with PostgreSQL) */}
             <div className="mt-14 max-w-4xl mx-auto">
               <div className="bg-white/95 backdrop-blur-md rounded-3xl px-6 py-7 sm:px-10 sm:py-8 shadow-[0_20px_50px_-15px_rgba(16,40,80,0.12)] border border-slate-100">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                  {config.statsJson.map((stat, idx) => (
-                    <div key={idx} className="space-y-1.5">
+                  {[
+                    {
+                      label: "Toko & Kasir Aktif",
+                      value: showcase.metrics.activeStoreCount.toLocaleString("id-ID"),
+                    },
+                    {
+                      label: "Produk Katalog",
+                      value: showcase.metrics.activeProductCount.toLocaleString("id-ID"),
+                    },
+                    {
+                      label: "Transaksi Tercatat",
+                      value: showcase.metrics.totalOrderCount.toLocaleString("id-ID"),
+                    },
+                    {
+                      label: "Jangkauan Nasional",
+                      value: "38 Provinsi",
+                    },
+                  ].map((stat, idx) => (
+                    <div key={stat.label} className="space-y-1.5">
                       <div className="text-xs sm:text-sm font-bold text-slate-800">
                         {stat.label}
                       </div>

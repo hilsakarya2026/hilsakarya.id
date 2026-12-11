@@ -25,8 +25,8 @@ export default function PwaRegister() {
     }
 
     const showTimer = setTimeout(() => setShowSplash(true), 0);
-    const fadeTimer = setTimeout(() => setFading(true), 1050);
-    const hideTimer = setTimeout(() => setShowSplash(false), 1450);
+    const fadeTimer = setTimeout(() => setFading(true), 950);
+    const hideTimer = setTimeout(() => setShowSplash(false), 1350);
 
     return () => {
       clearTimeout(showTimer);
@@ -39,15 +39,23 @@ export default function PwaRegister() {
 
   return (
     <div
-      className={`fixed inset-0 z-[120] bg-white flex items-center justify-center transition-opacity duration-400 ${
+      className={`fixed inset-0 z-[120] bg-white flex flex-col items-center justify-center gap-4 transition-opacity duration-400 ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
       <img
-        src="/pwa-splash.jpg"
-        alt="HilsaKarya.id — Karya & Solusi"
-        className="w-full h-full max-w-md object-contain select-none"
+        src="/pwa-icon.png"
+        alt="HilsaKarya"
+        className="w-36 h-36 sm:w-44 sm:h-44 object-contain select-none"
       />
+      <div className="text-center">
+        <div className="text-xl font-extrabold tracking-tight text-[#102850]">
+          HILSAKARYA
+        </div>
+        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F07418] mt-0.5">
+          Karya &amp; Solusi
+        </div>
+      </div>
     </div>
   );
 }

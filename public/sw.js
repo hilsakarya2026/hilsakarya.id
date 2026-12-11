@@ -1,11 +1,13 @@
-const CACHE_NAME = "hilsakarya-pos-v2";
+const CACHE_NAME = "hilsakarya-pos-v3";
 const APP_SHELL = [
   "/pos",
   "/pos/barcodes",
   "/pos/opname",
   "/pos/shifts",
   "/logo-mark.png",
-  "/pwa-splash.jpg",
+  "/pwa-icon.png",
+  "/pwa-icon-192.png",
+  "/pwa-icon-maskable.png",
   "/manifest.json",
 ];
 
