@@ -341,7 +341,7 @@ export default async function HomePage() {
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="hidden sm:block text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-100 select-none uppercase"
+                className="hidden sm:block text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-100 select-none lowercase"
               >
                 {config.platformName}
               </span>
@@ -412,8 +412,11 @@ export default async function HomePage() {
                 ♥
               </span>{" "}
               UNTUK UMKM INDONESIA
-              <span className="block mt-0.5" style={{ color: primaryColor }}>
-                {config.platformName.toUpperCase()}
+              <span
+                className="block mt-0.5 lowercase"
+                style={{ color: primaryColor }}
+              >
+                {config.platformName.toLowerCase()}
               </span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-2xl mx-auto">
@@ -506,9 +509,9 @@ export default async function HomePage() {
               >
                 <span
                   aria-hidden="true"
-                  className="text-8xl xl:text-[7.5rem] font-extrabold tracking-tighter text-white/10 select-none uppercase"
+                  className="text-7xl xl:text-[6.5rem] font-extrabold tracking-tighter text-white/10 select-none lowercase"
                 >
-                  HILSAKARYA
+                  hilsakarya.id
                 </span>
               </div>
             </div>
@@ -697,10 +700,10 @@ export default async function HomePage() {
                 className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-md"
               />
               <div className="text-left leading-none">
-                <div className="text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-white">
-                  {config.platformName.replace(/\.id$/i, "")}
+                <div className="text-2xl sm:text-4xl font-extrabold lowercase tracking-tight text-white">
+                  {config.platformName.replace(/\.id$/i, "").toLowerCase()}
                   <span className="text-lg sm:text-2xl font-bold text-[#F07418]">
-                    .ID
+                    .id
                   </span>
                 </div>
                 <div className="text-[10px] sm:text-xs font-bold tracking-[0.22em] text-white/85 mt-1 uppercase">

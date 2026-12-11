@@ -14,7 +14,7 @@ export default function GlobalError({
       <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-xl border border-slate-200 space-y-4">
         <img
           src="/logo-mark.png"
-          alt="HilsaKarya.id"
+          alt="hilsakarya.id"
           className="w-16 h-16 object-contain mx-auto"
         />
         <h1 className="text-xl font-extrabold text-slate-900">

@@ -33,7 +33,7 @@ export default async function AdminAccountPage() {
       </div>
 
       <AccountSecurityCard
-        initialName={user.name ?? "Admin HilsaKarya"}
+        initialName={user.name ?? "admin hilsakarya.id"}
         initialEmail={user.email}
         hasPassword={Boolean(user.passwordHash)}
         allowEmailChange={true}

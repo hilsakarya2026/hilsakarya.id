@@ -178,7 +178,7 @@ export function InitialSplashLoader({
             </div>
 
             <div
-              className="text-[10px] font-extrabold uppercase tracking-[0.2em] -mt-5 mb-1"
+              className="text-[11px] font-extrabold tracking-[0.12em] lowercase -mt-5 mb-1"
               style={{ color: primaryColor }}
             >
               {platformName}

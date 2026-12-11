@@ -133,7 +133,7 @@ export default function LandingNavbar({
               />
               <div className="leading-none">
                 <div
-                  className="text-base sm:text-lg font-extrabold tracking-tight uppercase"
+                  className="text-base sm:text-lg font-extrabold tracking-tight lowercase"
                   style={{ color: primaryColor }}
                 >
                   {platformName}
