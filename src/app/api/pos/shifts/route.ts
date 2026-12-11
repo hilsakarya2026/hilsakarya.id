@@ -124,18 +124,30 @@ export async function PATCH(req: Request) {
     }
 
     if (parsed.data.action === "CASH_IN") {
+      if (!parsed.data.amount || parsed.data.amount < 1) {
+        return NextResponse.json(
+          { error: "Nominal kas masuk harus lebih dari 0" },
+          { status: 400 }
+        );
+      }
       const updated = await prisma.cashShift.update({
         where: { id: existing.id },
-        data: { cashIn: { increment: parsed.data.amount ?? 0 } },
+        data: { cashIn: { increment: parsed.data.amount } },
         include: { cashier: { select: { name: true, email: true } } },
       });
       return NextResponse.json({ shift: updated });
     }
 
     if (parsed.data.action === "CASH_OUT") {
+      if (!parsed.data.amount || parsed.data.amount < 1) {
+        return NextResponse.json(
+          { error: "Nominal kas keluar harus lebih dari 0" },
+          { status: 400 }
+        );
+      }
       const updated = await prisma.cashShift.update({
         where: { id: existing.id },
-        data: { cashOut: { increment: parsed.data.amount ?? 0 } },
+        data: { cashOut: { increment: parsed.data.amount } },
         include: { cashier: { select: { name: true, email: true } } },
       });
       return NextResponse.json({ shift: updated });

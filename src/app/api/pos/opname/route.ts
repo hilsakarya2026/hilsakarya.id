@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
@@ -53,8 +54,14 @@ export async function POST(req: Request) {
     }
 
     const storeId = ctx.store.id;
+    // Deduplicate productId entries (latest physical count wins)
+    const physicalByProduct = new Map<string, number>();
+    for (const entry of parsed.data.items) {
+      physicalByProduct.set(entry.productId, entry.physicalStock);
+    }
+
     const opname = await prisma.$transaction(async (tx) => {
-      const productIds = parsed.data.items.map((i) => i.productId);
+      const productIds = Array.from(physicalByProduct.keys());
       const products = await tx.product.findMany({
         where: { id: { in: productIds }, storeId },
       });
@@ -67,20 +74,20 @@ export async function POST(req: Request) {
         difference: number;
       }[] = [];
 
-      for (const entry of parsed.data.items) {
-        const prod = prodMap.get(entry.productId);
+      for (const [productId, physicalStock] of physicalByProduct.entries()) {
+        const prod = prodMap.get(productId);
         if (!prod) continue;
-        const diff = entry.physicalStock - prod.stock;
+        const diff = physicalStock - prod.stock;
         itemRows.push({
           productId: prod.id,
           systemStock: prod.stock,
-          physicalStock: entry.physicalStock,
+          physicalStock,
           difference: diff,
         });
 
         await tx.product.update({
           where: { id: prod.id },
-          data: { stock: entry.physicalStock },
+          data: { stock: physicalStock },
         });
       }
 
@@ -103,6 +110,9 @@ export async function POST(req: Request) {
         },
       });
     });
+
+    revalidatePath(`/s/${ctx.store.slug}`);
+    revalidateTag("showcase", "max");
 
     return NextResponse.json({ opname }, { status: 201 });
   } catch (err) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireMasterAdmin } from "@/lib/auth-helpers";
@@ -95,6 +95,7 @@ export async function DELETE(
       await tx.user.delete({ where: { id: target.id } });
     });
 
+    revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath("/master-admin/users");
     revalidatePath("/master-admin/stores");

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireMasterAdmin } from "@/lib/auth-helpers";
 
@@ -34,6 +34,7 @@ export async function PATCH(
       data: parsed.data,
     });
 
+    revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath(`/s/${updated.slug}`);
 

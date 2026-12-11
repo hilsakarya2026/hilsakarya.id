@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { PaymentMethod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -132,6 +133,9 @@ export async function POST(req: Request) {
 
       return order;
     });
+
+    revalidatePath(`/s/${input.storeSlug}`);
+    revalidateTag("showcase", "max");
 
     return NextResponse.json({ order: orderResult }, { status: 201 });
   } catch (err) {

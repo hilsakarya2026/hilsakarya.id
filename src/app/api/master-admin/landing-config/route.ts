@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireMasterAdmin } from "@/lib/auth-helpers";
@@ -126,7 +126,8 @@ export async function PATCH(req: Request) {
       },
     });
 
-    revalidatePath("/");
+    revalidateTag("landing-config", "max");
+    revalidatePath("/", "layout");
     revalidatePath("/login");
 
     return NextResponse.json({ config: updated });

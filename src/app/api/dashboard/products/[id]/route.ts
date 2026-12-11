@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
@@ -65,6 +65,7 @@ export async function PATCH(
       data: parsed.data,
     });
 
+    revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath(`/s/${ctx.store.slug}`);
 
@@ -116,6 +117,7 @@ export async function DELETE(
     }
 
     await prisma.product.delete({ where: { id } });
+    revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath(`/s/${ctx.store.slug}`);
 

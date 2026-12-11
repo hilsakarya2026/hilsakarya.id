@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
@@ -81,6 +81,7 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath(`/s/${ctx.store.slug}`);
 

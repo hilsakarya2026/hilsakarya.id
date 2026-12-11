@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { OrderChannel, OrderStatus, PaymentMethod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -42,17 +43,26 @@ export async function POST(req: Request) {
     const parsed = batchSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Payload sinkronisasi tidak valid" },
+        {
+          error:
+            parsed.error.issues[0]?.message ??
+            "Payload sinkronisasi tidak valid",
+        },
         { status: 400 }
       );
     }
 
     const storeId = ctx.store.id;
-    const results: { offlineId: string; orderCode: string; alreadySynced: boolean }[] = [];
+    const results: {
+      offlineId: string;
+      orderCode: string;
+      alreadySynced: boolean;
+    }[] = [];
 
     for (const input of parsed.data.orders) {
-      const existing = await prisma.order.findUnique({
-        where: { offlineId: input.offlineId },
+      // Idempotency check scoped to this store
+      const existing = await prisma.order.findFirst({
+        where: { offlineId: input.offlineId, storeId },
         select: { orderCode: true },
       });
 
@@ -65,8 +75,17 @@ export async function POST(req: Request) {
         continue;
       }
 
+      // Deduplicate quantities per productId to prevent double-decrement/overwrite bugs
+      const qtyByProduct = new Map<string, number>();
+      for (const item of input.items) {
+        qtyByProduct.set(
+          item.productId,
+          (qtyByProduct.get(item.productId) ?? 0) + item.quantity
+        );
+      }
+
       const created = await prisma.$transaction(async (tx) => {
-        const productIds = input.items.map((i) => i.productId);
+        const productIds = Array.from(qtyByProduct.keys());
         const dbProducts = await tx.product.findMany({
           where: { id: { in: productIds }, storeId },
         });
@@ -79,18 +98,18 @@ export async function POST(req: Request) {
           priceAtPurchase: number;
         }[] = [];
 
-        for (const item of input.items) {
-          const prod = prodMap.get(item.productId);
+        for (const [productId, quantity] of qtyByProduct.entries()) {
+          const prod = prodMap.get(productId);
           if (!prod) continue;
           const price = prod.price;
-          totalAmount += price * item.quantity;
+          totalAmount += price * quantity;
           orderItems.push({
             productId: prod.id,
-            quantity: item.quantity,
+            quantity,
             priceAtPurchase: price,
           });
 
-          const nextStock = Math.max(0, prod.stock - item.quantity);
+          const nextStock = Math.max(0, prod.stock - quantity);
           await tx.product.update({
             where: { id: prod.id },
             data: { stock: nextStock },
@@ -101,21 +120,26 @@ export async function POST(req: Request) {
           throw new Error("NO_VALID_PRODUCTS");
         }
 
+        // Attach to specified OPEN shift, or fallback to store's currently active OPEN shift
         let validShiftId: string | null = null;
-        if (input.shiftId) {
-          const shift = await tx.cashShift.findFirst({
-            where: { id: input.shiftId, storeId, status: "OPEN" },
-          });
-          if (shift) {
-            validShiftId = shift.id;
-            await tx.cashShift.update({
-              where: { id: shift.id },
-              data:
-                input.paymentMethod === "CASH"
-                  ? { cashSales: { increment: totalAmount } }
-                  : { nonCashSales: { increment: totalAmount } },
+        const shift = input.shiftId
+          ? await tx.cashShift.findFirst({
+              where: { id: input.shiftId, storeId, status: "OPEN" },
+            })
+          : await tx.cashShift.findFirst({
+              where: { storeId, status: "OPEN" },
+              orderBy: { openedAt: "desc" },
             });
-          }
+
+        if (shift) {
+          validShiftId = shift.id;
+          await tx.cashShift.update({
+            where: { id: shift.id },
+            data:
+              input.paymentMethod === "CASH"
+                ? { cashSales: { increment: totalAmount } }
+                : { nonCashSales: { increment: totalAmount } },
+          });
         }
 
         const cashReceived = input.cashReceived ?? null;
@@ -152,6 +176,9 @@ export async function POST(req: Request) {
       });
     }
 
+    revalidatePath(`/s/${ctx.store.slug}`);
+    revalidateTag("showcase", "max");
+
     return NextResponse.json({ synced: results }, { status: 201 });
   } catch (err) {
     console.error("POS sync error:", err);
@@ -161,4 +188,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

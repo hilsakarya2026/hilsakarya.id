@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { UserRole, WorkspaceMode } from "@prisma/client";
@@ -9,7 +10,12 @@ const registerSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80),
   email: z.string().trim().email("Format email tidak valid"),
   password: z.string().min(6, "Kata sandi minimal 6 karakter").max(100),
-  storeName: z.string().trim().min(2).max(60).optional(),
+  storeName: z
+    .string()
+    .trim()
+    .max(60)
+    .optional()
+    .transform((v) => (v && v.length >= 2 ? v : undefined)),
   workspaceMode: z.enum(["STOREFRONT", "POS", "HYBRID"]).default("HYBRID"),
 });
 
@@ -35,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+    const passwordHash = await bcrypt.hash(parsed.data.password, 10);
 
     const user = await prisma.user.create({
       data: {
@@ -53,6 +59,8 @@ export async function POST(req: Request) {
       role: user.role,
       workspaceMode: parsed.data.workspaceMode as WorkspaceMode,
     });
+
+    revalidateTag("showcase", "max");
 
     return NextResponse.json(
       {

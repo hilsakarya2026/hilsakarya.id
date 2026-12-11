@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
@@ -63,6 +64,9 @@ export async function PATCH(
         data: { status: nextStatus },
       });
     });
+
+    revalidatePath(`/s/${ctx.store.slug}`);
+    revalidateTag("showcase", "max");
 
     return NextResponse.json({ order: updated });
   } catch (err) {

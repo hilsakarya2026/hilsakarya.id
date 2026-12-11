@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
@@ -66,12 +66,16 @@ export async function PATCH(req: Request) {
       data: {
         name: d.name,
         slug: d.slug,
-        bio: d.bio || null,
-        logoUrl: d.logoUrl || null,
-        bannerUrl: d.bannerUrl || null,
+        ...(d.bio !== undefined ? { bio: d.bio || null } : {}),
+        ...(d.logoUrl !== undefined ? { logoUrl: d.logoUrl || null } : {}),
+        ...(d.bannerUrl !== undefined
+          ? { bannerUrl: d.bannerUrl || null }
+          : {}),
         themeColor: d.themeColor,
         layoutStyle: d.layoutStyle,
-        whatsappNumber: d.whatsappNumber || null,
+        ...(d.whatsappNumber !== undefined
+          ? { whatsappNumber: d.whatsappNumber || null }
+          : {}),
         ...(d.workspaceMode !== undefined ? { workspaceMode: d.workspaceMode } : {}),
         ...(d.isPublished !== undefined ? { isPublished: d.isPublished } : {}),
         ...(d.isStorefrontPublic !== undefined
@@ -80,6 +84,7 @@ export async function PATCH(req: Request) {
       },
     });
 
+    revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath(`/s/${oldSlug}`);
     revalidatePath(`/s/${updated.slug}`);
