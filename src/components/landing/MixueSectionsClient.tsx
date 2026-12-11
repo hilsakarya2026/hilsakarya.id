@@ -768,27 +768,21 @@ export function FloatingMascotQr({
         </div>
       </div>
 
-      {/* Large Transparent Bird Mascot — smoothly cross-fades to white-outlined version over dark sections */}
+      {/* 3D Curious Bird Mascot — smoothly adds crisp white rim glow over dark sections */}
       <button
         ref={mascotRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Toggle WhatsApp QR Code"
-        className="relative w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
+        className="relative w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
       >
         <img
-          src="/logo-mark.png"
+          src="/mascot-ask.png"
           alt={platformName}
-          className={`absolute inset-0 w-full h-full object-contain drop-shadow-lg transition-opacity duration-300 ${
-            overDark ? "opacity-0" : "opacity-100"
-          }`}
-        />
-        <img
-          src="/logo-mark-dark.png"
-          alt=""
-          aria-hidden="true"
-          className={`absolute inset-0 w-full h-full object-contain drop-shadow-lg transition-opacity duration-300 ${
-            overDark ? "opacity-100" : "opacity-0"
+          className={`w-full h-full object-contain transition-all duration-300 ${
+            overDark
+              ? "drop-shadow-[0_0_8px_rgba(255,255,255,0.75)]"
+              : "drop-shadow-lg"
           }`}
         />
       </button>
