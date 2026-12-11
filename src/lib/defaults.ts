@@ -52,78 +52,78 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
   logoUrl: "/logo-hilsakarya.png",
   primaryColor: "#102850",
   secondaryColor: "#FFFFFF",
-  heroTitle: "Satu Platform untuk Toko Online & Kasir POS Bisnis Anda",
+  heroTitle: "Jualan Online & Kasir Toko dalam Satu Aplikasi",
   heroSubtitle:
-    "Bangun etalase Link-in-Bio (/s/toko atau Custom Domain PRO) sekaligus kelola Kasir Lapangan POS Offline-First. Lengkap dengan scanner barcode, stok opname, checkout WhatsApp, dan laporan laba bersih otomatis.",
+    "Buat katalog toko online yang rapi untuk dibagikan ke pelanggan, sekaligus kelola kasir harian di toko. Tetap lancar dipakai walau internet mati, lengkap dengan scan barcode, catatan stok, checkout WhatsApp, dan rekap untung-rugi otomatis.",
   heroImageUrl:
     "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
   heroCtaText: "Mulai Gratis Sekarang",
   heroSecondaryCtaText: "Lihat Contoh Toko",
   statsJson: [
-    { label: "Toko & Kasir Aktif", value: "10.000+" },
-    { label: "Transaksi Tercatat", value: "250.000+" },
-    { label: "Jangkauan Nasional", value: "38 Provinsi" },
-    { label: "Biaya Pendaftaran", value: "Gratis" },
+    { label: "Sinkronisasi Data", value: "Real-Time" },
+    { label: "Kasir Lapangan", value: "Tetap Jalan Offline" },
+    { label: "Laporan Usaha", value: "Otomatis" },
+    { label: "Biaya Mulai", value: "Gratis" },
   ],
   promoCardsJson: [
     {
-      badge: "Storefront Online",
-      title: "Toko Online & Checkout WhatsApp",
+      badge: "Toko Online",
+      title: "Katalog Rapi & Pesan via WhatsApp",
       description:
-        "Etalase /s/nama-toko atau Custom Domain PRO siap pakai, lengkap dengan keranjang & invoice WhatsApp otomatis.",
+        "Bagikan 1 link toko ke Instagram, TikTok, atau WhatsApp. Pelanggan tinggal pilih barang, nota pesanan langsung masuk ke WhatsApp Anda.",
     },
     {
-      badge: "Offline-First POS",
-      title: "Kasir Lapangan Tanpa Sinyal",
+      badge: "Kasir Toko",
+      title: "Kasir Cepat & Tetap Jalan Tanpa Sinyal",
       description:
-        "Scan barcode kamera/USB, cetak label harga, stok opname, dan sinkronisasi otomatis saat kembali online.",
+        "Scan barcode pakai kamera HP atau scanner USB, hitung kembalian otomatis, cetak struk, dan transaksi tetap tersimpan walau internet putus.",
     },
     {
-      badge: "Terpadu & Transparan",
-      title: "Lencana Resmi & Laba Bersih",
+      badge: "Stok & Keuangan",
+      title: "Stok Terpantau & Untung-Rugi Jelas",
       description:
-        "Stok dan omzet online + kasir tergabung di satu database, lengkap dengan catatan pengeluaran & badge Verified.",
+        "Penjualan online dan kasir langsung tergabung otomatis. Pantau stok menipis, catat pengeluaran harian, dan lihat laba bersih kapan saja.",
     },
   ],
-  aboutTitle: "Infrastruktur Bisnis Digital Terpadu untuk UMKM & Retail Indonesia",
+  aboutTitle: "Solusi Praktis untuk UMKM & Pemilik Toko Modern",
   aboutDescription:
-    "HilsaKarya.id menyatukan kemudahan Toko Online Link-in-Bio dengan ketangguhan Kasir Lapangan POS Offline-First dalam satu ekosistem. Mulai dari kedai minuman, kuliner rumahan, kriya lokal, hingga jaringan toko retail — semua bisa jualan online maupun di tempat dengan stok dan laporan keuangan yang selalu sinkron.",
+    "HilsaKarya lahir dari kebutuhan nyata pelaku usaha lokal yang ingin pencatatan toko lebih rapi tanpa ribet. Baik untuk kedai minuman, warung modern, kuliner rumahan, maupun toko retail — Anda bisa mengelola etalase online, kasir di tempat, stok barang, hingga arus kas harian dari satu tempat yang ringan dan mudah dipahami.",
   aboutImageUrl:
     "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80",
   howItWorksJson: [
     {
       step: "01",
-      title: "Pilih Mode Kerja Anda",
+      title: "Pilih Cara Jualan Anda",
       description:
-        "Daftar dengan Google atau email, lalu pilih mode Storefront Online, Kasir POS, atau Hybrid (Keduanya) sesuai kebutuhan usaha Anda.",
+        "Daftar akun lalu pilih kebutuhan usaha Anda: khusus Toko Online, khusus Kasir Toko, atau Keduanya sekaligus.",
     },
     {
       step: "02",
-      title: "Input Produk, Barcode & Tema",
+      title: "Masukkan Produk & Harga",
       description:
-        "Tambahkan katalog produk, harga jual, HPP, SKU/barcode, dan lokasi rak. Atur tampilan etalase dan warna brand hanya dalam hitungan menit.",
+        "Tambahkan nama produk, foto, harga modal, harga jual, stok, dan barcode. Bisa langsung dicetak menjadi stiker label harga.",
     },
     {
       step: "03",
-      title: "Jualan Online & Kasir Tersinkron",
+      title: "Siap Jualan & Pantau Hasilnya",
       description:
-        "Bagikan tautan toko ke media sosial atau mulai transaksi di layar Kasir POS. Stok, pesanan, dan laba bersih tercatat otomatis secara real-time.",
+        "Bagikan link toko ke pelanggan atau mulai transaksi di layar kasir. Stok berkurang otomatis dan laporan penjualan langsung tercatat.",
     },
   ],
   hotline: "0895710924080",
   operationalHours: "Senin – Minggu, 08.00 – 21.00 WIB",
   headOfficeAddress:
-    "Gedung HilsaKarya Tower Lt. 12, Jl. Jenderal Sudirman Kav. 52–53, Kebayoran Baru, Jakarta Selatan 12190",
+    "Jl. Gardu Seri, Kp. Bojong Galeuh RT 002 / RW 009, Desa Cimanggu I, Kecamatan Cibungbulang, Kabupaten Bogor",
   officialStatementTitle: "Pernyataan Resmi & Pemberitahuan Anti-Penipuan",
   officialStatementBody:
-    "Demi menjaga keamanan dan kenyamanan seluruh mitra merchant serta pelanggan di Indonesia, HilsaKarya Group menegaskan bahwa seluruh layanan pendaftaran toko online, aktivasi Kasir POS, verifikasi akun resmi, dan dukungan pelanggan hanya dilakukan melalui situs resmi hilsakarya.id serta hotline terverifikasi kami.",
+    "Demi menjaga keamanan dan kenyamanan seluruh mitra toko serta pelanggan, HilsaKarya Group menegaskan bahwa seluruh layanan pendaftaran toko, aktivasi kasir digital, verifikasi akun resmi, dan dukungan pelanggan hanya dilakukan melalui situs resmi serta hotline terverifikasi kami.",
   whatsappUrl: "https://wa.me/62895710924080",
   instagramUrl: "https://instagram.com/hilsakarya.id",
   tiktokUrl: "https://tiktok.com/@hilsakarya.id",
   footerDescription:
-    "Platform SaaS Toko Online (Link-in-Bio & Custom Domain) dan Kasir Lapangan POS Offline-First terpadu untuk mendorong pertumbuhan UMKM dan retail modern Indonesia.",
+    "Aplikasi Toko Online dan Kasir Digital terpadu untuk membantu UMKM dan pemilik toko di Indonesia berjualan lebih rapi, cepat, dan terukur.",
   copyrightText:
-    "© 2026 PT Hilsa Karya Digital Nusantara. Seluruh hak cipta dilindungi.",
+    "© 2026 HilsaKarya Group. Seluruh hak cipta dilindungi.",
   maintenanceMode: false,
   maintenanceMessage:
     "Sistem HilsaKarya.id sedang menjalani pemeliharaan terjadwal untuk peningkatan kecepatan & kualitas layanan. Kami akan segera kembali online.",

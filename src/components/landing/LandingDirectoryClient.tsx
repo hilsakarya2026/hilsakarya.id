@@ -98,22 +98,21 @@ export default function LandingDirectoryClient({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-[#c95605] text-xs font-extrabold">
               <Store className="w-3.5 h-3.5" />
-              Jalur 1 · Storefront Toko Online
+              Jalur 1 · Toko Online &amp; Katalog
             </span>
             <h3 className="text-xl font-extrabold text-slate-900">
-              Link-in-Bio, Katalog &amp; Checkout WhatsApp
+              Etalase Link Toko &amp; Pesan via WhatsApp
             </h3>
             <p className="text-sm font-medium text-slate-600 leading-relaxed">
-              Aktifkan halaman toko publik <code className="font-bold text-[#102850]">/s/nama-toko</code>{" "}
-              atau Custom Domain PRO. Pelanggan checkout tanpa ribet payment gateway, invoice otomatis
-              tercatat di database &amp; langsung konfirmasi ke WhatsApp Anda.
+              Aktifkan halaman toko online siap bagikan (<code className="font-bold text-[#102850]">/s/nama-toko</code>{" "}
+              atau pakai domain sendiri di paket PRO). Pembeli tinggal pesan tanpa ribet, nota langsung tercatat rapi dan dikirim ke WhatsApp Anda.
             </p>
           </div>
           <Link
             href={primaryCtaHref}
             className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#102850] hover:underline"
           >
-            <span>Buka Storefront Gratis</span>
+            <span>Buka Toko Online Gratis</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -122,21 +121,20 @@ export default function LandingDirectoryClient({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F07418] text-white text-xs font-extrabold">
               <ScanBarcode className="w-3.5 h-3.5" />
-              Jalur 2 · Kasir Lapangan POS (Offline-First PWA)
+              Jalur 2 · Kasir Toko (Tetap Jalan Tanpa Sinyal)
             </span>
             <h3 className="text-xl font-extrabold text-white">
-              Kasir Barcode, Stok Opname &amp; Shift Arus Kas
+              Kasir Barcode, Cek Stok &amp; Tutup Shift Harian
             </h3>
             <p className="text-sm font-medium text-white/85 leading-relaxed">
-              Tetap bisa transaksi walau internet mati berkat penyimpanan lokal IndexedDB &amp; sinkronisasi
-              otomatis. Dilengkapi scanner barcode kamera/USB, cetak label harga, stok opname, dan tutup shift.
+              Tetap bisa melayani pembeli walau koneksi internet sedang mati — transaksi tersimpan aman di perangkat lalu tersinkron otomatis saat online kembali. Lengkap dengan scan barcode kamera/USB, cetak label harga, dan rekap kas harian.
             </p>
           </div>
           <Link
             href="/pos"
             className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#F07418] hover:underline"
           >
-            <span>Coba Workspace Kasir POS</span>
+            <span>Buka Aplikasi Kasir</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

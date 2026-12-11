@@ -204,8 +204,9 @@ export function InitialSplashLoader({
                   <span className="font-bold text-slate-900">{platformName}</span> atau mengklaim bekerja sama tanpa izin tertulis tidak memiliki hubungan apa pun dengan kami.
                 </li>
                 <li>
-                  Satu-satunya situs resmi kami adalah{" "}
-                  <span className="font-bold text-slate-900">hilsakarya.id</span> dan saluran hotline layanan resmi kami adalah{" "}
+                  Saluran resmi kami hanya melalui situs{" "}
+                  <span className="font-bold text-slate-900">hilsakarya.web.id</span> /{" "}
+                  <span className="font-bold text-slate-900">hilsakarya.id</span> serta hotline layanan resmi{" "}
                   <span className="font-bold text-slate-900">{hotline}</span>. Kami tidak pernah menunjuk pihak ketiga mana pun untuk memungut biaya pendaftaran toko, meminta kode OTP, kata sandi, maupun transfer dana ke rekening pribadi.
                 </li>
                 <li>

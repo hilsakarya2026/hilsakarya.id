@@ -416,10 +416,11 @@ export default async function HomePage() {
                 {config.platformName.toUpperCase()}
               </span>
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-2xl mx-auto">
-              Kami percaya setiap pelaku usaha berhak tampil profesional dan
-              terpercaya. {config.platformName} hadir menjembatani kreator dan
-              merchant dengan jutaan pelanggan di seluruh Indonesia.
+            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-2xl mx-auto">
+              Kami percaya setiap pelaku usaha berhak punya toko online dan
+              pencatatan kasir yang rapi tanpa harus ribet urusan teknis.{" "}
+              {config.platformName} hadir menemani langkah usaha lokal agar siap
+              tumbuh lebih besar.
             </p>
           </div>
         </section>
@@ -441,49 +442,49 @@ export default async function HomePage() {
               {/* Right Identity Details */}
               <div className="lg:col-span-6 lg:pl-8 space-y-5">
                 <h3 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-slate-900 leading-[1.1] tracking-tight">
-                  {config.platformName}
-                  <span className="block">Telah Hadir</span>
+                  Kenalan dengan
+                  <span className="block text-[#102850]">HilsaKarya</span>
                 </h3>
                 <div className="space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed pt-3">
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Nama |
+                      Nama Brand |
                     </span>{" "}
-                    {config.platformName}
+                    HilsaKarya (HilsaKarya Group)
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Tahun Rilis |
+                      Rekam Jejak |
                     </span>{" "}
-                    2026 (Dikembangkan sejak 2022)
+                    Riset lapangan &amp; pengembangan 2022–2026, resmi hadir di 2026
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Posisi |
+                      Fokus Layanan |
                     </span>{" "}
-                    Platform SaaS Toko Online &amp; Kasir POS Offline-First Terpadu
+                    Aplikasi Toko Online &amp; Kasir Digital untuk UMKM &amp; Retail
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Slogan Favorit |
+                      Semboyan |
                     </span>{" "}
-                    Karya &amp; Solusi untuk Kemajuan Bisnis Digital Indonesia
+                    Karya &amp; Solusi untuk Kemajuan Usaha Lokal Indonesia
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Filosofi Logo |
+                      Makna Logo |
                     </span>{" "}
                     Burung biru navy melambangkan kepercayaan dan ketangguhan;
-                    sayap jingga melambangkan kecepatan, inovasi, dan energi
-                    pertumbuhan UMKM.
+                    sayap jingga melambangkan kecepatan, inovasi, dan semangat
+                    tumbuh bersama pelaku usaha.
                   </p>
                   <p>
                     <span className="font-extrabold text-slate-900">
-                      Perkenalan Diri |
+                      Tujuan Kami |
                     </span>{" "}
-                    Kami membantu pelaku usaha membangun toko online profesional
-                    sekaligus menjalankan kasir lapangan offline-first dengan
-                    stok, barcode, dan laporan laba bersih yang selalu sinkron.
+                    Membantu pemilik usaha berjualan online lewat katalog yang
+                    rapi sekaligus melayani pembeli di toko dengan kasir cepat,
+                    stok terpantau, dan laporan untung-rugi yang jelas.
                   </p>
                 </div>
               </div>
@@ -529,15 +530,15 @@ export default async function HomePage() {
                     &ldquo;Karya &amp; Solusi Digital&rdquo;
                   </p>
                   <p className="text-lg sm:text-xl font-extrabold leading-snug">
-                    &ldquo;Setiap UMKM berhak memiliki etalase online profesional
-                    dalam 30 detik.&rdquo;
+                    &ldquo;Setiap pelaku usaha berhak punya toko online dan
+                    kasir digital yang rapi, cepat, dan mudah dipakai.&rdquo;
                   </p>
                 </div>
               </div>
               <div className="lg:col-span-6 bg-slate-200/80 px-6 py-8 sm:px-12 flex items-center">
                 <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-md">
-                  Didukung ekosistem terpadu untuk katalog produk, transaksi
-                  instan, dan manajemen pesanan merchant di seluruh Indonesia.
+                  Satu aplikasi terpadu untuk katalog online, kasir harian di
+                  toko, kontrol stok, dan laporan keuangan usaha Anda.
                 </p>
               </div>
             </div>
@@ -611,11 +612,11 @@ export default async function HomePage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Wujudkan Toko Online &amp; Kasir Digital Impianmu
+                Siap Rapikan Toko Online &amp; Kasir Usahamu?
               </h2>
               <p className="text-sm sm:text-base text-white/90 font-medium">
-                Kelola etalase publik, kasir lapangan offline-first, barcode,
-                dan laporan keuangan bisnis bersama {config.platformName}.
+                Mulai gratis sekarang — kelola katalog produk, kasir harian,
+                stok barang, dan laporan keuangan usaha bersama HilsaKarya.
               </p>
             </div>
 

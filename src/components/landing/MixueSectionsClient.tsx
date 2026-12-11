@@ -27,7 +27,7 @@ const CULTURE_CARDS: CultureCardItem[] = [
     id: "misi",
     title: "Misi Kami",
     description:
-      "Memperkuat brand UMKM, menyukseskan mitra merchant, dan memungkinkan setiap pelaku usaha memiliki toko online sekaligus kasir digital berstandar tinggi tanpa biaya awal.",
+      "Membantu pelaku UMKM memiliki toko online dan kasir digital yang rapi, ringan, dan mudah dipakai sehari-hari tanpa biaya awal yang memberatkan.",
     imageUrl:
       "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
     icon: Award,
@@ -36,52 +36,52 @@ const CULTURE_CARDS: CultureCardItem[] = [
     id: "visi",
     title: "Visi Kami",
     description:
-      "Menjadi infrastruktur toko online dan kasir POS hybrid terdepan di Indonesia yang menghubungkan pelaku usaha lokal dengan jutaan pelanggan.",
+      "Menjadi mitra teknologi usaha pilihan UMKM Indonesia untuk menjembatani jualan online dan transaksi di toko dalam satu sistem yang praktis.",
     imageUrl:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
     icon: TrendingUp,
   },
   {
     id: "core-value",
-    title: "Core Value Kami",
+    title: "Nilai Utama",
     description:
-      "Kejujuran, kecepatan eksekusi, dan keberpihakan pada pertumbuhan bisnis nyata bagi setiap merchant dari Sabang sampai Merauke.",
+      "Sederhana digunakan, jujur dalam layanan, dan fokus memberi manfaat nyata bagi kelancaran jualan harian para pemilik usaha.",
     imageUrl:
       "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80",
     icon: Heart,
   },
   {
     id: "prinsip",
-    title: "Prinsip Bisnis",
+    title: "Prinsip Layanan",
     description:
-      "Transparan tanpa biaya tersembunyi, mudah digunakan siapa saja dalam 30 detik, dan selalu mengutamakan keamanan transaksi.",
+      "Transparan tanpa biaya tersembunyi, mudah dipelajari dalam hitungan menit, serta menjaga kerahasiaan data penjualan setiap toko.",
     imageUrl:
       "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
     icon: Briefcase,
   },
   {
     id: "filosofi",
-    title: "Filosofi Mitra Kami",
+    title: "Filosofi Mitra",
     description:
-      "Kesuksesan platform lahir dari kesuksesan setiap toko yang bertumbuh bersama kami, dari usaha rumahan hingga jaringan retail.",
+      "Pertumbuhan HilsaKarya berawal dari tumbuhnya usaha para pengguna kami — mulai dari usaha rumahan, kedai, hingga toko retail.",
     imageUrl:
       "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80",
     icon: Handshake,
   },
   {
     id: "conduct",
-    title: "Code of Conduct",
+    title: "Komitmen Keamanan",
     description:
-      "Menjaga integritas data merchant, verifikasi toko yang adil, serta perlindungan penuh dari praktik penipuan digital.",
+      "Menjaga integritas data toko, melakukan verifikasi mitra secara transparan, serta melindungi pengguna dari praktik penipuan digital.",
     imageUrl:
       "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80",
     icon: ShieldCheck,
   },
   {
     id: "talenta",
-    title: "Filosofi Talenta",
+    title: "Semangat Karya",
     description:
-      "Kami percaya tim yang solid dan berintegritas adalah fondasi utama untuk menghadirkan solusi teknologi terbaik bagi UMKM Indonesia.",
+      "Terus mendengar masukan langsung dari pedagang di lapangan agar setiap pembaruan fitur benar-benar menjawab kebutuhan sehari-hari.",
     imageUrl:
       "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
     icon: GraduationCap,
@@ -90,7 +90,7 @@ const CULTURE_CARDS: CultureCardItem[] = [
     id: "slogan",
     title: "Slogan",
     description:
-      "Karya & Solusi: menghadirkan infrastruktur toko online yang cepat, aman, dan dapat diandalkan oleh seluruh pelaku usaha lokal.",
+      "Karya & Solusi: menghadirkan teknologi toko online dan kasir yang mudah dipahami, ringan, dan dapat diandalkan oleh pelaku usaha lokal.",
     imageUrl:
       "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80",
     icon: MessageSquareQuote,
@@ -109,34 +109,35 @@ export function MilestoneTimelineSection({
   const milestones = [
     {
       year: "2022",
-      description: `Cikal bakal riset ${platformName} dimulai untuk membantu pelaku UMKM lokal membuat katalog online yang cepat dan ringan diakses dari media sosial.`,
+      description:
+        "Riset Lapangan UMKM — Mengamati langsung kendala pelaku usaha lokal di Bogor dan sekitarnya: pencatatan nota manual, stok sering selisih, dan sulitnya membuat katalog online yang rapi.",
       imageUrl:
         "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
     },
     {
       year: "2023",
       description:
-        "Peluncuran versi perdana sistem Link-in-Bio Storefront dengan fitur keranjang belanja instan dan integrasi WhatsApp merchant.",
+        "Perancangan Konsep & Prototipe — Menyusun alur toko online sederhana yang ringan dibuka dari HP dan langsung terhubung ke WhatsApp agar mudah dipakai penjual maupun pembeli.",
       imageUrl:
         "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1000&q=80",
     },
     {
       year: "2024",
       description:
-        "Ekspansi multi-tenant dengan dukungan tema retail grid, manajemen stok otomatis, dan sistem pembayaran QRIS serta COD.",
+        "Pengembangan Kasir & Stok — Mulai membangun modul kasir toko, scan barcode, serta pencatatan stok otomatis agar transaksi di toko fisik dan online berjalan serempak.",
       imageUrl:
         "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=80",
     },
     {
       year: "2025",
       description:
-        "Hadirnya program Verifikasi Official Merchant untuk meningkatkan kredibilitas toko UMKM di seluruh 38 provinsi Indonesia.",
+        "Uji Coba Mode Offline & Keuangan — Menyempurnakan penyimpanan lokal agar kasir tetap bisa melayani pembeli saat sinyal terputus, lengkap dengan rekap pengeluaran dan laba bersih.",
       imageUrl:
         "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80",
     },
     {
       year: "2026",
-      description: `Ekosistem ${platformName} generasi terbaru: Hybrid Storefront + Kasir POS Offline-First (PWA), scanner barcode, stok opname, Custom Domain PRO, dan laporan arus kas real-time.`,
+      description: `Peluncuran Resmi ${platformName} — Hadir sebagai aplikasi terpadu Toko Online + Kasir Digital yang ringan, transparan, dan siap membantu UMKM berkembang lebih cepat.`,
       imageUrl:
         defaultImageUrl ||
         "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80",
@@ -384,20 +385,20 @@ export function CultureSection({
 
 const SLIDES = [
   {
-    title: "Kasir Lapangan POS (Offline-First PWA)",
-    subtitle: "Scan barcode kamera/USB, cetak label harga, stok opname, dan tutup shift — tetap lancar walau tanpa internet.",
+    title: "Kasir Toko Cepat & Tetap Jalan Offline",
+    subtitle: "Scan barcode lewat kamera HP atau scanner USB, cetak label harga, cek stok fisik, dan tutup shift harian dengan rapi.",
     imageUrl:
       "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Storefront Toko Online & Custom Domain PRO",
-    subtitle: "Etalase Link-in-Bio dan Retail Grid berkecepatan tinggi, siap dibagikan di Instagram, TikTok, dan domain sendiri.",
+    title: "Toko Online Rapi & Siap Pakai Domain Sendiri",
+    subtitle: "Tampilan katalog yang ringan di HP untuk bio Instagram, TikTok, dan WhatsApp — bisa pakai link toko atau domain pribadi (PRO).",
     imageUrl:
       "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Checkout WhatsApp & Rekap Laba Bersih",
-    subtitle: "Invoice otomatis tanpa ribet payment gateway, langsung terhubung ke WhatsApp toko & laporan keuangan terpadu.",
+    title: "Checkout WhatsApp & Rekap Untung-Rugi",
+    subtitle: "Pesanan otomatis tercatat dengan kode nota, langsung konfirmasi ke WhatsApp penjual, dan omzet + pengeluaran terhitung otomatis.",
     imageUrl:
       "https://images.unsplash.com/photo-1556742111-a301076d9d18?auto=format&fit=crop&w=1200&q=80",
   },
