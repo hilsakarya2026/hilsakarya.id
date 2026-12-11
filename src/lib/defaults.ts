@@ -70,19 +70,19 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
       badge: "Storefront Online",
       title: "Toko Online & Checkout WhatsApp",
       description:
-        "Daftar 1-klik dengan Google dan toko Anda langsung aktif di /s/nama-toko (atau Custom Domain PRO) lengkap dengan keranjang & invoice otomatis.",
+        "Etalase /s/nama-toko atau Custom Domain PRO siap pakai, lengkap dengan keranjang & invoice WhatsApp otomatis.",
     },
     {
       badge: "Offline-First POS",
-      title: "Kasir Lapangan Tetap Jalan Tanpa Sinyal",
+      title: "Kasir Lapangan Tanpa Sinyal",
       description:
-        "Dilengkapi scanner barcode kamera/USB, cetak label harga, stok opname, manajemen shift kasir, dan sinkronisasi otomatis saat online kembali.",
+        "Scan barcode kamera/USB, cetak label harga, stok opname, dan sinkronisasi otomatis saat kembali online.",
     },
     {
       badge: "Terpadu & Transparan",
-      title: "Lencana Resmi & Laporan Laba Bersih",
+      title: "Lencana Resmi & Laba Bersih",
       description:
-        "Stok dan omzet online + kasir tergabung di satu database. Pantau pengeluaran, arus kas, dan tingkatkan kepercayaan dengan badge Verified Merchant.",
+        "Stok dan omzet online + kasir tergabung di satu database, lengkap dengan catatan pengeluaran & badge Verified.",
     },
   ],
   aboutTitle: "Infrastruktur Bisnis Digital Terpadu untuk UMKM & Retail Indonesia",

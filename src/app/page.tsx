@@ -226,39 +226,71 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* FLOATING WHITE CREDIBILITY STATS CARD (Live Synced with PostgreSQL) */}
+            {/* FLOATING WHITE CREDIBILITY STATS CARD (Value Highlights -> Auto-switches to Live DB Counts at Scale) */}
             <div className="mt-14 max-w-4xl mx-auto">
               <div className="bg-white/95 backdrop-blur-md rounded-3xl px-6 py-7 sm:px-10 sm:py-8 shadow-[0_20px_50px_-15px_rgba(16,40,80,0.12)] border border-slate-100">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                  {[
-                    {
-                      label: "Toko & Kasir Aktif",
-                      value: showcase.metrics.activeStoreCount.toLocaleString("id-ID"),
-                    },
-                    {
-                      label: "Produk Katalog",
-                      value: showcase.metrics.activeProductCount.toLocaleString("id-ID"),
-                    },
-                    {
-                      label: "Transaksi Tercatat",
-                      value: showcase.metrics.totalOrderCount.toLocaleString("id-ID"),
-                    },
-                    {
-                      label: "Jangkauan Nasional",
-                      value: "38 Provinsi",
-                    },
-                  ].map((stat, idx) => (
-                    <div key={stat.label} className="space-y-1.5">
+                  {(showcase.metrics.activeStoreCount >= 50 &&
+                  showcase.metrics.totalOrderCount >= 200
+                    ? [
+                        {
+                          label: "Toko & Kasir Aktif",
+                          value: `${showcase.metrics.activeStoreCount.toLocaleString("id-ID")}+`,
+                          sub: "Terverifikasi di platform",
+                        },
+                        {
+                          label: "Produk Katalog",
+                          value: `${showcase.metrics.activeProductCount.toLocaleString("id-ID")}+`,
+                          sub: "Siap transaksi instan",
+                        },
+                        {
+                          label: "Transaksi Tercatat",
+                          value: `${showcase.metrics.totalOrderCount.toLocaleString("id-ID")}+`,
+                          sub: "Online & Kasir POS",
+                        },
+                        {
+                          label: "Jangkauan Nasional",
+                          value: "38 Provinsi",
+                          sub: "Seluruh Indonesia",
+                        },
+                      ]
+                    : [
+                        {
+                          label: "Sinkronisasi Data",
+                          value: "Real-Time",
+                          sub: "Toko Online & Kasir POS",
+                        },
+                        {
+                          label: "Kasir Lapangan",
+                          value: "Offline-First",
+                          sub: "Tetap jalan tanpa sinyal",
+                        },
+                        {
+                          label: "Laporan Keuangan",
+                          value: "Otomatis",
+                          sub: "Omzet & laba bersih",
+                        },
+                        {
+                          label: "Biaya Mulai",
+                          value: "Gratis",
+                          sub: "Siap 38 Provinsi",
+                        },
+                      ]
+                  ).map((stat, idx) => (
+                    <div key={stat.label} className="space-y-1">
                       <div className="text-xs sm:text-sm font-bold text-slate-800">
                         {stat.label}
                       </div>
                       <div
-                        className="text-2xl sm:text-4xl font-extrabold tracking-tight"
+                        className="text-xl sm:text-3xl font-extrabold tracking-tight"
                         style={{
                           color: idx % 2 === 0 ? ACCENT_ORANGE : primaryColor,
                         }}
                       >
                         {stat.value}
+                      </div>
+                      <div className="text-[11px] font-semibold text-slate-500">
+                        {stat.sub}
                       </div>
                     </div>
                   ))}
@@ -275,21 +307,15 @@ export default async function HomePage() {
                 {config.promoCardsJson.map((card, idx) => (
                   <div
                     key={idx}
-                    className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow"
+                    className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col"
                   >
-                    <span
-                      className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3"
-                      style={{
-                        backgroundColor: "rgba(240, 116, 24, 0.12)",
-                        color: ACCENT_ORANGE,
-                      }}
-                    >
+                    <span className="self-start inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3 bg-orange-50 text-[#C85605] border border-orange-200/70">
                       {card.badge}
                     </span>
-                    <h3 className="text-base font-extrabold text-slate-900 mb-1.5">
+                    <h3 className="text-base font-extrabold text-slate-900 mb-1.5 leading-snug">
                       {card.title}
                     </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-sm font-medium text-slate-600 leading-relaxed">
                       {card.description}
                     </p>
                   </div>
