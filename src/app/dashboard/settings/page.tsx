@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import MerchantSettingsClient from "@/components/dashboard/MerchantSettingsClient";
+import StorePaymentSettingsCard from "@/components/dashboard/StorePaymentSettingsCard";
 import AccountSecurityCard from "@/components/account/AccountSecurityCard";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,29 @@ export default async function DashboardSettingsPage() {
           isStorefrontPublic: ctx.store.isStorefrontPublic,
           plan: ctx.store.plan,
           customDomain: ctx.store.customDomain ?? "",
+        }}
+      />
+
+      <StorePaymentSettingsCard
+        store={{
+          name: ctx.store.name,
+          slug: ctx.store.slug,
+          themeColor: ctx.store.themeColor,
+          layoutStyle: ctx.store.layoutStyle,
+          qrisImageUrl: ctx.store.qrisImageUrl ?? "",
+          bankInfo:
+            (ctx.store.bankInfo as {
+              bankName?: string;
+              accountNumber?: string;
+              accountHolder?: string;
+            } | null) ?? {},
+          codConfig:
+            (ctx.store.codConfig as {
+              enabled?: boolean;
+              maxRadiusKm?: number;
+              flatFee?: number;
+              notes?: string;
+            } | null) ?? {},
         }}
       />
 

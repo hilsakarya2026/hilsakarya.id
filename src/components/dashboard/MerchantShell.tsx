@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   BadgeCheck,
+  Clock,
   Copy,
   ExternalLink,
   LayoutDashboard,
@@ -15,6 +16,7 @@ import {
   Palette,
   ScanBarcode,
   ShoppingBag,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
@@ -34,8 +36,10 @@ const navItems = [
   { href: "/dashboard", label: "Ringkasan Toko", icon: LayoutDashboard },
   { href: "/dashboard/products", label: "Produk & Katalog", icon: Package },
   { href: "/dashboard/orders", label: "Pesanan Masuk", icon: ShoppingBag },
+  { href: "/dashboard/cashiers", label: "Karyawan Kasir & PIN", icon: Users },
+  { href: "/dashboard/attendance", label: "Absensi & Shift", icon: Clock },
   { href: "/dashboard/finance", label: "Keuangan & Arus Kas", icon: Wallet },
-  { href: "/dashboard/settings", label: "Tampilan & Domain", icon: Palette },
+  { href: "/dashboard/settings", label: "Tampilan, Bayar & Domain", icon: Palette },
 ];
 
 export default function MerchantShell({

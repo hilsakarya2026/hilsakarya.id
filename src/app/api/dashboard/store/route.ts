@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import { slugify } from "@/lib/slug";
+import { generatePairingCode } from "@/lib/pos-device";
 
 const updateStoreSchema = z.object({
   name: z.string().trim().min(2, "Nama toko minimal 2 karakter").max(80),
@@ -13,9 +14,28 @@ const updateStoreSchema = z.object({
     .min(2, "Slug minimal 2 karakter")
     .max(50)
     .regex(/^[a-z0-9-]+$/, "Slug hanya boleh huruf kecil, angka, dan tanda hubung"),
+  category: z.string().trim().min(2).max(40).optional(),
   bio: z.string().trim().max(400).nullable().optional(),
   logoUrl: z.string().trim().nullable().optional(),
   bannerUrl: z.string().trim().nullable().optional(),
+  qrisImageUrl: z.string().trim().nullable().optional(),
+  bankInfo: z
+    .object({
+      bankName: z.string().trim().max(60).optional(),
+      accountNumber: z.string().trim().max(40).optional(),
+      accountHolder: z.string().trim().max(80).optional(),
+    })
+    .nullable()
+    .optional(),
+  codConfig: z
+    .object({
+      enabled: z.boolean().default(true),
+      maxRadiusKm: z.number().min(0).max(200).optional(),
+      flatFee: z.number().min(0).max(1000000).optional(),
+      notes: z.string().trim().max(200).optional(),
+    })
+    .nullable()
+    .optional(),
   themeColor: z
     .string()
     .trim()
@@ -25,6 +45,7 @@ const updateStoreSchema = z.object({
   workspaceMode: z.enum(["STOREFRONT", "POS", "HYBRID"]).optional(),
   isPublished: z.boolean().optional(),
   isStorefrontPublic: z.boolean().optional(),
+  regeneratePairingCode: z.boolean().optional(),
 });
 
 export async function PATCH(req: Request) {
@@ -66,10 +87,23 @@ export async function PATCH(req: Request) {
       data: {
         name: d.name,
         slug: d.slug,
+        ...(d.category !== undefined ? { category: d.category } : {}),
         ...(d.bio !== undefined ? { bio: d.bio || null } : {}),
         ...(d.logoUrl !== undefined ? { logoUrl: d.logoUrl || null } : {}),
         ...(d.bannerUrl !== undefined
           ? { bannerUrl: d.bannerUrl || null }
+          : {}),
+        ...(d.qrisImageUrl !== undefined
+          ? { qrisImageUrl: d.qrisImageUrl || null }
+          : {}),
+        ...(d.bankInfo !== undefined
+          ? { bankInfo: d.bankInfo ?? undefined }
+          : {}),
+        ...(d.codConfig !== undefined
+          ? { codConfig: d.codConfig ?? undefined }
+          : {}),
+        ...(d.regeneratePairingCode
+          ? { devicePairingCode: generatePairingCode() }
           : {}),
         themeColor: d.themeColor,
         layoutStyle: d.layoutStyle,

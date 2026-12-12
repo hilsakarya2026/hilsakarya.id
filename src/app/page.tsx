@@ -13,7 +13,6 @@ import {
 import { getSafeSession } from "@/lib/auth-helpers";
 import { getLandingConfig, getShowcaseData } from "@/lib/landing";
 import LandingNavbar from "@/components/landing/LandingNavbar";
-import LandingDirectoryClient from "@/components/landing/LandingDirectoryClient";
 import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
 import { InitialSplashLoader } from "@/components/landing/BirdLoading";
 import {
@@ -158,23 +157,23 @@ export default async function HomePage() {
                   {config.heroSubtitle}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
+                <div className="flex flex-wrap items-center gap-3.5 pt-2">
                   <Link
-                    href={primaryCtaHref}
+                    href={session?.user ? primaryCtaHref : "/register"}
                     className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-sm sm:text-base font-extrabold text-white shadow-lg hover:opacity-95 active:scale-[0.99] transition-all"
                     style={{
                       backgroundColor: ACCENT_ORANGE,
                       boxShadow: "0 12px 24px -8px rgba(240, 116, 24, 0.45)",
                     }}
                   >
-                    <span>{config.heroCtaText}</span>
+                    <span>
+                      {session?.user ? "Buka Dashboard Saya" : "Daftar Toko Gratis"}
+                    </span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
 
                   <Link
-                    href={
-                      firstStoreSlug ? `/s/${firstStoreSlug}` : "#eksplor-toko"
-                    }
+                    href={session?.user ? "/pos" : "/login"}
                     className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-sm sm:text-base font-extrabold bg-white border-2 hover:bg-slate-50 transition-all"
                     style={{
                       color: primaryColor,
@@ -182,7 +181,7 @@ export default async function HomePage() {
                     }}
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>{config.heroSecondaryCtaText}</span>
+                    <span>{session?.user ? "Buka Kasir POS" : "Masuk / Login"}</span>
                   </Link>
                 </div>
               </div>
@@ -560,10 +559,10 @@ export default async function HomePage() {
           primaryColor={primaryColor}
         />
 
-        {/* 7. FEATURED STORES & PRODUCTS SHOWCASE */}
+        {/* 7. CURATED SHOWCASE: MAX 3 FEATURED STORES + MAX 4 PRODUCTS IN 1 FULL ROW */}
         <section id="eksplor-toko" className="py-14 sm:py-18 bg-white scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <span
                   className="text-xs font-extrabold uppercase tracking-widest"
@@ -572,25 +571,132 @@ export default async function HomePage() {
                   Etalase Merchant Pilihan
                 </span>
                 <h2 className="mt-2 text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                  Eksplor Toko &amp; Produk Terverifikasi
+                  Toko &amp; Produk Unggulan
                 </h2>
               </div>
               <Link
-                href={primaryCtaHref}
-                className="inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
-                style={{ color: primaryColor }}
+                href="/toko"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold text-white shadow-xs hover:opacity-95"
+                style={{ backgroundColor: primaryColor }}
               >
-                <span>Daftarkan Toko Anda</span>
+                <span>Jelajahi Semua Toko &amp; Produk</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <LandingDirectoryClient
-              stores={showcase.stores}
-              products={showcase.products}
-              primaryColor={primaryColor}
-              primaryCtaHref={primaryCtaHref}
-            />
+            {/* Max 3 Featured Stores */}
+            {showcase.stores.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {showcase.stores.slice(0, 3).map((store) => (
+                  <Link
+                    key={store.id}
+                    href={`/s/${store.slug}`}
+                    className="group rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col"
+                  >
+                    <div
+                      className="h-28 relative overflow-hidden"
+                      style={{ backgroundColor: store.themeColor || primaryColor }}
+                    >
+                      {store.bannerUrl && (
+                        <img
+                          src={store.bannerUrl}
+                          alt={store.name}
+                          className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
+                        />
+                      )}
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#F07418] transition-colors truncate">
+                            {store.name}
+                          </h3>
+                          {store.isVerified && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 shrink-0">
+                              Verified
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs font-mono text-slate-500 mt-0.5">
+                          /s/{store.slug}
+                        </p>
+                        {store.bio && (
+                          <p className="text-xs text-slate-600 line-clamp-2 mt-2 leading-relaxed">
+                            {store.bio}
+                          </p>
+                        )}
+                      </div>
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                        <span className="text-slate-500">
+                          {store._count.products} produk aktif
+                        </span>
+                        <span className="text-[#102850] group-hover:text-[#F07418] inline-flex items-center gap-1">
+                          Kunjungi Toko <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {/* Max 4 Featured Products in 1 Full Row */}
+            {showcase.products.length > 0 && (
+              <div id="produk-pilihan" className="space-y-4 scroll-mt-24">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                    Produk Pilihan Lintas Toko
+                  </h3>
+                  <Link
+                    href="/toko"
+                    className="text-xs font-extrabold text-[#F07418] hover:underline"
+                  >
+                    Lihat Katalog Lengkap &rarr;
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {showcase.products.slice(0, 4).map((product) => (
+                    <Link
+                      key={product.id}
+                      href={`/s/${product.store.slug}`}
+                      className="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
+                    >
+                      <div className="aspect-square bg-slate-100 overflow-hidden relative">
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-slate-300">
+                            <ShoppingBag className="w-8 h-8" />
+                          </div>
+                        )}
+                        {product.badge && (
+                          <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-[#F07418] text-white text-[10px] font-extrabold">
+                            {product.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                          <div className="text-[11px] font-semibold text-slate-500 truncate">
+                            {product.store.name}
+                          </div>
+                          <div className="text-sm font-extrabold text-slate-900 line-clamp-2 mt-0.5">
+                            {product.name}
+                          </div>
+                        </div>
+                        <div className="text-sm font-black text-[#F07418]">
+                          Rp {product.price.toLocaleString("id-ID")}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

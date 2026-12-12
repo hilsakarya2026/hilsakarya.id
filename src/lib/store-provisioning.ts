@@ -1,6 +1,7 @@
 import { UserRole, WorkspaceMode } from "@prisma/client";
 import { prisma } from "./prisma";
 import { generateUniqueStoreSlug } from "./slug";
+import { generatePairingCode } from "./pos-device";
 
 interface ProvisionInput {
   id: string;
@@ -9,6 +10,8 @@ interface ProvisionInput {
   image?: string | null;
   role?: UserRole;
   workspaceMode?: WorkspaceMode;
+  whatsappNumber?: string | null;
+  category?: string | null;
 }
 
 export async function provisionDefaultStoreForUser(user: ProvisionInput) {
@@ -42,6 +45,7 @@ export async function provisionDefaultStoreForUser(user: ProvisionInput) {
       : `Toko ${displayName}`;
 
   const slug = await generateUniqueStoreSlug(rawDisplay);
+  const pairingCode = generatePairingCode();
 
   try {
     const created = await prisma.store.create({
@@ -49,6 +53,9 @@ export async function provisionDefaultStoreForUser(user: ProvisionInput) {
         ownerId: user.id,
         name: storeName,
         slug,
+        category: user.category?.trim() || "Umum",
+        whatsappNumber: user.whatsappNumber?.trim() || null,
+        devicePairingCode: pairingCode,
         bio: "Selamat datang di toko online resmi kami! Pilih produk favorit Anda dan pesan langsung dengan mudah.",
         logoUrl: user.image ?? null,
         bannerUrl:

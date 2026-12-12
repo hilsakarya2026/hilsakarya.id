@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   Banknote,
   Camera,
@@ -20,11 +20,23 @@ import {
   cacheStoreProducts,
   offlineDb,
   queueOfflineOrder,
-  syncPendingOrders,
+  syncAllPosData,
   type LocalReceipt,
   type OfflineProduct,
 } from "@/lib/offline-db";
+import { PosGateContext } from "@/components/pos/PosLockGate";
 import { formatDateTimeID, formatRupiah, generateOrderCode } from "@/lib/format";
+
+function formatThousandInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  return Number(digits).toLocaleString("id-ID");
+}
+
+function parseThousandInput(raw: string): number {
+  const digits = raw.replace(/\D/g, "");
+  return digits ? Number(digits) : 0;
+}
 
 interface CartLine {
   product: OfflineProduct;
@@ -36,16 +48,22 @@ interface PosRegisterClientProps {
     id: string;
     name: string;
     whatsappNumber: string | null;
+    qrisImageUrl?: string | null;
   };
   initialProducts: Omit<OfflineProduct, "updatedAt">[];
   activeShiftId: string | null;
 }
 
 export default function PosRegisterClient({
-  store,
+  store: propStore,
   initialProducts,
   activeShiftId,
 }: PosRegisterClientProps) {
+  const gate = useContext(PosGateContext);
+  const effectiveStoreId = gate.store?.storeId || propStore.id;
+  const effectiveStoreName = gate.store?.storeName || propStore.name;
+  const effectiveQrisUrl = gate.store?.qrisImageUrl ?? propStore.qrisImageUrl ?? null;
+
   const [products, setProducts] = useState<OfflineProduct[]>(() =>
     initialProducts.map((p) => ({ ...p, updatedAt: Date.now() }))
   );
@@ -61,27 +79,30 @@ export default function PosRegisterClient({
   const [receipt, setReceipt] = useState<LocalReceipt | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [qrisModalOpen, setQrisModalOpen] = useState(false);
+  const [stockNotice, setStockNotice] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const barcodeBufferRef = useRef("");
   const lastKeyTimeRef = useRef(0);
 
-  // Cache server products into IndexedDB on mount; fallback to IndexedDB if offline
+  // Cache server products into IndexedDB on mount; fallback to IndexedDB if offline or newly paired
   useEffect(() => {
+    if (!effectiveStoreId) return;
     async function hydrateCatalog() {
       if (navigator.onLine && initialProducts.length > 0) {
-        await cacheStoreProducts(store.id, initialProducts);
+        await cacheStoreProducts(effectiveStoreId, initialProducts);
       }
       const cached = await offlineDb.products
         .where("storeId")
-        .equals(store.id)
+        .equals(effectiveStoreId)
         .toArray();
       if (cached.length > 0) {
         setProducts(cached);
       }
     }
     hydrateCatalog().catch(() => undefined);
-  }, [store.id, initialProducts]);
+  }, [effectiveStoreId, initialProducts]);
 
   // Global USB/Bluetooth Keyboard Barcode Scanner Listener
   useEffect(() => {
@@ -212,18 +233,38 @@ export default function PosRegisterClient({
     });
   }, [products, category, search]);
 
+  const cartQtyMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const line of cart) {
+      map.set(line.product.id, line.quantity);
+    }
+    return map;
+  }, [cart]);
+
   const totalAmount = cart.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
-  const cashReceivedNum = Number(cashInput || 0);
+  const cashReceivedNum = parseThousandInput(cashInput);
   const changeAmount =
     paymentMethod === "CASH" ? Math.max(0, cashReceivedNum - totalAmount) : 0;
 
   function addToCart(product: OfflineProduct) {
+    if (product.stock <= 0) {
+      setStockNotice(`Stok "${product.name}" sedang habis.`);
+      setTimeout(() => setStockNotice(null), 2500);
+      return;
+    }
     setCart((prev) => {
       const existing = prev.find((c) => c.product.id === product.id);
       if (existing) {
+        if (existing.quantity >= product.stock) {
+          setStockNotice(
+            `Maksimal stok tersedia untuk "${product.name}" adalah ${product.stock}.`
+          );
+          setTimeout(() => setStockNotice(null), 2500);
+          return prev;
+        }
         return prev.map((c) =>
           c.product.id === product.id
             ? { ...c, quantity: c.quantity + 1 }
@@ -237,26 +278,35 @@ export default function PosRegisterClient({
   function updateQty(productId: string, delta: number) {
     setCart((prev) =>
       prev
-        .map((c) =>
-          c.product.id === productId
-            ? { ...c, quantity: c.quantity + delta }
-            : c
-        )
+        .map((c) => {
+          if (c.product.id !== productId) return c;
+          const nextQty = c.quantity + delta;
+          if (delta > 0 && nextQty > c.product.stock) {
+            setStockNotice(
+              `Maksimal stok tersedia untuk "${c.product.name}" adalah ${c.product.stock}.`
+            );
+            setTimeout(() => setStockNotice(null), 2500);
+            return c;
+          }
+          return { ...c, quantity: nextQty };
+        })
         .filter((c) => c.quantity > 0)
     );
   }
 
   async function handleCheckout() {
-    if (cart.length === 0 || processing) return;
+    if (cart.length === 0 || processing || !effectiveStoreId) return;
     if (paymentMethod === "CASH" && cashReceivedNum < totalAmount) {
       return;
     }
 
     setProcessing(true);
+    setQrisModalOpen(false);
     try {
-      const offlineId = `pos_${Date.now()}_${Math.random()
-        .toString(36)
-        .slice(2, 7)}`;
+      const offlineId =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? `pos_${crypto.randomUUID()}`
+          : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const orderCode = generateOrderCode();
       const createdAt = new Date().toISOString();
 
@@ -271,7 +321,7 @@ export default function PosRegisterClient({
         {
           offlineId,
           orderCode,
-          storeId: store.id,
+          storeId: effectiveStoreId,
           items,
           totalAmount,
           paymentMethod,
@@ -280,30 +330,34 @@ export default function PosRegisterClient({
           customerName: customerName.trim() || "Pelanggan Kasir",
           customerPhone: null,
           notes: null,
-          shiftId: activeShiftId,
+          shiftId: gate.activeShift?.serverShiftId ?? activeShiftId,
+          localShiftId: gate.activeShift?.localShiftId ?? null,
+          cashierId: gate.session?.cashierId ?? null,
           createdAt,
         },
-        store.name
+        effectiveStoreName,
+        gate.session?.cashierName
       );
 
       // Update UI stock immediately from IndexedDB
       const updatedCached = await offlineDb.products
         .where("storeId")
-        .equals(store.id)
+        .equals(effectiveStoreId)
         .toArray();
       setProducts(updatedCached);
 
       let synced = false;
       if (navigator.onLine) {
-        const res = await syncPendingOrders(store.id);
+        const res = await syncAllPosData(effectiveStoreId);
         synced = res.syncedCount > 0;
       }
 
       setReceipt({
         offlineId,
         orderCode,
-        storeId: store.id,
-        storeName: store.name,
+        storeId: effectiveStoreId,
+        storeName: effectiveStoreName,
+        cashierName: gate.session?.cashierName,
         items,
         totalAmount,
         paymentMethod,
@@ -401,44 +455,75 @@ export default function PosRegisterClient({
           })}
         </div>
 
+        {stockNotice && (
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-bold text-amber-800">
+            {stockNotice}
+          </div>
+        )}
+
         {/* Product Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-          {filteredProducts.map((product) => (
-            <button
-              key={product.id}
-              type="button"
-              onClick={() => addToCart(product)}
-              className="bg-white rounded-2xl border border-slate-200 hover:border-[#F07418] p-2.5 text-left shadow-xs hover:shadow-md transition-all flex flex-col cursor-pointer active:scale-[0.98]"
-            >
-              <div className="aspect-square w-full rounded-xl bg-slate-100 overflow-hidden mb-2 relative">
-                {product.imageUrl ? (
-                  <img
-                    src={product.imageUrl}
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-300">
-                    <ShoppingBag className="w-8 h-8" />
-                  </div>
-                )}
-                <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">
-                  Stok: {product.stock}
-                </span>
-              </div>
+          {filteredProducts.map((product) => {
+            const qtyInCart = cartQtyMap.get(product.id) ?? 0;
+            const outOfStock = product.stock <= 0;
+            const atLimit = qtyInCart >= product.stock && product.stock > 0;
+            return (
+              <button
+                key={product.id}
+                type="button"
+                disabled={outOfStock}
+                onClick={() => addToCart(product)}
+                className={`bg-white rounded-2xl border p-2.5 text-left shadow-xs transition-all flex flex-col relative ${
+                  outOfStock
+                    ? "opacity-55 border-slate-200 cursor-not-allowed"
+                    : qtyInCart > 0
+                    ? "border-[#F07418] ring-2 ring-[#F07418]/20 hover:shadow-md cursor-pointer active:scale-[0.98]"
+                    : "border-slate-200 hover:border-[#F07418] hover:shadow-md cursor-pointer active:scale-[0.98]"
+                }`}
+              >
+                <div className="aspect-square w-full rounded-xl bg-slate-100 overflow-hidden mb-2 relative">
+                  {product.imageUrl ? (
+                    <img
+                      src={product.imageUrl}
+                      alt={product.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-300">
+                      <ShoppingBag className="w-8 h-8" />
+                    </div>
+                  )}
+                  {qtyInCart > 0 && (
+                    <span className="absolute top-1.5 left-1.5 px-2.5 py-0.5 rounded-full bg-[#F07418] text-white text-[10px] font-extrabold shadow-sm">
+                      {qtyInCart}x di Keranjang
+                    </span>
+                  )}
+                  <span
+                    className={`absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full text-white text-[10px] font-bold ${
+                      outOfStock
+                        ? "bg-red-600"
+                        : atLimit
+                        ? "bg-amber-600"
+                        : "bg-slate-900/75"
+                    }`}
+                  >
+                    {outOfStock ? "Stok Habis" : `Stok: ${product.stock}`}
+                  </span>
+                </div>
 
-              <div className="text-[11px] font-semibold text-slate-500 truncate">
-                {product.sku || product.category}
-                {product.rackLocation ? ` · ${product.rackLocation}` : ""}
-              </div>
-              <div className="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-2 mt-0.5 flex-1">
-                {product.name}
-              </div>
-              <div className="mt-1.5 text-sm font-extrabold text-[#F07418]">
-                {formatRupiah(product.price)}
-              </div>
-            </button>
-          ))}
+                <div className="text-[11px] font-semibold text-slate-500 truncate">
+                  {product.sku || product.category}
+                  {product.rackLocation ? ` · ${product.rackLocation}` : ""}
+                </div>
+                <div className="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-2 mt-0.5 flex-1">
+                  {product.name}
+                </div>
+                <div className="mt-1.5 text-sm font-extrabold text-[#F07418]">
+                  {formatRupiah(product.price)}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -550,21 +635,28 @@ export default function PosRegisterClient({
             <div className="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                 <span>Uang Diterima</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={cashInput}
-                  onChange={(e) => setCashInput(e.target.value)}
-                  placeholder="0"
-                  className="w-32 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-right text-sm font-extrabold"
-                />
+                <div className="relative">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                    Rp
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={cashInput}
+                    onChange={(e) =>
+                      setCashInput(formatThousandInput(e.target.value))
+                    }
+                    placeholder="0"
+                    className="w-36 pl-8 pr-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-right text-sm font-extrabold"
+                  />
+                </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[totalAmount, 20000, 50000, 100000].map((amt, i) => (
                   <button
                     key={i}
                     type="button"
-                    onClick={() => setCashInput(String(amt))}
+                    onClick={() => setCashInput(amt.toLocaleString("id-ID"))}
                     className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:border-[#F07418] cursor-pointer"
                   >
                     {i === 0 ? "Uang Pas" : formatRupiah(amt)}
@@ -578,6 +670,17 @@ export default function PosRegisterClient({
                 </span>
               </div>
             </div>
+          )}
+
+          {paymentMethod === "QRIS" && totalAmount > 0 && (
+            <button
+              type="button"
+              onClick={() => setQrisModalOpen(true)}
+              className="w-full py-2.5 px-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs font-extrabold text-[#102850] flex items-center justify-center gap-2 hover:bg-sky-100 cursor-pointer"
+            >
+              <QrCode className="w-4 h-4 text-[#F07418]" />
+              <span>Tampilkan Kode QRIS Toko untuk Pelanggan</span>
+            </button>
           )}
 
           <div className="flex items-center justify-between text-base font-extrabold pt-1">
@@ -594,13 +697,79 @@ export default function PosRegisterClient({
               processing ||
               (paymentMethod === "CASH" && cashReceivedNum < totalAmount)
             }
-            onClick={handleCheckout}
+            onClick={() => {
+              if (paymentMethod === "QRIS" && !qrisModalOpen) {
+                setQrisModalOpen(true);
+              } else {
+                void handleCheckout();
+              }
+            }}
             className="w-full py-3.5 rounded-full bg-[#F07418] hover:opacity-95 text-white font-extrabold text-sm shadow-lg disabled:opacity-40 cursor-pointer"
           >
-            {processing ? "Menyimpan..." : "Bayar & Cetak Struk"}
+            {processing
+              ? "Menyimpan..."
+              : paymentMethod === "QRIS"
+              ? "Tampilkan QRIS & Selesaikan"
+              : "Bayar & Cetak Struk"}
           </button>
         </div>
       </div>
+
+      {/* Modal QRIS Toko */}
+      {qrisModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-slate-900">
+                Pembayaran QRIS — {effectiveStoreName}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setQrisModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col items-center justify-center">
+              {effectiveQrisUrl ? (
+                <img
+                  src={effectiveQrisUrl}
+                  alt="QRIS Toko"
+                  className="w-56 h-56 object-contain rounded-xl bg-white p-2 border border-slate-100"
+                />
+              ) : (
+                <div className="py-8 px-4 text-xs text-slate-600 space-y-2">
+                  <QrCode className="w-12 h-12 text-slate-300 mx-auto" />
+                  <p className="font-bold text-slate-800">
+                    Gambar QRIS Toko belum diunggah
+                  </p>
+                  <p>
+                    Pemilik dapat menambahkan URL gambar QRIS di{" "}
+                    <strong>Dashboard → Tampilan, Bayar &amp; Domain</strong>.
+                  </p>
+                </div>
+              )}
+              <div className="mt-3 text-xs text-slate-500">Total Pembayaran</div>
+              <div className="text-2xl font-black text-[#F07418]">
+                {formatRupiah(totalAmount)}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={processing}
+              onClick={() => void handleCheckout()}
+              className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer disabled:opacity-60"
+            >
+              {processing
+                ? "Menyimpan Transaksi..."
+                : "Pembayaran QRIS Diterima — Cetak Struk"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Camera Scanner Modal */}
       {scannerOpen && (

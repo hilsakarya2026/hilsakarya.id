@@ -16,7 +16,11 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { offlineDb, syncPendingOrders } from "@/lib/offline-db";
+import {
+  getPairedStoreConfig,
+  getTotalPendingSyncCount,
+  syncAllPosData,
+} from "@/lib/offline-db";
 
 interface PosShellProps {
   storeId: string;
@@ -56,12 +60,17 @@ export default function PosShell({
     () => true
   );
 
+  async function resolveStoreId(): Promise<string> {
+    if (storeId) return storeId;
+    const cfg = await getPairedStoreConfig();
+    return cfg?.storeId ?? "";
+  }
+
   async function refreshPendingCount() {
     try {
-      const count = await offlineDb.syncQueue
-        .where("storeId")
-        .equals(storeId)
-        .count();
+      const sid = await resolveStoreId();
+      if (!sid) return;
+      const count = await getTotalPendingSyncCount(sid);
       setPendingCount(count);
     } catch {
       // ignore IndexedDB errors in restricted contexts
@@ -72,8 +81,11 @@ export default function PosShell({
     if (!navigator.onLine || syncing) return;
     setSyncing(true);
     try {
-      await syncPendingOrders(storeId);
-      await refreshPendingCount();
+      const sid = await resolveStoreId();
+      if (sid) {
+        await syncAllPosData(sid);
+        await refreshPendingCount();
+      }
     } finally {
       setSyncing(false);
     }
@@ -83,10 +95,9 @@ export default function PosShell({
     let cancelled = false;
     const poll = async () => {
       try {
-        const count = await offlineDb.syncQueue
-          .where("storeId")
-          .equals(storeId)
-          .count();
+        const sid = await resolveStoreId();
+        if (!sid) return;
+        const count = await getTotalPendingSyncCount(sid);
         if (!cancelled) setPendingCount(count);
       } catch {
         // ignore IndexedDB errors in restricted contexts
@@ -170,7 +181,13 @@ export default function PosShell({
                 <WifiOff className="w-3.5 h-3.5" />
               )}
               <span className="hidden sm:inline">
-                {isOnline ? "Online" : "Offline"}
+                {isOnline
+                  ? pendingCount > 0
+                    ? `Online • ${pendingCount} Antrean Sync`
+                    : "Online • Terhubung"
+                  : pendingCount > 0
+                  ? `Offline • ${pendingCount} Antrean Sync`
+                  : "Offline • Mode Lokal"}
               </span>
             </span>
 

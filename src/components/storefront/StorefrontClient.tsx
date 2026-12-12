@@ -46,6 +46,18 @@ export interface StorefrontData {
   layoutStyle: "LINK_BIO_MOBILE" | "RETAIL_GRID";
   isVerified: boolean;
   whatsappNumber: string | null;
+  qrisImageUrl?: string | null;
+  bankInfo?: {
+    bankName?: string;
+    accountNumber?: string;
+    accountHolder?: string;
+  } | null;
+  codConfig?: {
+    enabled?: boolean;
+    maxRadiusKm?: number;
+    flatFee?: number;
+    notes?: string;
+  } | null;
   products: StorefrontProduct[];
 }
 
@@ -900,6 +912,57 @@ export default function StorefrontClient({
                         );
                       })}
                     </div>
+
+                    {paymentMethod === "QRIS" && store.qrisImageUrl && (
+                      <div className="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                        <div className="text-[11px] font-bold text-slate-600">
+                          Scan QRIS {store.name}
+                        </div>
+                        <img
+                          src={store.qrisImageUrl}
+                          alt={`QRIS ${store.name}`}
+                          className="w-40 h-40 object-contain mx-auto bg-white p-1.5 rounded-xl border border-slate-100"
+                        />
+                      </div>
+                    )}
+
+                    {paymentMethod === "TRANSFER" &&
+                      store.bankInfo?.accountNumber && (
+                        <div className="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-0.5">
+                          <div className="font-extrabold text-slate-800">
+                            {store.bankInfo.bankName || "Transfer Bank"}
+                          </div>
+                          <div className="font-mono font-bold text-[#102850]">
+                            {store.bankInfo.accountNumber}
+                          </div>
+                          {store.bankInfo.accountHolder && (
+                            <div className="text-slate-600">
+                              a.n. {store.bankInfo.accountHolder}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                    {paymentMethod === "COD" && store.codConfig && (
+                      <div className="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-0.5">
+                        <div className="font-bold text-slate-900">
+                          Bayar di Tempat (COD)
+                        </div>
+                        {store.codConfig.maxRadiusKm ? (
+                          <div>Maks. jarak: {store.codConfig.maxRadiusKm} km</div>
+                        ) : null}
+                        {store.codConfig.flatFee ? (
+                          <div>
+                            Ongkir COD: {formatRupiah(store.codConfig.flatFee)}
+                          </div>
+                        ) : null}
+                        {store.codConfig.notes && (
+                          <div className="text-slate-500">
+                            {store.codConfig.notes}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </form>
               )}

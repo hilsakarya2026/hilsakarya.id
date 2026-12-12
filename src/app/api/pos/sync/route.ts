@@ -1,10 +1,41 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
-import { OrderChannel, OrderStatus, PaymentMethod } from "@prisma/client";
+import {
+  OrderChannel,
+  OrderStatus,
+  PaymentMethod,
+  ShiftStatus,
+} from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { getPairedPosStoreId } from "@/lib/pos-device";
 import { generateOrderCode } from "@/lib/format";
+
+const syncAttendanceSchema = z.object({
+  localId: z.string().min(4),
+  cashierId: z.string().min(1),
+  clockInAt: z.string(),
+  clockOutAt: z.string().nullable().optional(),
+  deviceInfo: z.string().max(200).nullable().optional(),
+});
+
+const syncShiftSchema = z.object({
+  localShiftId: z.string().min(4),
+  staffCashierId: z.string().nullable().optional(),
+  openingCash: z.number().int().min(0),
+  closingCash: z.number().int().min(0).nullable().optional(),
+  expectedCash: z.number().int().min(0).nullable().optional(),
+  difference: z.number().int().nullable().optional(),
+  cashSales: z.number().int().min(0).optional(),
+  nonCashSales: z.number().int().min(0).optional(),
+  cashIn: z.number().int().min(0).optional(),
+  cashOut: z.number().int().min(0).optional(),
+  notes: z.string().max(300).nullable().optional(),
+  status: z.enum(["OPEN", "CLOSED"]),
+  openedAt: z.string(),
+  closedAt: z.string().nullable().optional(),
+});
 
 const syncOrderSchema = z.object({
   offlineId: z.string().min(4),
@@ -25,18 +56,40 @@ const syncOrderSchema = z.object({
   customerPhone: z.string().trim().max(30).nullable().optional(),
   notes: z.string().trim().max(300).nullable().optional(),
   shiftId: z.string().nullable().optional(),
+  localShiftId: z.string().nullable().optional(),
+  cashierId: z.string().nullable().optional(),
   createdAt: z.string().optional(),
 });
 
 const batchSchema = z.object({
-  orders: z.array(syncOrderSchema).min(1).max(50),
+  orders: z.array(syncOrderSchema).max(50).optional().default([]),
+  shifts: z.array(syncShiftSchema).max(30).optional().default([]),
+  attendances: z.array(syncAttendanceSchema).max(50).optional().default([]),
 });
 
 export async function POST(req: Request) {
+  let storeId = await getPairedPosStoreId();
+  let storeSlug: string | null = null;
+
   const ctx = await requireMerchantOrStaffContext();
-  if (!ctx?.store) {
+  if (!storeId && ctx?.store) {
+    storeId = ctx.store.id;
+    storeSlug = ctx.store.slug;
+  }
+
+  if (!storeId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const store = await prisma.store.findUnique({
+    where: { id: storeId },
+    select: { id: true, slug: true, isActive: true },
+  });
+
+  if (!store || !store.isActive) {
+    return NextResponse.json({ error: "Toko tidak ditemukan" }, { status: 404 });
+  }
+  storeSlug = store.slug;
 
   try {
     const body = await req.json();
@@ -52,22 +105,95 @@ export async function POST(req: Request) {
       );
     }
 
-    const storeId = ctx.store.id;
-    const results: {
+    // Valid cashier IDs belonging to this store (tenant isolation)
+    const storeCashiers = await prisma.cashier.findMany({
+      where: { storeId },
+      select: { id: true },
+    });
+    const validCashierIds = new Set(storeCashiers.map((c) => c.id));
+
+    // 1. Sync Attendances (idempotent via localId)
+    const syncedAttendances: string[] = [];
+    for (const att of parsed.data.attendances) {
+      if (!validCashierIds.has(att.cashierId)) continue;
+      await prisma.attendance.upsert({
+        where: { localId: att.localId },
+        create: {
+          localId: att.localId,
+          storeId,
+          cashierId: att.cashierId,
+          clockInAt: new Date(att.clockInAt),
+          clockOutAt: att.clockOutAt ? new Date(att.clockOutAt) : null,
+          deviceInfo: att.deviceInfo || null,
+          syncStatus: "SYNCED",
+        },
+        update: {
+          clockOutAt: att.clockOutAt ? new Date(att.clockOutAt) : undefined,
+          syncStatus: "SYNCED",
+        },
+      });
+      syncedAttendances.push(att.localId);
+    }
+
+    // 2. Sync Shifts (idempotent via localShiftId)
+    const syncedShifts: { localShiftId: string; id: string }[] = [];
+    const shiftIdByLocal = new Map<string, string>();
+    for (const sh of parsed.data.shifts) {
+      const validStaffCashierId =
+        sh.staffCashierId && validCashierIds.has(sh.staffCashierId)
+          ? sh.staffCashierId
+          : null;
+
+      const upserted = await prisma.cashShift.upsert({
+        where: { localShiftId: sh.localShiftId },
+        create: {
+          localShiftId: sh.localShiftId,
+          storeId,
+          cashierId: ctx?.session?.user?.id ?? null,
+          staffCashierId: validStaffCashierId,
+          openingCash: sh.openingCash,
+          closingCash: sh.closingCash ?? null,
+          expectedCash: sh.expectedCash ?? null,
+          difference: sh.difference ?? null,
+          cashSales: sh.cashSales ?? 0,
+          nonCashSales: sh.nonCashSales ?? 0,
+          cashIn: sh.cashIn ?? 0,
+          cashOut: sh.cashOut ?? 0,
+          notes: sh.notes || null,
+          status: sh.status as ShiftStatus,
+          openedAt: new Date(sh.openedAt),
+          closedAt: sh.closedAt ? new Date(sh.closedAt) : null,
+        },
+        update: {
+          closingCash: sh.closingCash ?? undefined,
+          expectedCash: sh.expectedCash ?? undefined,
+          difference: sh.difference ?? undefined,
+          notes: sh.notes ?? undefined,
+          status: sh.status as ShiftStatus,
+          closedAt: sh.closedAt ? new Date(sh.closedAt) : undefined,
+        },
+        select: { id: true, localShiftId: true },
+      });
+
+      shiftIdByLocal.set(sh.localShiftId, upserted.id);
+      syncedShifts.push({ localShiftId: sh.localShiftId, id: upserted.id });
+    }
+
+    // 3. Sync Orders (idempotent via offlineId)
+    const syncedOrders: {
       offlineId: string;
       orderCode: string;
       alreadySynced: boolean;
     }[] = [];
 
     for (const input of parsed.data.orders) {
-      // Idempotency check scoped to this store
       const existing = await prisma.order.findFirst({
         where: { offlineId: input.offlineId, storeId },
         select: { orderCode: true },
       });
 
       if (existing) {
-        results.push({
+        syncedOrders.push({
           offlineId: input.offlineId,
           orderCode: existing.orderCode,
           alreadySynced: true,
@@ -75,7 +201,6 @@ export async function POST(req: Request) {
         continue;
       }
 
-      // Deduplicate quantities per productId to prevent double-decrement/overwrite bugs
       const qtyByProduct = new Map<string, number>();
       for (const item of input.items) {
         qtyByProduct.set(
@@ -83,6 +208,11 @@ export async function POST(req: Request) {
           (qtyByProduct.get(item.productId) ?? 0) + item.quantity
         );
       }
+
+      const validOrderCashierId =
+        input.cashierId && validCashierIds.has(input.cashierId)
+          ? input.cashierId
+          : null;
 
       const created = await prisma.$transaction(async (tx) => {
         const productIds = Array.from(qtyByProduct.keys());
@@ -120,11 +250,23 @@ export async function POST(req: Request) {
           throw new Error("NO_VALID_PRODUCTS");
         }
 
-        // Attach to specified OPEN shift, or fallback to store's currently active OPEN shift
+        // Resolve shiftId from localShiftId, explicit shiftId, or store's OPEN shift
         let validShiftId: string | null = null;
-        const shift = input.shiftId
+        const resolvedFromLocal = input.localShiftId
+          ? shiftIdByLocal.get(input.localShiftId)
+          : undefined;
+
+        const shift = resolvedFromLocal
           ? await tx.cashShift.findFirst({
-              where: { id: input.shiftId, storeId, status: "OPEN" },
+              where: { id: resolvedFromLocal, storeId },
+            })
+          : input.localShiftId
+          ? await tx.cashShift.findFirst({
+              where: { localShiftId: input.localShiftId, storeId },
+            })
+          : input.shiftId
+          ? await tx.cashShift.findFirst({
+              where: { id: input.shiftId, storeId },
             })
           : await tx.cashShift.findFirst({
               where: { storeId, status: "OPEN" },
@@ -161,6 +303,7 @@ export async function POST(req: Request) {
             changeAmount,
             offlineId: input.offlineId,
             shiftId: validShiftId,
+            cashierId: validOrderCashierId,
             paymentMethod: input.paymentMethod as PaymentMethod,
             status: OrderStatus.COMPLETED,
             createdAt: input.createdAt ? new Date(input.createdAt) : new Date(),
@@ -169,21 +312,30 @@ export async function POST(req: Request) {
         });
       });
 
-      results.push({
+      syncedOrders.push({
         offlineId: input.offlineId,
         orderCode: created.orderCode,
         alreadySynced: false,
       });
     }
 
-    revalidatePath(`/s/${ctx.store.slug}`);
+    if (storeSlug) {
+      revalidatePath(`/s/${storeSlug}`);
+    }
     revalidateTag("showcase", "max");
 
-    return NextResponse.json({ synced: results }, { status: 201 });
+    return NextResponse.json(
+      {
+        synced: syncedOrders,
+        syncedShifts,
+        syncedAttendances,
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("POS sync error:", err);
     return NextResponse.json(
-      { error: "Gagal menyinkronkan transaksi POS" },
+      { error: "Gagal menyinkronkan data POS" },
       { status: 500 }
     );
   }

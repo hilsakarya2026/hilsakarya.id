@@ -7,9 +7,21 @@ import { prisma } from "@/lib/prisma";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80),
+  name: z.string().trim().min(2, "Nama pemilik minimal 2 karakter").max(80),
   email: z.string().trim().email("Format email tidak valid"),
   password: z.string().min(6, "Kata sandi minimal 6 karakter").max(100),
+  whatsappNumber: z
+    .string()
+    .trim()
+    .max(24)
+    .optional()
+    .transform((v) => (v && v.length >= 8 ? v.replace(/[^\d+]/g, "") : undefined)),
+  category: z
+    .string()
+    .trim()
+    .max(40)
+    .optional()
+    .transform((v) => (v && v.length >= 2 ? v : "Umum")),
   storeName: z
     .string()
     .trim()
@@ -58,6 +70,8 @@ export async function POST(req: Request) {
       email: user.email,
       role: user.role,
       workspaceMode: parsed.data.workspaceMode as WorkspaceMode,
+      whatsappNumber: parsed.data.whatsappNumber,
+      category: parsed.data.category,
     });
 
     revalidateTag("showcase", "max");

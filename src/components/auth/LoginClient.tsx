@@ -402,11 +402,22 @@ export default function LoginClient({
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          <Link href="/" className="font-semibold hover:underline">
-            &larr; Kembali ke Beranda {platformName}
-          </Link>
-        </p>
+        <div className="mt-5 text-center space-y-2 text-xs text-slate-600">
+          <p>
+            Karyawan kasir toko?{" "}
+            <Link
+              href="/pos"
+              className="font-bold text-[#F07418] hover:underline"
+            >
+              Masuk lewat Aplikasi Kasir POS (/pos)
+            </Link>
+          </p>
+          <p>
+            <Link href="/" className="font-semibold text-slate-500 hover:underline">
+              &larr; Kembali ke Beranda {platformName}
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

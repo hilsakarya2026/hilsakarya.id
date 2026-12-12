@@ -48,12 +48,12 @@ export default function LandingNavbar({
 
   const joinHref =
     userRole === "ADMIN"
-      ? "/admin"
+      ? "/master-admin"
       : userRole === "STAFF"
       ? "/pos"
       : userRole === "MERCHANT"
       ? "/dashboard"
-      : "/login";
+      : "/register";
 
   const navItems: NavItem[] = [
     {
@@ -94,7 +94,7 @@ export default function LandingNavbar({
     {
       id: "stores",
       label: "Toko",
-      href: "#eksplor-toko",
+      href: "/toko",
     },
     {
       id: "contact",
@@ -179,25 +179,40 @@ export default function LandingNavbar({
               })}
             </nav>
 
-            {/* Right Hotline Widget ONLY (Seamless, no outer box) */}
-            <div className="hidden lg:flex items-center shrink-0">
-              <a
-                href="#kontak"
-                className="flex items-center gap-2.5 group"
-                title="Hotline Resmi"
+            {/* Right Auth Actions + Hotline */}
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
+              <Link
+                href={userRole ? joinHref : "/login"}
+                className="px-4 py-2 rounded-full text-xs font-extrabold border border-slate-200 text-[#102850] hover:bg-slate-50 transition-colors"
               >
-                <span
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105"
+                {userRole ? "Dashboard" : "Masuk"}
+              </Link>
+              {!userRole && (
+                <Link
+                  href="/register"
+                  className="px-4 py-2 rounded-full text-xs font-extrabold text-white shadow-xs hover:opacity-95 transition-opacity"
                   style={{ backgroundColor: ACCENT_ORANGE }}
                 >
-                  <Phone className="w-4 h-4 fill-current" />
+                  Daftar Toko Gratis
+                </Link>
+              )}
+              <a
+                href="#kontak"
+                className="flex items-center gap-2 pl-2 border-l border-slate-200 group"
+                title={`Hotline Resmi ${hotline}`}
+              >
+                <span
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  <Phone className="w-3.5 h-3.5 fill-current" />
                 </span>
-                <div className="leading-tight">
-                  <div className="text-[11px] font-medium text-slate-500">
-                    Miliki Toko {platformName}
+                <div className="leading-tight hidden xl:block">
+                  <div className="text-[10px] font-medium text-slate-500">
+                    Hotline {platformName}
                   </div>
                   <div
-                    className="text-sm font-extrabold tracking-tight"
+                    className="text-xs font-extrabold tracking-tight"
                     style={{ color: primaryColor }}
                   >
                     {hotline}

@@ -123,6 +123,7 @@ model Store {
   staff              User[]           @relation("StoreStaff")
   name               String
   slug               String           @unique
+  category           String           @default("Umum")
   bio                String?
   logoUrl            String?
   bannerUrl          String?
@@ -131,6 +132,10 @@ model Store {
   workspaceMode      WorkspaceMode    @default(HYBRID)
   plan               StorePlan        @default(FREE)
   customDomain       String?          @unique
+  devicePairingCode  String?          @unique
+  qrisImageUrl       String?
+  bankInfo           Json?
+  codConfig          Json?
   themeConfig        Json?
   isPublished        Boolean          @default(true)
   isStorefrontPublic Boolean          @default(true)
@@ -142,6 +147,8 @@ model Store {
   expenses           Expense[]
   shifts             CashShift[]
   opnames            StockOpname[]
+  cashiers           Cashier[]
+  attendances        Attendance[]
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
@@ -195,6 +202,8 @@ model Order {
   offlineId       String?       @unique
   shiftId         String?
   shift           CashShift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  cashierId       String?
+  cashier         Cashier?      @relation(fields: [cashierId], references: [id], onDelete: SetNull)
   paymentMethod   PaymentMethod @default(QRIS)
   status          OrderStatus   @default(PENDING_PAYMENT)
   items           OrderItem[]
@@ -204,6 +213,7 @@ model Order {
   @@index([storeId, status])
   @@index([storeId, channel])
   @@index([shiftId])
+  @@index([cashierId])
 }
 
 model OrderItem {
@@ -233,27 +243,69 @@ model Expense {
   @@index([storeId, incurredAt])
 }
 
+model Cashier {
+  id          String       @id @default(cuid())
+  storeId     String
+  store       Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  username    String
+  pinHash     String
+  isActive    Boolean      @default(true)
+  permissions Json?
+  attendances Attendance[]
+  shifts      CashShift[]
+  orders      Order[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([storeId, username])
+  @@index([storeId, isActive])
+}
+
+model Attendance {
+  id         String    @id @default(cuid())
+  localId    String?   @unique
+  storeId    String
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  cashierId  String
+  cashier    Cashier   @relation(fields: [cashierId], references: [id], onDelete: Cascade)
+  clockInAt  DateTime  @default(now())
+  clockOutAt DateTime?
+  deviceInfo String?
+  syncStatus String    @default("SYNCED")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([storeId, clockInAt])
+  @@index([cashierId, clockInAt])
+}
+
 model CashShift {
-  id           String      @id @default(cuid())
-  storeId      String
-  store        Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  cashierId    String
-  cashier      User        @relation(fields: [cashierId], references: [id], onDelete: Cascade)
-  openingCash  Int         @default(0)
-  closingCash  Int?
-  expectedCash Int?
-  cashSales    Int         @default(0)
-  nonCashSales Int         @default(0)
-  cashIn       Int         @default(0)
-  cashOut      Int         @default(0)
-  notes        String?
-  status       ShiftStatus @default(OPEN)
-  orders       Order[]
-  openedAt     DateTime    @default(now())
-  closedAt     DateTime?
+  id             String      @id @default(cuid())
+  localShiftId   String?     @unique
+  storeId        String
+  store          Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  cashierId      String?
+  cashier        User?       @relation(fields: [cashierId], references: [id], onDelete: SetNull)
+  staffCashierId String?
+  staffCashier   Cashier?    @relation(fields: [staffCashierId], references: [id], onDelete: SetNull)
+  openingCash    Int         @default(0)
+  closingCash    Int?
+  expectedCash   Int?
+  difference     Int?
+  cashSales      Int         @default(0)
+  nonCashSales   Int         @default(0)
+  cashIn         Int         @default(0)
+  cashOut        Int         @default(0)
+  notes          String?
+  status         ShiftStatus @default(OPEN)
+  orders         Order[]
+  openedAt       DateTime    @default(now())
+  closedAt       DateTime?
 
   @@index([storeId, status])
   @@index([cashierId])
+  @@index([staffCashierId])
 }
 
 model StockOpname {

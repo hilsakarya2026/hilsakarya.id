@@ -82,6 +82,20 @@ export default async function StorefrontPage({
         layoutStyle: store.layoutStyle,
         isVerified: store.isVerified,
         whatsappNumber: store.whatsappNumber,
+        qrisImageUrl: store.qrisImageUrl,
+        bankInfo:
+          (store.bankInfo as {
+            bankName?: string;
+            accountNumber?: string;
+            accountHolder?: string;
+          } | null) ?? null,
+        codConfig:
+          (store.codConfig as {
+            enabled?: boolean;
+            maxRadiusKm?: number;
+            flatFee?: number;
+            notes?: string;
+          } | null) ?? null,
         products: store.products.map((p) => ({
           id: p.id,
           name: p.name,

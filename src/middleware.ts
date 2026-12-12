@@ -114,19 +114,17 @@ export default auth((req) => {
     }
   }
 
-  // 4. Protect POS Workspace UI & API (/pos/*)
-  // Live workspaceMode check is enforced in /pos/layout.tsx from PostgreSQL
-  // so switching workspaceMode in Settings takes effect immediately without re-login.
-  if (pathname.startsWith("/pos")) {
-    if (!session?.user) {
-      const loginUrl = new URL("/login", req.url);
-      loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
-      return NextResponse.redirect(loginUrl);
-    }
-  }
-
-  if (pathname.startsWith("/api/pos")) {
-    if (!session?.user) {
+  // 4. POS Workspace UI & API (/pos/*)
+  // /pos supports BOTH NextAuth sessions (Owner/Staff) AND standalone paired POS devices
+  // (Device Pairing + Cashier PIN Lock Screen inside /pos).
+  // Pairing & sync APIs validate either NextAuth session or signed hk_pos_device cookie.
+  if (
+    pathname.startsWith("/api/pos") &&
+    !pathname.startsWith("/api/pos/pair") &&
+    !pathname.startsWith("/api/pos/sync")
+  ) {
+    const hasPosDevice = Boolean(req.cookies.get("hk_pos_device")?.value);
+    if (!session?.user && !hasPosDevice) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
   }

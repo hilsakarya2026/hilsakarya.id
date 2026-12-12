@@ -1,22 +1,27 @@
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { getPairedPosStoreId } from "@/lib/pos-device";
 import PosShiftsClient from "@/components/pos/PosShiftsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PosShiftsPage() {
-  const ctx = await requireMerchantOrStaffContext();
-  if (!ctx?.store) {
-    redirect("/login");
+  const [pairedStoreId, ctx] = await Promise.all([
+    getPairedPosStoreId(),
+    requireMerchantOrStaffContext(),
+  ]);
+  const storeId = pairedStoreId ?? ctx?.store?.id ?? null;
+  if (!storeId) {
+    return <PosShiftsClient shifts={[]} />;
   }
 
   const shifts = await prisma.cashShift.findMany({
-    where: { storeId: ctx.store.id },
+    where: { storeId },
     orderBy: { openedAt: "desc" },
     take: 25,
     include: {
       cashier: { select: { name: true, email: true } },
+      staffCashier: { select: { name: true, username: true } },
     },
   });
 
@@ -33,7 +38,8 @@ export default async function PosShiftsPage() {
         cashOut: s.cashOut,
         notes: s.notes,
         status: s.status,
-        cashierName: s.cashier.name || s.cashier.email,
+        cashierName:
+          s.staffCashier?.name || s.cashier?.name || s.cashier?.email || "Kasir",
         openedAt: s.openedAt.toISOString(),
         closedAt: s.closedAt ? s.closedAt.toISOString() : null,
       }))}

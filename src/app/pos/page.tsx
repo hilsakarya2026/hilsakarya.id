@@ -1,19 +1,45 @@
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { getPairedPosStoreId } from "@/lib/pos-device";
 import PosRegisterClient from "@/components/pos/PosRegisterClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PosRegisterPage() {
-  const ctx = await requireMerchantOrStaffContext();
-  if (!ctx?.store) {
-    redirect("/login");
+  const [pairedStoreId, ctx] = await Promise.all([
+    getPairedPosStoreId(),
+    requireMerchantOrStaffContext(),
+  ]);
+
+  const resolvedStoreId = pairedStoreId ?? ctx?.store?.id ?? null;
+
+  if (!resolvedStoreId) {
+    return (
+      <PosRegisterClient
+        store={{
+          id: "",
+          name: "Kasir POS",
+          whatsappNumber: null,
+          qrisImageUrl: null,
+        }}
+        initialProducts={[]}
+        activeShiftId={null}
+      />
+    );
   }
 
-  const [products, openShift] = await Promise.all([
+  const [store, products, openShift] = await Promise.all([
+    prisma.store.findUnique({
+      where: { id: resolvedStoreId },
+      select: {
+        id: true,
+        name: true,
+        whatsappNumber: true,
+        qrisImageUrl: true,
+      },
+    }),
     prisma.product.findMany({
-      where: { storeId: ctx.store.id, isActive: true },
+      where: { storeId: resolvedStoreId, isActive: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: {
         id: true,
@@ -31,7 +57,7 @@ export default async function PosRegisterPage() {
       },
     }),
     prisma.cashShift.findFirst({
-      where: { storeId: ctx.store.id, status: "OPEN" },
+      where: { storeId: resolvedStoreId, status: "OPEN" },
       orderBy: { openedAt: "desc" },
       select: { id: true },
     }),
@@ -40,13 +66,13 @@ export default async function PosRegisterPage() {
   return (
     <PosRegisterClient
       store={{
-        id: ctx.store.id,
-        name: ctx.store.name,
-        whatsappNumber: ctx.store.whatsappNumber,
+        id: store?.id ?? resolvedStoreId,
+        name: store?.name ?? "Kasir POS",
+        whatsappNumber: store?.whatsappNumber ?? null,
+        qrisImageUrl: store?.qrisImageUrl ?? null,
       }}
       initialProducts={products}
       activeShiftId={openShift?.id ?? null}
     />
   );
 }
-
