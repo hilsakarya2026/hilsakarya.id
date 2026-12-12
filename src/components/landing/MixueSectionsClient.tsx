@@ -449,20 +449,27 @@ export function EcosystemCarouselSection({
           </div>
         </div>
 
-        {/* 3-Card Interactive Auto-Rotating Showcase (Large Center Slide) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        {/* 3-Card Smooth Center-Locked Coverflow Carousel (Zero Grid Reflow / Smooth GPU Transform) */}
+        <div className="relative h-[320px] sm:h-[430px] w-full max-w-6xl mx-auto">
           {SLIDES.map((slide, idx) => {
-            const isCenter = idx === activeIdx;
+            const total = SLIDES.length;
+            let offset = (idx - activeIdx + total) % total;
+            if (offset > total / 2) offset -= total; // -1 (left), 0 (center), +1 (right)
+            const isCenter = offset === 0;
+
+            const positionClass =
+              offset === 0
+                ? "left-1/2 -translate-x-1/2 scale-100 opacity-100 z-20 shadow-2xl"
+                : offset === -1
+                ? "left-1/2 -translate-x-[122%] sm:-translate-x-[112%] scale-[0.78] opacity-60 hover:opacity-85 z-10 shadow-md"
+                : "left-1/2 translate-x-[22%] sm:translate-x-[12%] scale-[0.78] opacity-60 hover:opacity-85 z-10 shadow-md";
+
             return (
               <button
                 key={slide.title}
                 type="button"
                 onClick={() => setActiveIdx(idx)}
-                className={`relative rounded-3xl overflow-hidden text-left transition-all duration-700 ease-out cursor-pointer ${
-                  isCenter
-                    ? "md:col-span-8 h-80 sm:h-[430px] shadow-2xl scale-100 opacity-100"
-                    : "md:col-span-2 h-60 sm:h-[330px] shadow-md opacity-70 hover:opacity-95"
-                }`}
+                className={`absolute top-1/2 -translate-y-1/2 w-[84%] sm:w-[66%] md:w-[62%] h-[300px] sm:h-[410px] rounded-3xl overflow-hidden text-left transition-all duration-700 ease-in-out cursor-pointer will-change-transform ${positionClass}`}
               >
                 <img
                   src={slide.imageUrl}
@@ -473,18 +480,26 @@ export function EcosystemCarouselSection({
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(180deg, rgba(16,40,80,0.05) 35%, rgba(16,40,80,0.88) 100%)",
+                      "linear-gradient(180deg, rgba(16,40,80,0.06) 35%, rgba(16,40,80,0.88) 100%)",
                   }}
                 />
-                <div className="absolute bottom-0 inset-x-0 p-5 text-white">
-                  <div className="text-sm sm:text-base font-extrabold">
+                <div
+                  className={`absolute bottom-0 inset-x-0 p-5 sm:p-7 text-white transition-opacity duration-500 ${
+                    isCenter ? "opacity-100" : "opacity-85"
+                  }`}
+                >
+                  <div className="text-sm sm:text-lg font-extrabold leading-snug">
                     {slide.title}
                   </div>
-                  {isCenter && (
-                    <p className="text-xs text-white/85 mt-1 leading-relaxed">
-                      {slide.subtitle}
-                    </p>
-                  )}
+                  <p
+                    className={`text-xs sm:text-sm text-white/85 mt-1.5 leading-relaxed transition-all duration-500 ${
+                      isCenter
+                        ? "max-h-24 opacity-100"
+                        : "max-h-0 opacity-0 overflow-hidden"
+                    }`}
+                  >
+                    {slide.subtitle}
+                  </p>
                 </div>
               </button>
             );
