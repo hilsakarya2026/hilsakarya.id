@@ -15,7 +15,7 @@ export default async function LoginPage({
 
   if (session?.user) {
     if (session.user.role === "ADMIN") {
-      redirect("/admin");
+      redirect("/master-admin");
     }
     if (
       session.user.role === "STAFF" ||

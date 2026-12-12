@@ -1,7 +1,7 @@
 import { UserRole, WorkspaceMode } from "@prisma/client";
 import { prisma } from "./prisma";
 import { generateUniqueStoreSlug } from "./slug";
-import { generatePairingCode } from "./pos-device";
+import { generatePairingCode } from "./pairing-code";
 
 interface ProvisionInput {
   id: string;

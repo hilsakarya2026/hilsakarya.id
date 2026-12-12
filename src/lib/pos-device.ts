@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+export { generatePairingCode } from "./pairing-code";
 
 export const POS_DEVICE_COOKIE = "hk_pos_device";
 
@@ -11,16 +12,6 @@ function getSecret(): string {
     process.env.NEXTAUTH_SECRET ||
     "hilsakarya-pos-device-fallback-secret"
   );
-}
-
-export function generatePairingCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  const bytes = crypto.randomBytes(6);
-  for (let i = 0; i < 6; i++) {
-    code += chars[bytes[i] % chars.length];
-  }
-  return `HK-${code}`;
 }
 
 export function signPosDeviceToken(storeId: string): string {
