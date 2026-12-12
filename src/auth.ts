@@ -1,4 +1,4 @@
-import NextAuth, { type NextAuthConfig } from "next-auth";
+import NextAuth, { CredentialsSignin, type NextAuthConfig } from "next-auth";
 // [GOOGLE_OAUTH_TEMPORARILY_DISABLED] Aktifkan kembali saat sudah siap rilis publik
 // import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
@@ -8,6 +8,10 @@ import { UserRole, WorkspaceMode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
+
+class DatabaseUnavailableError extends CredentialsSignin {
+  code = "db_unreachable";
+}
 
 if (process.env.AUTH_URL) {
   const cleaned = process.env.AUTH_URL.trim().replace(/^["']|["']$/g, "");
@@ -41,13 +45,19 @@ const providers: NextAuthConfig["providers"] = [
         return null;
       }
 
-      const user = await prisma.user.findUnique({
-        where: { email },
-        include: {
-          store: { select: { id: true, slug: true, workspaceMode: true } },
-          staffStore: { select: { id: true, slug: true, workspaceMode: true } },
-        },
-      });
+      let user;
+      try {
+        user = await prisma.user.findUnique({
+          where: { email },
+          include: {
+            store: { select: { id: true, slug: true, workspaceMode: true } },
+            staffStore: { select: { id: true, slug: true, workspaceMode: true } },
+          },
+        });
+      } catch (err) {
+        console.error("[auth] Database error during authorize:", err);
+        throw new DatabaseUnavailableError();
+      }
 
       if (!user || !user.passwordHash) {
         return null;

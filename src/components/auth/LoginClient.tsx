@@ -92,13 +92,19 @@ export default function LoginClient({
       }
 
       const result = await signIn("credentials", {
-        email,
+        email: email.trim(),
         password,
         redirect: false,
       });
 
       if (!result || result.error) {
-        setError("Email atau kata sandi salah.");
+        if (result?.code === "db_unreachable") {
+          setError(
+            "Server database sedang tidak dapat dijangkau. Periksa koneksi internet Anda lalu coba lagi."
+          );
+        } else {
+          setError("Email atau kata sandi salah. Pastikan huruf besar/kecil kata sandi sudah sesuai.");
+        }
         setLoading(false);
         return;
       }
