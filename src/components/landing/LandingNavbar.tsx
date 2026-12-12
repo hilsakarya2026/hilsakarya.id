@@ -315,7 +315,27 @@ export default function LandingNavbar({
             );
           })}
 
-          <div className="pt-2 flex items-center gap-2.5">
+          <div className="pt-3 flex flex-col gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href={userRole ? joinHref : "/login"}
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-4 rounded-full text-center text-xs font-extrabold border border-slate-200 text-[#102850] bg-white"
+              >
+                {userRole ? "Dashboard" : "Masuk / Login"}
+              </Link>
+              {!userRole && (
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 px-4 rounded-full text-center text-xs font-extrabold text-white"
+                  style={{ backgroundColor: ACCENT_ORANGE }}
+                >
+                  Daftar Toko Gratis
+                </Link>
+              )}
+            </div>
+            <div className="flex items-center gap-2.5 pt-1">
             <span
               className="w-8 h-8 rounded-full flex items-center justify-center text-white"
               style={{ backgroundColor: ACCENT_ORANGE }}
@@ -324,6 +344,7 @@ export default function LandingNavbar({
             </span>
             <div className="text-xs font-extrabold text-slate-800">
               {hotline}
+            </div>
             </div>
           </div>
         </div>

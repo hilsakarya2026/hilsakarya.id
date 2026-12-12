@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { resolvePosStoreContext } from "@/lib/pos-device";
 
 const opnameSchema = z.object({
   notes: z.string().trim().max(300).optional(),
@@ -17,7 +17,7 @@ const opnameSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -38,7 +38,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       return tx.stockOpname.create({
         data: {
           storeId,
-          conductedBy: ctx.session.user.id,
+          conductedBy: ctx.sessionUserId ?? ctx.store.ownerId,
           notes: parsed.data.notes || null,
           items: { create: itemRows },
         },

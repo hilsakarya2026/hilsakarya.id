@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
+import { generatePairingCode } from "@/lib/pos-device";
 
 const createCashierSchema = z.object({
   name: z.string().trim().min(2, "Nama kasir minimal 2 karakter").max(60),
@@ -128,6 +129,31 @@ export async function POST(req: Request) {
     console.error("POST /api/dashboard/cashiers error:", err);
     return NextResponse.json(
       { error: "Gagal menambahkan kasir" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH() {
+  try {
+    const ctx = await requireStoreOwnerContext();
+    if (!ctx?.store || ctx.session.user.role === "STAFF") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const updated = await prisma.store.update({
+      where: { id: ctx.store.id },
+      data: { devicePairingCode: generatePairingCode() },
+      select: { devicePairingCode: true },
+    });
+
+    return NextResponse.json({
+      devicePairingCode: updated.devicePairingCode,
+    });
+  } catch (err) {
+    console.error("PATCH /api/dashboard/cashiers error:", err);
+    return NextResponse.json(
+      { error: "Gagal membuat kode pairing baru" },
       { status: 500 }
     );
   }

@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
 import AccountSecurityCard from "@/components/account/AccountSecurityCard";
@@ -8,7 +8,22 @@ export const dynamic = "force-dynamic";
 export default async function PosAccountPage() {
   const ctx = await requireMerchantOrStaffContext();
   if (!ctx?.session) {
-    redirect("/login");
+    return (
+      <div className="max-w-lg mx-auto p-6 mt-6 bg-white rounded-3xl border border-slate-200 text-center space-y-3">
+        <h1 className="text-lg font-extrabold text-[#102850]">
+          Mode Perangkat Kasir Mandiri
+        </h1>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          Perangkat ini terhubung sebagai Kasir POS melalui Kode Pairing. Pengaturan email, kata sandi pemilik, dan reset PIN kasir dikelola oleh pemilik usaha melalui Dashboard Pemilik.
+        </p>
+        <Link
+          href="/pos"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#102850] text-white text-xs font-extrabold"
+        >
+          Kembali ke Layar Kasir
+        </Link>
+      </div>
+    );
   }
 
   const user = await prisma.user.findUnique({
@@ -17,7 +32,7 @@ export default async function PosAccountPage() {
   });
 
   if (!user) {
-    redirect("/login");
+    return null;
   }
 
   return (
@@ -40,4 +55,3 @@ export default async function PosAccountPage() {
     </div>
   );
 }
-

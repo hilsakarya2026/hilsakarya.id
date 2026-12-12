@@ -163,6 +163,35 @@ export default function PosLockGate({
               }
             }
           }
+
+          // Background refresh when online so new cashiers, PIN resets, and QRIS updates apply immediately
+          if (typeof navigator !== "undefined" && navigator.onLine) {
+            fetch("/api/pos/pair", { cache: "no-store" })
+              .then((r) => (r.ok ? r.json() : null))
+              .then(async (data) => {
+                if (!data?.paired || !data.store || cancelled) return;
+                const refreshedCfg: OfflineDeviceConfig = {
+                  key: "paired_store",
+                  storeId: data.store.id,
+                  storeName: data.store.name,
+                  storeSlug: data.store.slug,
+                  whatsappNumber: data.store.whatsappNumber ?? null,
+                  qrisImageUrl: data.store.qrisImageUrl ?? null,
+                  pairingCode: data.store.devicePairingCode ?? null,
+                  pairedAt: activeConfig!.pairedAt,
+                };
+                await savePairedStoreConfig(refreshedCfg);
+                if (Array.isArray(data.cashiers)) {
+                  await cacheStoreCashiers(data.store.id, data.cashiers);
+                  if (!cancelled) setCashiers(data.cashiers);
+                }
+                if (Array.isArray(data.products)) {
+                  await cacheStoreProducts(data.store.id, data.products);
+                }
+                if (!cancelled) setStore(refreshedCfg);
+              })
+              .catch(() => undefined);
+          }
         }
       } catch {
         // IndexedDB fallback safe ignore
@@ -350,6 +379,37 @@ export default function PosLockGate({
       }
     } finally {
       setShiftSubmitting(false);
+    }
+  }
+
+  async function handleOpenCloseShiftModal() {
+    if (activeShift) {
+      const fresh = await offlineDb.shifts.get(activeShift.localShiftId);
+      if (fresh) {
+        setActiveShift(fresh);
+      }
+    }
+    setCloseModalOpen(true);
+  }
+
+  async function handleUnpairDevice() {
+    if (
+      !confirm(
+        "Putuskan perangkat ini dari toko saat ini? Pastikan semua transaksi offline sudah tersinkron."
+      )
+    ) {
+      return;
+    }
+    try {
+      await fetch("/api/pos/pair", { method: "DELETE" }).catch(() => undefined);
+      await offlineDb.deviceConfig.delete("paired_store");
+      await offlineDb.activeSession.delete("active_session");
+      setStore(null);
+      setSession(null);
+      setActiveShift(null);
+      setCashiers([]);
+    } catch {
+      // ignore
     }
   }
 
@@ -589,6 +649,16 @@ export default function PosLockGate({
               </button>
             </div>
           )}
+
+          <div className="pt-2 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onClick={() => void handleUnpairDevice()}
+              className="text-[11px] font-semibold text-slate-400 hover:text-red-600 cursor-pointer"
+            >
+              Ganti Toko / Putus Perangkat POS ini
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -677,7 +747,7 @@ export default function PosLockGate({
         store,
         session,
         activeShift,
-        openCloseShiftModal: () => setCloseModalOpen(true),
+        openCloseShiftModal: () => void handleOpenCloseShiftModal(),
       }}
     >
       {/* Active Cashier Bar */}
@@ -694,7 +764,7 @@ export default function PosLockGate({
           </div>
           <button
             type="button"
-            onClick={() => setCloseModalOpen(true)}
+            onClick={() => void handleOpenCloseShiftModal()}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-extrabold transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />

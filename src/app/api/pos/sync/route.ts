@@ -136,6 +136,8 @@ export async function POST(req: Request) {
     }
 
     // 2. Sync Shifts (idempotent via localShiftId)
+    // IMPORTANT: Initialize cashSales/nonCashSales to 0 on create so Step 3's
+    // order increments do NOT double-count offline transactions synced in the same batch!
     const syncedShifts: { localShiftId: string; id: string }[] = [];
     const shiftIdByLocal = new Map<string, string>();
     for (const sh of parsed.data.shifts) {
@@ -155,8 +157,8 @@ export async function POST(req: Request) {
           closingCash: sh.closingCash ?? null,
           expectedCash: sh.expectedCash ?? null,
           difference: sh.difference ?? null,
-          cashSales: sh.cashSales ?? 0,
-          nonCashSales: sh.nonCashSales ?? 0,
+          cashSales: 0,
+          nonCashSales: 0,
           cashIn: sh.cashIn ?? 0,
           cashOut: sh.cashOut ?? 0,
           notes: sh.notes || null,
@@ -317,6 +319,35 @@ export async function POST(req: Request) {
         orderCode: created.orderCode,
         alreadySynced: false,
       });
+    }
+
+    // 4. Reconcile CLOSED shifts synced in this batch so expectedCash & difference
+    // match the authoritative DB sales totals after all orders were applied.
+    for (const sh of parsed.data.shifts) {
+      if (sh.status !== "CLOSED") continue;
+      const dbShift = await prisma.cashShift.findUnique({
+        where: { localShiftId: sh.localShiftId },
+        select: {
+          id: true,
+          openingCash: true,
+          cashSales: true,
+          cashIn: true,
+          cashOut: true,
+          closingCash: true,
+        },
+      });
+      if (dbShift) {
+        const expectedCash =
+          dbShift.openingCash + dbShift.cashSales + dbShift.cashIn - dbShift.cashOut;
+        const closingCash = dbShift.closingCash ?? expectedCash;
+        await prisma.cashShift.update({
+          where: { id: dbShift.id },
+          data: {
+            expectedCash,
+            difference: closingCash - expectedCash,
+          },
+        });
+      }
     }
 
     if (storeSlug) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { resolvePosStoreContext } from "@/lib/pos-device";
 
 const openShiftSchema = z.object({
   openingCash: z.number().int().min(0),
@@ -17,7 +17,7 @@ const patchShiftSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -28,6 +28,7 @@ export async function GET() {
     take: 30,
     include: {
       cashier: { select: { name: true, email: true } },
+      staffCashier: { select: { name: true, username: true } },
     },
   });
 
@@ -35,7 +36,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -68,13 +69,14 @@ export async function POST(req: Request) {
     const shift = await prisma.cashShift.create({
       data: {
         storeId: ctx.store.id,
-        cashierId: ctx.session.user.id,
+        cashierId: ctx.sessionUserId ?? null,
         openingCash: parsed.data.openingCash,
         notes: parsed.data.notes || null,
         status: "OPEN",
       },
       include: {
         cashier: { select: { name: true, email: true } },
+        staffCashier: { select: { name: true, username: true } },
       },
     });
 
@@ -89,7 +91,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -166,10 +168,14 @@ export async function PATCH(req: Request) {
         status: "CLOSED",
         expectedCash,
         closingCash,
+        difference: closingCash - expectedCash,
         notes: parsed.data.notes ?? existing.notes,
         closedAt: new Date(),
       },
-      include: { cashier: { select: { name: true, email: true } } },
+      include: {
+        cashier: { select: { name: true, email: true } },
+        staffCashier: { select: { name: true, username: true } },
+      },
     });
 
     return NextResponse.json({ shift: closed });

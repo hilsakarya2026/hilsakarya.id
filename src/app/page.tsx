@@ -60,16 +60,15 @@ export default async function HomePage() {
   }
   const primaryColor = config.primaryColor || "#102850";
   const secondaryColor = config.secondaryColor || "#FFFFFF";
-  const firstStoreSlug = showcase.stores[0]?.slug;
 
   const primaryCtaHref =
     userRole === "ADMIN"
-      ? "/admin"
+      ? "/master-admin"
       : userRole === "STAFF"
       ? "/pos"
       : userRole === "MERCHANT"
       ? "/dashboard"
-      : "/login";
+      : "/register";
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">

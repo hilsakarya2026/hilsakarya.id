@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { resolvePosStoreContext } from "@/lib/pos-device";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

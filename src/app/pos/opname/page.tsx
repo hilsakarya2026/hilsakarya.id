@@ -1,14 +1,13 @@
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { resolvePosStoreContext } from "@/lib/pos-device";
 import PosOpnameClient from "@/components/pos/PosOpnameClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PosOpnamePage() {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
-    redirect("/login");
+    return <PosOpnameClient products={[]} history={[]} />;
   }
 
   const [products, opnames] = await Promise.all([
@@ -49,4 +48,3 @@ export default async function PosOpnamePage() {
     />
   );
 }
-

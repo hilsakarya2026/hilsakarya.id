@@ -62,6 +62,27 @@ export default function MerchantCashiersClient({
 
   const [resetPinId, setResetPinId] = useState<string | null>(null);
   const [newPin, setNewPin] = useState("");
+  const [regenerating, setRegenerating] = useState(false);
+
+  async function handleRegenerateCode() {
+    if (!confirm("Buat kode pairing baru? Perangkat baru akan menggunakan kode terbaru ini.")) {
+      return;
+    }
+    setRegenerating(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/dashboard/cashiers", { method: "PATCH" });
+      const data = await res.json();
+      if (res.ok && data.devicePairingCode) {
+        setPairingCode(data.devicePairingCode);
+        setSuccess(`Kode pairing baru berhasil dibuat: ${data.devicePairingCode}`);
+      } else {
+        setError(data.error || "Gagal membuat kode pairing baru");
+      }
+    } finally {
+      setRegenerating(false);
+    }
+  }
 
   function copyCode() {
     if (!pairingCode) return;
@@ -211,6 +232,15 @@ export default function MerchantCashiersClient({
               title="Salin Kode Pairing"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              disabled={regenerating}
+              onClick={() => void handleRegenerateCode()}
+              className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer disabled:opacity-50"
+              title="Buat Kode Pairing Baru"
+            >
+              <RefreshCw className={`w-4 h-4 ${regenerating ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>

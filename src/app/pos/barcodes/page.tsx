@@ -1,14 +1,13 @@
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { resolvePosStoreContext } from "@/lib/pos-device";
 import PosBarcodesClient from "@/components/pos/PosBarcodesClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PosBarcodesPage() {
-  const ctx = await requireMerchantOrStaffContext();
+  const ctx = await resolvePosStoreContext();
   if (!ctx?.store) {
-    redirect("/login");
+    return <PosBarcodesClient storeName="Kasir POS" products={[]} />;
   }
 
   const products = await prisma.product.findMany({
@@ -26,4 +25,3 @@ export default async function PosBarcodesPage() {
 
   return <PosBarcodesClient storeName={ctx.store.name} products={products} />;
 }
-

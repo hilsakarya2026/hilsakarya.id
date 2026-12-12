@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
+import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
 
 export const POS_DEVICE_COOKIE = "hk_pos_device";
 
@@ -64,5 +66,38 @@ export async function getPairedPosStoreId(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+export async function resolvePosStoreContext() {
+  const [pairedStoreId, ctx] = await Promise.all([
+    getPairedPosStoreId(),
+    requireMerchantOrStaffContext(),
+  ]);
+
+  const storeId = pairedStoreId ?? ctx?.store?.id ?? null;
+  if (!storeId) return null;
+
+  const store = await prisma.store.findUnique({
+    where: { id: storeId },
+    select: {
+      id: true,
+      ownerId: true,
+      name: true,
+      slug: true,
+      whatsappNumber: true,
+      qrisImageUrl: true,
+      devicePairingCode: true,
+      workspaceMode: true,
+      isActive: true,
+    },
+  });
+
+  if (!store || !store.isActive) return null;
+
+  return {
+    store,
+    sessionUserId: ctx?.session?.user?.id ?? null,
+    userRole: ctx?.session?.user?.role ?? "CASHIER",
+  };
 }
 
