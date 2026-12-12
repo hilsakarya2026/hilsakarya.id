@@ -52,3 +52,8 @@ next-env.d.ts
 /android/keystore.properties
 /android/app/release/
 /android/app/debug/
+
+# private local records & spreadsheets (never push to repo)
+/private/
+*.xlsx
+*.xls
