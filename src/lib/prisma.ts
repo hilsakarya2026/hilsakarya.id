@@ -161,7 +161,9 @@ function createPrismaClient(): PrismaClient {
       connectionString,
       max: process.env.NODE_ENV === "production" ? 5 : 10,
       connectionTimeoutMillis: 15000,
-      idleTimeoutMillis: 30000,
+      idleTimeoutMillis: process.env.NODE_ENV === "production" ? 30000 : 120000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000,
       ssl: useSsl ? { rejectUnauthorized: false } : undefined,
       stream: () => createFastIpv4Socket(),
     });

@@ -10,12 +10,13 @@ export default async function MasterAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await requireMasterAdmin();
+  const [session, config] = await Promise.all([
+    requireMasterAdmin(),
+    getLandingConfig(),
+  ]);
   if (!session) {
     redirect("/login");
   }
-
-  const config = await getLandingConfig();
 
   return (
     <MasterAdminShell

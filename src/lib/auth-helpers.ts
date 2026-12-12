@@ -40,9 +40,9 @@ export const requireMerchantOrStaffContext = cache(async () => {
   if (session.user.role === UserRole.STAFF) {
     const staffUser = await prisma.user.findUnique({
       where: { id: session.user.id },
-      include: { staffStore: true },
+      include: { staffStore: true, store: true },
     });
-    return { session, store: staffUser?.staffStore ?? null };
+    return { session, store: staffUser?.staffStore ?? staffUser?.store ?? null };
   }
 
   let store = await prisma.store.findUnique({

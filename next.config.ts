@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "pg", "bcryptjs"],
+  experimental: {
+    optimizePackageImports: ["lucide-react", "dexie", "jsbarcode"],
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

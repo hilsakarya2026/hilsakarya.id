@@ -11,17 +11,17 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const ctx = await requireStoreOwnerContext();
+  const [ctx, landingConfig] = await Promise.all([
+    requireStoreOwnerContext(),
+    getLandingConfig(),
+  ]);
   if (!ctx?.session) {
     redirect("/login");
   }
 
   if (!ctx.store) {
-    // Admin visiting /dashboard without a store gets redirected to /admin
-    redirect("/admin");
+    redirect(ctx.session.user.role === "ADMIN" ? "/master-admin" : "/login");
   }
-
-  const landingConfig = await getLandingConfig();
 
   if (landingConfig.maintenanceMode && ctx.session.user.role !== "ADMIN") {
     return (

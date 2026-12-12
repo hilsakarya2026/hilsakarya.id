@@ -36,6 +36,16 @@ export default async function DashboardOverviewPage() {
       where: { storeId: ctx.store.id },
       orderBy: { createdAt: "desc" },
       take: 6,
+      select: {
+        id: true,
+        orderCode: true,
+        channel: true,
+        customerName: true,
+        totalAmount: true,
+        status: true,
+        paymentMethod: true,
+        createdAt: true,
+      },
     }),
   ]);
 

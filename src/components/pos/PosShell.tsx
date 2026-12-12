@@ -94,8 +94,10 @@ export default function PosShell({
     };
     void poll();
     const interval = setInterval(() => {
-      void poll();
-    }, 5000);
+      if (document.visibilityState === "visible") {
+        void poll();
+      }
+    }, 15000);
     const onOnline = () => {
       void handleSyncNow();
     };

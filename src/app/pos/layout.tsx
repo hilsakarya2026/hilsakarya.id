@@ -29,7 +29,7 @@ export default async function PosLayout({
     );
   }
   if (!ctx.store) {
-    redirect("/admin");
+    redirect(ctx.session.user.role === "ADMIN" ? "/master-admin" : "/dashboard");
   }
   if (
     ctx.session.user.role === "MERCHANT" &&
