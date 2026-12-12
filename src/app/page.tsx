@@ -700,10 +700,10 @@ export default async function HomePage() {
                 className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-md"
               />
               <div className="text-left leading-none">
-                <div className="text-2xl sm:text-4xl font-extrabold lowercase tracking-tight text-white">
-                  {config.platformName.replace(/\.id$/i, "").toLowerCase()}
+                <div className="text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-white">
+                  {config.platformName.replace(/\.id$/i, "").toUpperCase()}
                   <span className="text-lg sm:text-2xl font-bold text-[#F07418]">
-                    .id
+                    .ID
                   </span>
                 </div>
                 <div className="text-[10px] sm:text-xs font-bold tracking-[0.22em] text-white/85 mt-1 uppercase">
