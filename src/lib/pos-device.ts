@@ -14,24 +14,32 @@ function getSecret(): string {
   );
 }
 
-export function signPosDeviceToken(storeId: string): string {
+export function signPosDeviceToken(storeId: string, deviceId?: string): string {
+  const payload = deviceId ? `${storeId}.${deviceId}` : storeId;
   const sig = crypto
     .createHmac("sha256", getSecret())
-    .update(storeId)
+    .update(payload)
     .digest("hex")
     .slice(0, 32);
-  return `${storeId}.${sig}`;
+  return `${payload}.${sig}`;
 }
 
-export function verifyPosDeviceToken(token: string | undefined): string | null {
+export function verifyPosDeviceToken(
+  token: string | undefined
+): { storeId: string; deviceId: string | null } | null {
   if (!token) return null;
   const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [storeId, sig] = parts;
+  if (parts.length !== 2 && parts.length !== 3) return null;
+
+  const storeId = parts[0];
+  const deviceId = parts.length === 3 ? parts[1] : null;
+  const sig = parts[parts.length - 1];
   if (!storeId || !sig) return null;
+
+  const payload = deviceId ? `${storeId}.${deviceId}` : storeId;
   const expected = crypto
     .createHmac("sha256", getSecret())
-    .update(storeId)
+    .update(payload)
     .digest("hex")
     .slice(0, 32);
   try {
@@ -41,7 +49,7 @@ export function verifyPosDeviceToken(token: string | undefined): string | null {
         Buffer.from(expected, "utf8")
       )
     ) {
-      return storeId;
+      return { storeId, deviceId };
     }
   } catch {
     return null;
@@ -49,11 +57,51 @@ export function verifyPosDeviceToken(token: string | undefined): string | null {
   return null;
 }
 
+export function parseDeviceNameFromUA(ua: string | null): string {
+  if (!ua) return "Perangkat Kasir POS";
+  const browser = ua.includes("Edg")
+    ? "Edge"
+    : ua.includes("Chrome")
+    ? "Chrome"
+    : ua.includes("Firefox")
+    ? "Firefox"
+    : ua.includes("Safari")
+    ? "Safari"
+    : "Browser";
+  const os = ua.includes("Android")
+    ? "Android"
+    : ua.includes("iPhone") || ua.includes("iPad")
+    ? "iOS"
+    : ua.includes("Windows")
+    ? "Windows"
+    : ua.includes("Mac")
+    ? "macOS"
+    : ua.includes("Linux")
+    ? "Linux"
+    : "Perangkat";
+  return `${browser} · ${os}`;
+}
+
 export async function getPairedPosStoreId(): Promise<string | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(POS_DEVICE_COOKIE)?.value;
-    return verifyPosDeviceToken(token);
+    const verified = verifyPosDeviceToken(token);
+    if (!verified) return null;
+
+    if (verified.deviceId) {
+      const device = await prisma.posDevice.findFirst({
+        where: {
+          id: verified.deviceId,
+          storeId: verified.storeId,
+          isRevoked: false,
+        },
+        select: { id: true },
+      });
+      if (!device) return null;
+    }
+
+    return verified.storeId;
   } catch {
     return null;
   }
@@ -91,4 +139,3 @@ export async function resolvePosStoreContext() {
     userRole: ctx?.session?.user?.role ?? "CASHIER",
   };
 }
-

@@ -12,6 +12,10 @@ const patchProductSchema = z.object({
   rackLocation: z.string().trim().max(60).nullable().optional(),
   costPrice: z.number().int().min(0).optional(),
   price: z.number().int().min(0).optional(),
+  compareAtPrice: z.number().int().min(0).nullable().optional(),
+  weightGrams: z.number().int().min(1).max(100000).optional(),
+  bumpProductId: z.string().trim().nullable().optional(),
+  bumpDiscountPrice: z.number().int().min(0).nullable().optional(),
   stock: z.number().int().min(0).optional(),
   category: z.string().trim().min(1).max(50).optional(),
   imageUrl: z.string().trim().nullable().optional(),
@@ -47,6 +51,28 @@ export async function PATCH(
       ...body,
       ...(body.costPrice !== undefined ? { costPrice: Number(body.costPrice) } : {}),
       ...(body.price !== undefined ? { price: Number(body.price) } : {}),
+      ...(body.compareAtPrice !== undefined
+        ? {
+            compareAtPrice:
+              body.compareAtPrice === "" || body.compareAtPrice === null
+                ? null
+                : Number(body.compareAtPrice),
+          }
+        : {}),
+      ...(body.weightGrams !== undefined
+        ? { weightGrams: Number(body.weightGrams) }
+        : {}),
+      ...(body.bumpProductId !== undefined
+        ? { bumpProductId: body.bumpProductId || null }
+        : {}),
+      ...(body.bumpDiscountPrice !== undefined
+        ? {
+            bumpDiscountPrice:
+              body.bumpDiscountPrice === "" || body.bumpDiscountPrice === null
+                ? null
+                : Number(body.bumpDiscountPrice),
+          }
+        : {}),
       ...(body.stock !== undefined ? { stock: Number(body.stock) } : {}),
       ...(body.sortOrder !== undefined
         ? { sortOrder: Number(body.sortOrder) }

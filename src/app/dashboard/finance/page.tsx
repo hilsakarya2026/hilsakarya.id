@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import MerchantFinanceClient from "@/components/dashboard/MerchantFinanceClient";
+import MerchantPayoutCard from "@/components/dashboard/MerchantPayoutCard";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function DashboardFinancePage() {
     redirect("/login");
   }
 
-  const [onlineAgg, posAgg, expenses] = await Promise.all([
+  const [onlineAgg, posAgg, settledAgg, expenses, payouts] = await Promise.all([
     prisma.order.aggregate({
       where: {
         storeId: ctx.store.id,
@@ -30,30 +31,69 @@ export default async function DashboardFinancePage() {
       _sum: { totalAmount: true },
       _count: { id: true },
     }),
+    prisma.order.aggregate({
+      where: {
+        storeId: ctx.store.id,
+        status: { in: ["CONFIRMED", "SHIPPED", "COMPLETED"] },
+      },
+      _sum: { totalAmount: true },
+    }),
     prisma.expense.findMany({
       where: { storeId: ctx.store.id },
       orderBy: { incurredAt: "desc" },
       take: 100,
     }),
+    prisma.payoutRequest.findMany({
+      where: { storeId: ctx.store.id },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
   ]);
 
+  const grossSettled = settledAgg._sum.totalAmount ?? 0;
+  const withdrawnOrPending = payouts
+    .filter((p) => p.status !== "REJECTED")
+    .reduce((sum, p) => sum + p.amount, 0);
+
   return (
-    <MerchantFinanceClient
-      summary={{
-        onlineRevenue: onlineAgg._sum.totalAmount ?? 0,
-        onlineOrders: onlineAgg._count.id,
-        posRevenue: posAgg._sum.totalAmount ?? 0,
-        posOrders: posAgg._count.id,
-      }}
-      initialExpenses={expenses.map((e) => ({
-        id: e.id,
-        title: e.title,
-        category: e.category,
-        amount: e.amount,
-        notes: e.notes,
-        incurredAt: e.incurredAt.toISOString(),
-      }))}
-    />
+    <div className="space-y-8">
+      <MerchantFinanceClient
+        summary={{
+          onlineRevenue: onlineAgg._sum.totalAmount ?? 0,
+          onlineOrders: onlineAgg._count.id,
+          posRevenue: posAgg._sum.totalAmount ?? 0,
+          posOrders: posAgg._count.id,
+        }}
+        initialExpenses={expenses.map((e) => ({
+          id: e.id,
+          title: e.title,
+          category: e.category,
+          amount: e.amount,
+          notes: e.notes,
+          incurredAt: e.incurredAt.toISOString(),
+        }))}
+      />
+
+      <MerchantPayoutCard
+        availableBalance={Math.max(0, grossSettled - withdrawnOrPending)}
+        defaultBank={
+          (ctx.store.bankInfo as {
+            bankName?: string;
+            accountNumber?: string;
+            accountHolder?: string;
+          } | null) ?? {}
+        }
+        initialPayouts={payouts.map((p) => ({
+          id: p.id,
+          amount: p.amount,
+          bankName: p.bankName,
+          accountNumber: p.accountNumber,
+          accountHolder: p.accountHolder,
+          status: p.status,
+          notes: p.notes,
+          createdAt: p.createdAt.toISOString(),
+        }))}
+      />
+    </div>
   );
 }
-

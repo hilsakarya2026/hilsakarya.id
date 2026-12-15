@@ -46,6 +46,7 @@ enum PaymentMethod {
 enum OrderStatus {
   PENDING_PAYMENT
   CONFIRMED
+  SHIPPED
   COMPLETED
   CANCELLED
 }
@@ -56,13 +57,16 @@ enum ShiftStatus {
 }
 
 model User {
-  id            String       @id @default(cuid())
-  name          String?
-  email         String       @unique
-  emailVerified DateTime?
-  image         String?
-  passwordHash  String?
-  role          UserRole     @default(MERCHANT)
+  id               String        @id @default(cuid())
+  name             String?
+  email            String        @unique
+  phone            String?
+  language         String        @default("id")
+  twoFactorEnabled Boolean       @default(false)
+  emailVerified    DateTime?
+  image            String?
+  passwordHash     String?
+  role             UserRole      @default(MERCHANT)
   staffStoreId  String?
   staffStore    Store?       @relation("StoreStaff", fields: [staffStoreId], references: [id], onDelete: SetNull)
   accounts      Account[]
@@ -131,25 +135,36 @@ model Store {
   layoutStyle        StoreLayoutStyle @default(LINK_BIO_MOBILE)
   workspaceMode      WorkspaceMode    @default(HYBRID)
   plan               StorePlan        @default(FREE)
+  planExpiresAt      DateTime?
   customDomain       String?          @unique
-  devicePairingCode  String?          @unique
-  qrisImageUrl       String?
-  bankInfo           Json?
-  codConfig          Json?
-  themeConfig        Json?
-  isPublished        Boolean          @default(true)
-  isStorefrontPublic Boolean          @default(true)
-  isVerified         Boolean          @default(false)
-  isActive           Boolean          @default(true)
-  whatsappNumber     String?
-  products           Product[]
-  orders             Order[]
-  expenses           Expense[]
-  shifts             CashShift[]
-  opnames            StockOpname[]
-  cashiers           Cashier[]
-  attendances        Attendance[]
-  createdAt          DateTime         @default(now())
+  devicePairingCode    String?          @unique
+  qrisImageUrl         String?
+  bankInfo             Json?
+  codConfig            Json?
+  originCity           String?
+  originPostalCode     String?
+  metaPixelId          String?
+  tiktokPixelId        String?
+  gtmId                String?
+  paymentGatewayConfig Json?
+  shippingConfig       Json?
+  themeConfig          Json?
+  isPublished          Boolean          @default(true)
+  isStorefrontPublic   Boolean          @default(true)
+  isVerified           Boolean          @default(false)
+  isActive             Boolean          @default(true)
+  whatsappNumber       String?
+  products             Product[]
+  orders               Order[]
+  expenses             Expense[]
+  shifts               CashShift[]
+  opnames              StockOpname[]
+  cashiers             Cashier[]
+  attendances          Attendance[]
+  posDevices           PosDevice[]
+  csAgents             CsAgent[]
+  payouts              PayoutRequest[]
+  createdAt            DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
   @@index([isActive, isPublished, isStorefrontPublic])
@@ -166,9 +181,13 @@ model Product {
   barcode      String?
   rackLocation String?
   description  String?
-  costPrice    Int               @default(0)
-  price        Int
-  stock        Int               @default(0)
+  costPrice         Int               @default(0)
+  price             Int
+  compareAtPrice    Int?
+  weightGrams       Int               @default(250)
+  bumpProductId     String?
+  bumpDiscountPrice Int?
+  stock             Int               @default(0)
   category     String            @default("Umum")
   imageUrl     String?
   badge        String?
@@ -196,24 +215,44 @@ model Order {
   customerPhone   String?
   shippingAddress String?
   notes           String?
-  totalAmount     Int
-  cashReceived    Int?
-  changeAmount    Int?
-  offlineId       String?       @unique
-  shiftId         String?
-  shift           CashShift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
-  cashierId       String?
-  cashier         Cashier?      @relation(fields: [cashierId], references: [id], onDelete: SetNull)
-  paymentMethod   PaymentMethod @default(QRIS)
-  status          OrderStatus   @default(PENDING_PAYMENT)
-  items           OrderItem[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  totalAmount      Int
+  subtotalAmount   Int           @default(0)
+  shippingCost     Int           @default(0)
+  codFee           Int           @default(0)
+  discountAmount   Int           @default(0)
+  destinationCity  String?
+  shippingService  String?
+  cashReceived     Int?
+  changeAmount     Int?
+  offlineId        String?       @unique
+  shiftId          String?
+  shift            CashShift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  cashierId        String?
+  cashier          Cashier?      @relation(fields: [cashierId], references: [id], onDelete: SetNull)
+  csAgentId        String?
+  csAgent          CsAgent?      @relation(fields: [csAgentId], references: [id], onDelete: SetNull)
+  paymentMethod    PaymentMethod @default(QRIS)
+  paymentProvider  String        @default("MANUAL")
+  paymentReference String?
+  paymentUrl       String?
+  paymentStatus    String        @default("UNPAID")
+  status           OrderStatus   @default(PENDING_PAYMENT)
+  courier          String?
+  trackingNumber   String?
+  isRts            Boolean       @default(false)
+  rtsReason        String?
+  paidAt           DateTime?
+  shippedAt        DateTime?
+  deliveredAt      DateTime?
+  items            OrderItem[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   @@index([storeId, status])
   @@index([storeId, channel])
   @@index([shiftId])
   @@index([cashierId])
+  @@index([csAgentId])
 }
 
 model OrderItem {
@@ -241,6 +280,51 @@ model Expense {
   createdAt  DateTime @default(now())
 
   @@index([storeId, incurredAt])
+}
+
+model CsAgent {
+  id             String   @id @default(cuid())
+  storeId        String
+  store          Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name           String
+  whatsappNumber String
+  isActive       Boolean  @default(true)
+  weight         Int      @default(1)
+  assignedCount  Int      @default(0)
+  orders         Order[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([storeId, isActive])
+}
+
+model PayoutRequest {
+  id            String    @id @default(cuid())
+  storeId       String
+  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  amount        Int
+  bankName      String
+  accountNumber String
+  accountHolder String
+  status        String    @default("PENDING")
+  notes         String?
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([storeId, status])
+}
+
+model PosDevice {
+  id           String   @id @default(cuid())
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  deviceName   String
+  userAgent    String?
+  isRevoked    Boolean  @default(false)
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([storeId, isRevoked])
 }
 
 model Cashier {

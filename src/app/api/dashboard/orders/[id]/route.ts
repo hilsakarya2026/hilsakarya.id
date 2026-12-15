@@ -4,8 +4,18 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 
-const statusSchema = z.object({
-  status: z.enum(["PENDING_PAYMENT", "CONFIRMED", "COMPLETED", "CANCELLED"]),
+const updateOrderSchema = z.object({
+  status: z.enum([
+    "PENDING_PAYMENT",
+    "CONFIRMED",
+    "SHIPPED",
+    "COMPLETED",
+    "CANCELLED",
+  ]),
+  courier: z.string().trim().max(60).nullable().optional(),
+  trackingNumber: z.string().trim().max(80).nullable().optional(),
+  isRts: z.boolean().optional(),
+  rtsReason: z.string().trim().max(200).nullable().optional(),
 });
 
 export async function PATCH(
@@ -20,13 +30,17 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const body = await req.json();
-    const parsed = statusSchema.safeParse(body);
+    const parsed = updateOrderSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json({ error: "Status tidak valid" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Data status / pengiriman tidak valid" },
+        { status: 400 }
+      );
     }
 
-    const nextStatus = parsed.data.status;
+    const { status: nextStatus, courier, trackingNumber, isRts, rtsReason } =
+      parsed.data;
 
     const updated = await prisma.$transaction(async (tx) => {
       const existing = await tx.order.findFirst({
@@ -39,7 +53,6 @@ export async function PATCH(
       }
 
       if (existing.status !== "CANCELLED" && nextStatus === "CANCELLED") {
-        // Restore product stock when an active order is cancelled
         for (const item of existing.items) {
           await tx.product.update({
             where: { id: item.productId },
@@ -47,7 +60,6 @@ export async function PATCH(
           });
         }
       } else if (existing.status === "CANCELLED" && nextStatus !== "CANCELLED") {
-        // Re-reserve stock if a cancelled order is reopened
         for (const item of existing.items) {
           const decremented = await tx.product.updateMany({
             where: { id: item.productId, stock: { gte: item.quantity } },
@@ -59,9 +71,48 @@ export async function PATCH(
         }
       }
 
+      const now = new Date();
+      const timestampUpdates: {
+        paidAt?: Date;
+        shippedAt?: Date;
+        deliveredAt?: Date;
+      } = {};
+
+      if (
+        (nextStatus === "CONFIRMED" ||
+          nextStatus === "SHIPPED" ||
+          nextStatus === "COMPLETED") &&
+        !existing.paidAt
+      ) {
+        timestampUpdates.paidAt = now;
+      }
+      if (
+        (nextStatus === "SHIPPED" || nextStatus === "COMPLETED") &&
+        !existing.shippedAt
+      ) {
+        timestampUpdates.shippedAt = now;
+      }
+      if (nextStatus === "COMPLETED" && !existing.deliveredAt) {
+        timestampUpdates.deliveredAt = now;
+      }
+
       return tx.order.update({
         where: { id },
-        data: { status: nextStatus },
+        data: {
+          status: nextStatus,
+          ...(courier !== undefined ? { courier: courier || null } : {}),
+          ...(trackingNumber !== undefined
+            ? { trackingNumber: trackingNumber || null }
+            : {}),
+          ...(isRts !== undefined ? { isRts } : {}),
+          ...(rtsReason !== undefined ? { rtsReason: rtsReason || null } : {}),
+          ...(nextStatus === "CONFIRMED" ||
+          nextStatus === "SHIPPED" ||
+          nextStatus === "COMPLETED"
+            ? { paymentStatus: "PAID" }
+            : {}),
+          ...timestampUpdates,
+        },
       });
     });
 
@@ -79,7 +130,10 @@ export async function PATCH(
     }
     if (msg === "INSUFFICIENT_STOCK") {
       return NextResponse.json(
-        { error: "Stok produk tidak mencukupi untuk mengaktifkan ulang pesanan" },
+        {
+          error:
+            "Stok produk tidak mencukupi untuk mengaktifkan ulang pesanan",
+        },
         { status: 400 }
       );
     }

@@ -74,12 +74,11 @@ export default function LandingNavbar({
       label: "Miliki Toko",
       href: joinHref,
       subLinks: [
-        { label: "Proses Bergabung", href: "#tentang-kami" },
+        { label: "Daftar Toko Gratis", href: "/register" },
+        { label: "Masuk Pemilik Toko", href: "/login" },
+        { label: "Aplikasi Kasir POS", href: "/pos" },
         { label: "Infrastruktur Digital", href: "#ekosistem" },
-        { label: "Buka Toko Gratis", href: joinHref },
         { label: "FAQ & Anti-Penipuan", href: "#kontak" },
-        { label: "Dukungan", href: "#kontak" },
-        { label: "Sertifikasi Toko", href: "#eksplor-toko" },
       ],
     },
     {
@@ -179,40 +178,25 @@ export default function LandingNavbar({
               })}
             </nav>
 
-            {/* Right Auth Actions + Hotline */}
-            <div className="hidden lg:flex items-center gap-3 shrink-0">
-              <Link
-                href={userRole ? joinHref : "/login"}
-                className="px-4 py-2 rounded-full text-xs font-extrabold border border-slate-200 text-[#102850] hover:bg-slate-50 transition-colors"
-              >
-                {userRole ? "Dashboard" : "Masuk"}
-              </Link>
-              {!userRole && (
-                <Link
-                  href="/register"
-                  className="px-4 py-2 rounded-full text-xs font-extrabold text-white shadow-xs hover:opacity-95 transition-opacity"
-                  style={{ backgroundColor: ACCENT_ORANGE }}
-                >
-                  Daftar Toko Gratis
-                </Link>
-              )}
+            {/* Right Hotline Widget ONLY (Clean & spacious — Hero has primary Daftar/Masuk CTAs) */}
+            <div className="hidden lg:flex items-center shrink-0">
               <a
                 href="#kontak"
-                className="flex items-center gap-2 pl-2 border-l border-slate-200 group"
-                title={`Hotline Resmi ${hotline}`}
+                className="flex items-center gap-2.5 group"
+                title="Hotline Resmi"
               >
                 <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105"
-                  style={{ backgroundColor: primaryColor }}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105"
+                  style={{ backgroundColor: ACCENT_ORANGE }}
                 >
-                  <Phone className="w-3.5 h-3.5 fill-current" />
+                  <Phone className="w-4 h-4 fill-current" />
                 </span>
-                <div className="leading-tight hidden xl:block">
-                  <div className="text-[10px] font-medium text-slate-500">
-                    Hotline {platformName}
+                <div className="leading-tight">
+                  <div className="text-[11px] font-medium text-slate-500">
+                    Miliki Toko {platformName}
                   </div>
                   <div
-                    className="text-xs font-extrabold tracking-tight"
+                    className="text-sm font-extrabold tracking-tight"
                     style={{ color: primaryColor }}
                   >
                     {hotline}

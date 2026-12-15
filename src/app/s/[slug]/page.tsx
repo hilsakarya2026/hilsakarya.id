@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getLandingConfig } from "@/lib/landing";
 import StorefrontClient from "@/components/storefront/StorefrontClient";
+import StorePixels from "@/components/storefront/StorePixels";
 import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
 
 export const dynamic = "force-dynamic";
@@ -69,7 +70,13 @@ export default async function StorefrontPage({
   }
 
   return (
-    <StorefrontClient
+    <>
+      <StorePixels
+        metaPixelId={store.metaPixelId}
+        tiktokPixelId={store.tiktokPixelId}
+        gtmId={store.gtmId}
+      />
+      <StorefrontClient
       platformName={landingConfig.platformName}
       store={{
         id: store.id,
@@ -108,7 +115,8 @@ export default async function StorefrontPage({
           badge: p.badge,
         })),
       }}
-    />
+      />
+    </>
   );
 }
 

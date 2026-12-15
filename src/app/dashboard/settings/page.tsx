@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import MerchantSettingsClient from "@/components/dashboard/MerchantSettingsClient";
 import StorePaymentSettingsCard from "@/components/dashboard/StorePaymentSettingsCard";
-import AccountSecurityCard from "@/components/account/AccountSecurityCard";
+import MerchantSettingsTabsClient from "@/components/dashboard/MerchantSettingsTabsClient";
 
 export const dynamic = "force-dynamic";
 
@@ -13,13 +13,27 @@ export default async function DashboardSettingsPage() {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: ctx.session.user.id },
-    select: { name: true, email: true, passwordHash: true },
-  });
+  const [user, devices] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: ctx.session.user.id },
+      select: {
+        name: true,
+        email: true,
+        phone: true,
+        language: true,
+        twoFactorEnabled: true,
+        passwordHash: true,
+      },
+    }),
+    prisma.posDevice.findMany({
+      where: { storeId: ctx.store.id },
+      orderBy: [{ isRevoked: "asc" }, { lastActiveAt: "desc" }],
+      take: 30,
+    }),
+  ]);
 
-  return (
-    <div className="space-y-8">
+  const othersPanel = (
+    <>
       <MerchantSettingsClient
         initialStore={{
           name: ctx.store.name,
@@ -60,17 +74,34 @@ export default async function DashboardSettingsPage() {
             } | null) ?? {},
         }}
       />
+    </>
+  );
 
-      {user && (
-        <AccountSecurityCard
-          initialName={user.name ?? ""}
-          initialEmail={user.email}
-          hasPassword={Boolean(user.passwordHash)}
-          allowEmailChange={true}
-          title="Pengaturan Akun & Kata Sandi"
-          subtitle="Ubah nama, email login, atau atur kata sandi baru untuk akun Merchant Anda."
-        />
-      )}
-    </div>
+  return (
+    <MerchantSettingsTabsClient
+      user={{
+        name: user?.name ?? "",
+        email: user?.email ?? ctx.session.user.email ?? "",
+        phone: user?.phone ?? ctx.store.whatsappNumber ?? "",
+        language: user?.language ?? "id",
+        twoFactorEnabled: user?.twoFactorEnabled ?? false,
+        hasPassword: Boolean(user?.passwordHash),
+      }}
+      store={{
+        name: ctx.store.name,
+        slug: ctx.store.slug,
+        themeColor: ctx.store.themeColor,
+        layoutStyle: ctx.store.layoutStyle,
+        devicePairingCode: ctx.store.devicePairingCode ?? "",
+      }}
+      initialDevices={devices.map((d) => ({
+        id: d.id,
+        deviceName: d.deviceName,
+        isRevoked: d.isRevoked,
+        lastActiveAt: d.lastActiveAt.toISOString(),
+        createdAt: d.createdAt.toISOString(),
+      }))}
+      othersPanel={othersPanel}
+    />
   );
 }

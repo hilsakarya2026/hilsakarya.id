@@ -18,6 +18,7 @@ export default async function DashboardProductsPage() {
 
   return (
     <MerchantProductsClient
+      storeSlug={ctx.store.slug}
       themeColor={ctx.store.themeColor}
       initialProducts={products.map((p) => ({
         id: p.id,

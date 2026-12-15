@@ -55,8 +55,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfigData = {
   heroTitle: "Jualan Online & Kasir Toko dalam Satu Aplikasi",
   heroSubtitle:
     "Buat katalog toko online yang rapi untuk dibagikan ke pelanggan, sekaligus kelola kasir harian di toko. Tetap lancar dipakai walau internet mati, lengkap dengan scan barcode, catatan stok, checkout WhatsApp, dan rekap untung-rugi otomatis.",
-  heroImageUrl:
-    "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
+  heroImageUrl: "/hero-hilsakarya.jpg",
   heroCtaText: "Mulai Gratis Sekarang",
   heroSecondaryCtaText: "Lihat Contoh Toko",
   statsJson: [

@@ -1021,6 +1021,15 @@ export default function StorefrontClient({
                       <span>Konfirmasi Pembayaran via WhatsApp</span>
                     </a>
                   )}
+
+                  <Link
+                    href={`/lacak?code=${encodeURIComponent(createdOrder.orderCode)}`}
+                    target="_blank"
+                    className="w-full py-3 px-5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#102850] font-bold text-xs flex items-center justify-center gap-2"
+                  >
+                    <Truck className="w-4 h-4 text-[#F07418]" />
+                    <span>Lacak Status &amp; Resi Pesanan</span>
+                  </Link>
                 </div>
               )}
             </div>

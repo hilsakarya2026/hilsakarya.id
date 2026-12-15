@@ -6,11 +6,13 @@ export default function MaintenanceScreen({
   message,
   hotline,
   whatsappUrl,
+  showAdminLogin = true,
 }: {
   platformName: string;
   message: string;
   hotline?: string;
   whatsappUrl?: string | null;
+  showAdminLogin?: boolean;
 }) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#102850] via-[#0E2347] to-[#091833] text-white flex items-center justify-center p-5">
@@ -51,13 +53,15 @@ export default function MaintenanceScreen({
             </a>
           )}
 
-          <Link
-            href="/login"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#102850]" />
-            <span>Login Admin</span>
-          </Link>
+          {showAdminLogin && (
+            <Link
+              href="/login"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#102850]" />
+              <span>Login Admin</span>
+            </Link>
+          )}
         </div>
       </div>
     </div>

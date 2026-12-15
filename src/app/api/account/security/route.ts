@@ -7,6 +7,9 @@ import { requireSession } from "@/lib/auth-helpers";
 const updateAccountSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80).optional(),
   email: z.string().trim().email("Format email tidak valid").optional(),
+  phone: z.string().trim().max(25).nullable().optional(),
+  language: z.enum(["id", "en"]).optional(),
+  twoFactorEnabled: z.boolean().optional(),
   currentPassword: z.string().optional(),
   newPassword: z
     .string()
@@ -27,6 +30,9 @@ export async function GET() {
       id: true,
       name: true,
       email: true,
+      phone: true,
+      language: true,
+      twoFactorEnabled: true,
       role: true,
       passwordHash: true,
     },
@@ -41,6 +47,9 @@ export async function GET() {
       id: user.id,
       name: user.name ?? "",
       email: user.email,
+      phone: user.phone ?? "",
+      language: user.language,
+      twoFactorEnabled: user.twoFactorEnabled,
       role: user.role,
       hasPassword: Boolean(user.passwordHash),
     },
@@ -84,7 +93,6 @@ export async function PATCH(req: Request) {
     const isChangingEmail = normalizedEmail !== user.email;
     const isChangingPassword = Boolean(d.newPassword);
 
-    // Require current password verification when changing email or password on accounts that already have a password
     if ((isChangingEmail || isChangingPassword) && user.passwordHash) {
       if (!d.currentPassword) {
         return NextResponse.json(
@@ -125,6 +133,11 @@ export async function PATCH(req: Request) {
       where: { id: user.id },
       data: {
         ...(d.name !== undefined ? { name: d.name } : {}),
+        ...(d.phone !== undefined ? { phone: d.phone || null } : {}),
+        ...(d.language !== undefined ? { language: d.language } : {}),
+        ...(d.twoFactorEnabled !== undefined
+          ? { twoFactorEnabled: d.twoFactorEnabled }
+          : {}),
         ...(isChangingEmail ? { email: normalizedEmail } : {}),
         ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
       },
@@ -132,6 +145,9 @@ export async function PATCH(req: Request) {
         id: true,
         name: true,
         email: true,
+        phone: true,
+        language: true,
+        twoFactorEnabled: true,
         role: true,
         passwordHash: true,
       },
@@ -142,6 +158,9 @@ export async function PATCH(req: Request) {
         id: updated.id,
         name: updated.name ?? "",
         email: updated.email,
+        phone: updated.phone ?? "",
+        language: updated.language,
+        twoFactorEnabled: updated.twoFactorEnabled,
         role: updated.role,
         hasPassword: Boolean(updated.passwordHash),
       },
@@ -154,4 +173,3 @@ export async function PATCH(req: Request) {
     );
   }
 }
-

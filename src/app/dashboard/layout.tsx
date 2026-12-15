@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import { getLandingConfig } from "@/lib/landing";
 import MerchantShell from "@/components/dashboard/MerchantShell";
@@ -34,6 +35,10 @@ export default async function DashboardLayout({
     );
   }
 
+  const pendingOrderCount = await prisma.order.count({
+    where: { storeId: ctx.store.id, status: "PENDING_PAYMENT" },
+  });
+
   return (
     <MerchantShell
       platformName={landingConfig.platformName}
@@ -43,6 +48,7 @@ export default async function DashboardLayout({
       themeColor={ctx.store.themeColor}
       isVerified={ctx.store.isVerified}
       workspaceMode={ctx.store.workspaceMode}
+      pendingOrderCount={pendingOrderCount}
     >
       {children}
     </MerchantShell>

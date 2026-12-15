@@ -5,6 +5,7 @@ import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
 import {
   POS_DEVICE_COOKIE,
   getPairedPosStoreId,
+  parseDeviceNameFromUA,
   signPosDeviceToken,
 } from "@/lib/pos-device";
 
@@ -162,8 +163,23 @@ export async function POST(req: Request) {
       );
     }
 
-    const token = signPosDeviceToken(storeId);
-    const res = NextResponse.json({ paired: true, ...payload });
+    const userAgent = req.headers.get("user-agent");
+    const device = await prisma.posDevice.create({
+      data: {
+        storeId,
+        deviceName: parseDeviceNameFromUA(userAgent),
+        userAgent: userAgent ? userAgent.slice(0, 200) : null,
+      },
+      select: { id: true, deviceName: true },
+    });
+
+    const token = signPosDeviceToken(storeId, device.id);
+    const res = NextResponse.json({
+      paired: true,
+      deviceId: device.id,
+      deviceName: device.deviceName,
+      ...payload,
+    });
     res.cookies.set(POS_DEVICE_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",

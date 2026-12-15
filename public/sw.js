@@ -1,6 +1,4 @@
-const CACHE_NAME = "hilsakarya-pos-v5";
-// Precache ONLY lightweight static assets so installing the SW never fires
-// multiple parallel SSR/DB requests in the background.
+const CACHE_NAME = "hilsakarya-pos-v6";
 const STATIC_SHELL = [
   "/logo-mark.png",
   "/logo-mark-dark.png",
@@ -35,6 +33,12 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never cache dev chunks on localhost/127.0.0.1 to avoid React hydration mismatches
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    return;
+  }
+
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/.well-known/")
@@ -42,7 +46,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static Next.js hashed assets: Cache-First for instant repeat loads
+  // Static hashed Next.js production assets: Cache-First
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(req).then(
@@ -60,7 +64,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // POS & App pages: Network-First with offline fallback to cached shell
+  // POS pages: Network-First with offline fallback to cached shell
   if (url.pathname.startsWith("/pos")) {
     event.respondWith(
       fetch(req)

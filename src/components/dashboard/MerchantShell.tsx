@@ -6,14 +6,18 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   BadgeCheck,
+  Bell,
   Clock,
   Copy,
   ExternalLink,
+  Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
   Palette,
+  Plug,
+  Plus,
   ScanBarcode,
   ShoppingBag,
   Users,
@@ -29,17 +33,20 @@ interface MerchantShellProps {
   themeColor: string;
   isVerified: boolean;
   workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
+  pendingOrderCount?: number;
   children: React.ReactNode;
 }
 
 const navItems = [
   { href: "/dashboard", label: "Ringkasan Toko", icon: LayoutDashboard },
   { href: "/dashboard/products", label: "Produk & Katalog", icon: Package },
-  { href: "/dashboard/orders", label: "Pesanan Masuk", icon: ShoppingBag },
+  { href: "/dashboard/orders", label: "Pesanan & Pengiriman", icon: ShoppingBag },
+  { href: "/dashboard/cs", label: "Tim CS & Rotator", icon: Headphones },
   { href: "/dashboard/cashiers", label: "Karyawan Kasir & PIN", icon: Users },
   { href: "/dashboard/attendance", label: "Absensi & Shift", icon: Clock },
-  { href: "/dashboard/finance", label: "Keuangan & Arus Kas", icon: Wallet },
-  { href: "/dashboard/settings", label: "Tampilan, Bayar & Domain", icon: Palette },
+  { href: "/dashboard/finance", label: "Keuangan & Pencairan", icon: Wallet },
+  { href: "/dashboard/integrations", label: "Integrasi & Pixel", icon: Plug },
+  { href: "/dashboard/settings", label: "Profil, Perangkat & Toko", icon: Palette },
 ];
 
 export default function MerchantShell({
@@ -50,6 +57,7 @@ export default function MerchantShell({
   themeColor,
   isVerified,
   workspaceMode,
+  pendingOrderCount = 0,
   children,
 }: MerchantShellProps) {
   const pathname = usePathname();
@@ -113,7 +121,7 @@ export default function MerchantShell({
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active =
@@ -126,7 +134,7 @@ export default function MerchantShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                className={`flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-colors ${
                   active
                     ? "text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -134,44 +142,26 @@ export default function MerchantShell({
                 style={active ? { backgroundColor: themeColor } : undefined}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-100 space-y-2">
+        <div className="p-3 border-t border-slate-100 space-y-1.5 shrink-0">
           <button
             type="button"
             onClick={copyStoreLink}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
           >
             <span>{copied ? "Link Toko Disalin!" : "Salin Link Toko"}</span>
             <Copy className="w-3.5 h-3.5" />
           </button>
 
-          <Link
-            href="/pos"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-[#102850] text-white hover:opacity-95 shadow-xs"
-          >
-            <span>Buka Kasir POS</span>
-            <ScanBarcode className="w-3.5 h-3.5 text-[#F07418]" />
-          </Link>
-
-          <Link
-            href={`/s/${storeSlug}`}
-            target="_blank"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs"
-            style={{ backgroundColor: themeColor }}
-          >
-            <span>Lihat Toko Saya</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar</span>
@@ -193,22 +183,45 @@ export default function MerchantShell({
             Dashboard Merchant · <span className="text-slate-400">/s/{storeSlug}</span>
           </div>
 
-          <Link
-            href="/pos"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-[#102850] text-white hover:opacity-95 shadow-xs"
-          >
-            <span>Buka Kasir POS</span>
-            <ScanBarcode className="w-3.5 h-3.5 text-[#F07418]" />
-          </Link>
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <Link
+              href="/dashboard/products"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#F07418] text-white hover:opacity-95 shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Tambah Produk</span>
+            </Link>
 
-          <Link
-            href={`/s/${storeSlug}`}
-            target="_blank"
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-          >
-            <span>Buka Etalase</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+            <Link
+              href="/dashboard/orders"
+              className="relative p-2 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              title="Pesanan Menunggu Pembayaran"
+            >
+              <Bell className="w-4 h-4" />
+              {pendingOrderCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center">
+                  {pendingOrderCount > 99 ? "99+" : pendingOrderCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/pos"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#102850] text-white hover:opacity-95 shadow-xs"
+            >
+              <ScanBarcode className="w-3.5 h-3.5 text-[#F07418]" />
+              <span className="hidden md:inline">Kasir POS</span>
+            </Link>
+
+            <Link
+              href={`/s/${storeSlug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            >
+              <span className="hidden sm:inline">Etalase</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">

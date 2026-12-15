@@ -13,6 +13,10 @@ const productSchema = z.object({
   rackLocation: z.string().trim().max(60).nullable().optional(),
   costPrice: z.number().int().min(0, "HPP tidak boleh negatif").default(0),
   price: z.number().int().min(0, "Harga tidak boleh negatif"),
+  compareAtPrice: z.number().int().min(0).nullable().optional(),
+  weightGrams: z.number().int().min(1).max(100000).default(250),
+  bumpProductId: z.string().trim().nullable().optional(),
+  bumpDiscountPrice: z.number().int().min(0).nullable().optional(),
   stock: z.number().int().min(0, "Stok tidak boleh negatif"),
   category: z.string().trim().min(1).max(50).default("Umum"),
   imageUrl: z.string().trim().nullable().optional(),
@@ -47,6 +51,16 @@ export async function POST(req: Request) {
       ...body,
       costPrice: Number(body.costPrice ?? 0),
       price: Number(body.price),
+      compareAtPrice:
+        body.compareAtPrice !== undefined && body.compareAtPrice !== "" && body.compareAtPrice !== null
+          ? Number(body.compareAtPrice)
+          : null,
+      weightGrams: Number(body.weightGrams ?? 250),
+      bumpProductId: body.bumpProductId || null,
+      bumpDiscountPrice:
+        body.bumpDiscountPrice !== undefined && body.bumpDiscountPrice !== "" && body.bumpDiscountPrice !== null
+          ? Number(body.bumpDiscountPrice)
+          : null,
       stock: Number(body.stock),
       sortOrder: Number(body.sortOrder ?? 0),
     });
@@ -72,6 +86,10 @@ export async function POST(req: Request) {
         rackLocation: d.rackLocation || null,
         costPrice: d.costPrice,
         price: d.price,
+        compareAtPrice: d.compareAtPrice ?? null,
+        weightGrams: d.weightGrams,
+        bumpProductId: d.bumpProductId || null,
+        bumpDiscountPrice: d.bumpDiscountPrice ?? null,
         stock: d.stock,
         category: d.category,
         imageUrl: d.imageUrl || null,

@@ -50,6 +50,37 @@ function isCustomDomainHost(hostHeader: string | null): string | null {
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
 
+  // 0. Production-Only Maintenance Mode:
+  // Deployed domains (hilsakarya.id / *.vercel.app) show ONLY /maintenance during active
+  // development, while localhost / 127.0.0.1 remains 100% open for local development.
+  // To open production when ready to launch, set DISABLE_PRODUCTION_MAINTENANCE=true in Vercel env.
+  const reqHost = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  const isLocalDevHost =
+    reqHost === "localhost" ||
+    reqHost === "127.0.0.1" ||
+    reqHost.endsWith(".local");
+  const isProductionMaintenance =
+    !isLocalDevHost && process.env.DISABLE_PRODUCTION_MAINTENANCE !== "true";
+
+  if (isProductionMaintenance) {
+    if (pathname === "/maintenance" || pathname === "/api/health") {
+      return NextResponse.next();
+    }
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        {
+          error:
+            "Platform hilsakarya.id sedang dalam masa pengembangan / pemeliharaan sistem.",
+        },
+        { status: 503 }
+      );
+    }
+    const maintUrl = req.nextUrl.clone();
+    maintUrl.pathname = "/maintenance";
+    maintUrl.search = "";
+    return NextResponse.rewrite(maintUrl);
+  }
+
   // 1. Custom Domain Routing (PRO merchants -> /sites/[domain])
   const customHost = isCustomDomainHost(req.headers.get("host"));
   if (
@@ -134,6 +165,6 @@ export default auth((req) => {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|\\.well-known|favicon.ico|icon.png|manifest.json|sw.js|logo-mark.png|logo-mark-dark.png|logo-hilsakarya.png|mascot-ask.png|mascot-hero.png|pwa-icon.png|pwa-icon-192.png|pwa-icon-maskable.png|qr-whatsapp.png).*)",
+    "/((?!_next/static|_next/image|\\.well-known|favicon.ico|icon.png|manifest.json|sw.js|hero-hilsakarya.jpg|ecosystem-1.jpg|ecosystem-2.jpg|ecosystem-3.jpg|logo-mark.png|logo-mark-dark.png|logo-hilsakarya.png|mascot-ask.png|mascot-hero.png|pwa-icon.png|pwa-icon-192.png|pwa-icon-maskable.png|qr-whatsapp.png).*)",
   ],
 };

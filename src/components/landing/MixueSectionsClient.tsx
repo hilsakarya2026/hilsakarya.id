@@ -387,20 +387,17 @@ const SLIDES = [
   {
     title: "Kasir Toko Cepat & Tetap Jalan Offline",
     subtitle: "Scan barcode lewat kamera HP atau scanner USB, cetak label harga, cek stok fisik, dan tutup shift harian dengan rapi.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: "/ecosystem-3.jpg",
   },
   {
     title: "Toko Online Rapi & Siap Pakai Domain Sendiri",
     subtitle: "Tampilan katalog yang ringan di HP untuk bio Instagram, TikTok, dan WhatsApp — bisa pakai link toko atau domain pribadi (PRO).",
-    imageUrl:
-      "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: "/ecosystem-1.jpg",
   },
   {
     title: "Checkout WhatsApp & Rekap Untung-Rugi",
     subtitle: "Pesanan otomatis tercatat dengan kode nota, langsung konfirmasi ke WhatsApp penjual, dan omzet + pengeluaran terhitung otomatis.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1556742111-a301076d9d18?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: "/ecosystem-2.jpg",
   },
 ];
 

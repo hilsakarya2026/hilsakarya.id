@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Edit3,
+  ExternalLink,
   Eye,
   EyeOff,
   Package,
@@ -32,6 +34,7 @@ export interface MerchantProductItem {
 }
 
 interface MerchantProductsClientProps {
+  storeSlug?: string;
   initialProducts: MerchantProductItem[];
   themeColor: string;
 }
@@ -53,6 +56,7 @@ const emptyForm = {
 };
 
 export default function MerchantProductsClient({
+  storeSlug,
   initialProducts,
   themeColor,
 }: MerchantProductsClientProps) {
@@ -285,6 +289,17 @@ export default function MerchantProductsClient({
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Edit</span>
                   </button>
+                  {storeSlug && (
+                    <Link
+                      href={`/p/${storeSlug}/${product.slug}`}
+                      target="_blank"
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[11px] font-extrabold text-[#c95605]"
+                      title="Buka Sales Page & Checkout 1-Halaman Produk"
+                    >
+                      <span>Sales</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => toggleActive(product)}

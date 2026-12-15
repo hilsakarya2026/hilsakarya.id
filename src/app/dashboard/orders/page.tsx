@@ -15,6 +15,7 @@ export default async function DashboardOrdersPage() {
     where: { storeId: ctx.store.id },
     orderBy: { createdAt: "desc" },
     include: {
+      csAgent: { select: { name: true } },
       items: {
         include: {
           product: { select: { name: true } },
@@ -25,6 +26,7 @@ export default async function DashboardOrdersPage() {
 
   return (
     <MerchantOrdersClient
+      storeName={ctx.store.name}
       initialOrders={orders.map((o) => ({
         id: o.id,
         orderCode: o.orderCode,
@@ -37,6 +39,13 @@ export default async function DashboardOrdersPage() {
         totalAmount: o.totalAmount,
         paymentMethod: o.paymentMethod,
         status: o.status,
+        courier: o.courier ?? "",
+        trackingNumber: o.trackingNumber ?? "",
+        isRts: o.isRts,
+        csAgentName: o.csAgent?.name ?? null,
+        paidAt: o.paidAt?.toISOString() ?? null,
+        shippedAt: o.shippedAt?.toISOString() ?? null,
+        deliveredAt: o.deliveredAt?.toISOString() ?? null,
         createdAt: o.createdAt.toISOString(),
         items: o.items.map((i) => ({
           id: i.id,
@@ -48,4 +57,3 @@ export default async function DashboardOrdersPage() {
     />
   );
 }
-
