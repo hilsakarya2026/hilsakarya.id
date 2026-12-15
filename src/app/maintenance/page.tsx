@@ -5,11 +5,10 @@ export default function MaintenancePage() {
   return (
     <MaintenanceScreen
       platformName={DEFAULT_LANDING_CONFIG.platformName}
-      message="Platform hilsakarya.id sedang dalam tahap pengembangan dan peningkatan sistem menyeluruh untuk pengalaman berjualan online & kasir POS terbaik. Kami akan segera hadir kembali!"
+      message="Tim teknis hilsakarya.id sedang menyetel ulang mesin etalase online, kasir POS offline-first, serta integrasi pembayaran dan pengiriman. Begitu selesai, bisnis Anda siap melaju lebih cepat, lebih rapi, dan tanpa hambatan."
       hotline={DEFAULT_LANDING_CONFIG.hotline}
       whatsappUrl={DEFAULT_LANDING_CONFIG.whatsappUrl}
       showAdminLogin={false}
     />
   );
 }
-
