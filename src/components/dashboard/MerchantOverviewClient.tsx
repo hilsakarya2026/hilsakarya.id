@@ -1,15 +1,24 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
+  BarChart3,
+  Contact,
   Copy,
   DollarSign,
   ExternalLink,
+  FlaskConical,
+  MessageSquare,
   Package,
+  Plug,
+  RefreshCw,
+  Share2,
   ShoppingBag,
   Sparkles,
+  Tag,
 } from "lucide-react";
 import { formatDateTimeID, formatRupiah } from "@/lib/format";
 import OnboardingModal from "./OnboardingModal";
@@ -43,6 +52,7 @@ interface MerchantOverviewClientProps {
     lowStockCount: number;
     orderCount: number;
     revenue: number;
+    totalCogs: number;
     expenses: number;
     netProfit: number;
   };
@@ -54,8 +64,26 @@ export default function MerchantOverviewClient({
   stats,
   recentOrders,
 }: MerchantOverviewClientProps) {
+  const router = useRouter();
   const [manualModalOpen, setManualModalOpen] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Real-time auto-refresh every 45 seconds while dashboard tab is visible
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        router.refresh();
+      }
+    }, 45000);
+    return () => clearInterval(interval);
+  }, [router]);
+
+  function handleSyncNow() {
+    setRefreshing(true);
+    router.refresh();
+    setTimeout(() => setRefreshing(false), 600);
+  }
 
   const dismissKey = `hk_onboarded_${store.id}`;
   const alreadyDismissed = useSyncExternalStore(
@@ -110,7 +138,16 @@ export default function MerchantOverviewClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSyncNow}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            <span>Sinkronkan</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setManualModalOpen(true)}
@@ -211,18 +248,37 @@ export default function MerchantOverviewClient({
         </div>
       </div>
 
-      {/* Net Profit & POS Quick Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* Synchronized Financial Breakdown & POS Quick Bar */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl p-4 border border-slate-200">
-          <div className="text-xs font-bold text-slate-600">Total Pengeluaran</div>
-          <div className="text-lg font-extrabold text-red-600 mt-0.5">
-            {formatRupiah(stats.expenses)}
+          <div className="text-xs font-bold text-slate-500">HPP / Modal Terjual</div>
+          <div className="text-lg font-extrabold text-amber-700 mt-0.5">
+            {formatRupiah(stats.totalCogs)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">
+            Otomatis dari harga modal produk
           </div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-slate-200">
-          <div className="text-xs font-bold text-slate-600">Estimasi Laba Bersih</div>
-          <div className="text-lg font-extrabold text-emerald-700 mt-0.5">
+          <div className="text-xs font-bold text-slate-500">Pengeluaran &amp; Iklan</div>
+          <div className="text-lg font-extrabold text-red-600 mt-0.5">
+            {formatRupiah(stats.expenses)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">
+            Biaya operasional &amp; Ads tercatat
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-slate-200">
+          <div className="text-xs font-bold text-slate-500">Laba Bersih Aktual</div>
+          <div
+            className={`text-lg font-extrabold mt-0.5 ${
+              stats.netProfit >= 0 ? "text-emerald-700" : "text-red-600"
+            }`}
+          >
             {formatRupiah(stats.netProfit)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">
+            Omzet - HPP - Pengeluaran (non-RTS)
           </div>
         </div>
         <div className="bg-[#102850] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
@@ -234,8 +290,55 @@ export default function MerchantOverviewClient({
             href="/pos"
             className="px-4 py-2 rounded-full bg-[#F07418] text-white text-xs font-extrabold hover:opacity-95 transition shrink-0"
           >
-            Buka Kasir POS
+            Buka POS
           </Link>
+        </div>
+      </div>
+
+      {/* Quick Access Feature Modules */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-extrabold text-[#102850]">
+              Pusat Akses Cepat Fitur Toko Online &amp; Funnel
+            </h2>
+            <p className="text-xs text-slate-500">
+              Semua modul sudah aktif &amp; tersinkronisasi real-time dengan etalase Anda.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/analytics"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F07418] hover:underline"
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Smart Reporting &rarr;</span>
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {[
+            { href: "/dashboard/coupons", label: "Kupon & Promo", icon: Tag, color: "bg-orange-50 text-[#F07418]" },
+            { href: "/dashboard/ab-testing", label: "A/B Testing", icon: FlaskConical, color: "bg-indigo-50 text-indigo-600" },
+            { href: "/dashboard/automations", label: "Automasi WA", icon: MessageSquare, color: "bg-emerald-50 text-emerald-600" },
+            { href: "/dashboard/customers", label: "CRM Pelanggan", icon: Contact, color: "bg-sky-50 text-sky-600" },
+            { href: "/dashboard/resellers", label: "Reseller", icon: Share2, color: "bg-purple-50 text-purple-600" },
+            { href: "/dashboard/integrations", label: "Integrasi & Pixel", icon: Plug, color: "bg-slate-100 text-[#102850]" },
+          ].map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <Link
+                key={mod.href}
+                href={mod.href}
+                className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-[#F07418] hover:bg-orange-50/20 transition text-center"
+              >
+                <span className={`p-2 rounded-xl ${mod.color}`}>
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span className="text-[11px] font-bold text-slate-800 leading-tight">
+                  {mod.label}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
 

@@ -1,5 +1,11 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { extractProductVariantsMap } from "@/lib/product-variants";
+import {
+  extractAbTests,
+  findActiveAbTestForProduct,
+} from "@/lib/ab-testing";
+import { resolveStorePaymentPreferences } from "@/lib/integrations/payment-gateway";
 import ProductSalesPageClient from "@/components/storefront/ProductSalesPageClient";
 import StorePixels from "@/components/storefront/StorePixels";
 
@@ -28,10 +34,12 @@ export default async function SingleProductSalesPage({
       qrisImageUrl: true,
       bankInfo: true,
       codConfig: true,
+      paymentGatewayConfig: true,
       originCity: true,
       metaPixelId: true,
       tiktokPixelId: true,
       gtmId: true,
+      themeConfig: true,
     },
   });
 
@@ -70,6 +78,13 @@ export default async function SingleProductSalesPage({
       })
     : null;
 
+  const variantsMap = extractProductVariantsMap(store.themeConfig);
+  const productVariants = variantsMap[product.id] ?? [];
+  const activeAbTest = findActiveAbTestForProduct(
+    extractAbTests(store.themeConfig),
+    product.id
+  );
+
   return (
     <>
       <StorePixels
@@ -86,6 +101,10 @@ export default async function SingleProductSalesPage({
           whatsappNumber: store.whatsappNumber,
           qrisImageUrl: store.qrisImageUrl,
           originCity: store.originCity || "Bogor",
+          paymentPreferences: resolveStorePaymentPreferences(
+            store.paymentGatewayConfig,
+            store.codConfig
+          ),
           bankInfo:
             (store.bankInfo as {
               bankName?: string;
@@ -106,6 +125,25 @@ export default async function SingleProductSalesPage({
           imageUrl: product.imageUrl,
           badge: product.badge,
         }}
+        variants={productVariants}
+        activeAbTest={
+          activeAbTest
+            ? {
+                id: activeAbTest.id,
+                trafficSplitA: activeAbTest.trafficSplitA,
+                variantA: {
+                  headline: activeAbTest.variantA.headline,
+                  ctaText: activeAbTest.variantA.ctaText,
+                  badgeText: activeAbTest.variantA.badgeText,
+                },
+                variantB: {
+                  headline: activeAbTest.variantB.headline,
+                  ctaText: activeAbTest.variantB.ctaText,
+                  badgeText: activeAbTest.variantB.badgeText,
+                },
+              }
+            : null
+        }
         bumpProduct={
           bumpProduct
             ? {

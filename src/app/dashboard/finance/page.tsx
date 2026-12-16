@@ -12,44 +12,66 @@ export default async function DashboardFinancePage() {
     redirect("/login");
   }
 
-  const [onlineAgg, posAgg, settledAgg, expenses, payouts] = await Promise.all([
-    prisma.order.aggregate({
-      where: {
-        storeId: ctx.store.id,
-        channel: "ONLINE",
-        status: { not: "CANCELLED" },
-      },
-      _sum: { totalAmount: true },
-      _count: { id: true },
-    }),
-    prisma.order.aggregate({
-      where: {
-        storeId: ctx.store.id,
-        channel: "POS",
-        status: { not: "CANCELLED" },
-      },
-      _sum: { totalAmount: true },
-      _count: { id: true },
-    }),
-    prisma.order.aggregate({
-      where: {
-        storeId: ctx.store.id,
-        status: { in: ["CONFIRMED", "SHIPPED", "COMPLETED"] },
-      },
-      _sum: { totalAmount: true },
-    }),
-    prisma.expense.findMany({
-      where: { storeId: ctx.store.id },
-      orderBy: { incurredAt: "desc" },
-      take: 100,
-    }),
-    prisma.payoutRequest.findMany({
-      where: { storeId: ctx.store.id },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-    }),
-  ]);
+  const [onlineAgg, posAgg, settledAgg, cogsItems, expenses, payouts] =
+    await Promise.all([
+      prisma.order.aggregate({
+        where: {
+          storeId: ctx.store.id,
+          channel: "ONLINE",
+          isRts: false,
+          status: { not: "CANCELLED" },
+        },
+        _sum: { totalAmount: true },
+        _count: { id: true },
+      }),
+      prisma.order.aggregate({
+        where: {
+          storeId: ctx.store.id,
+          channel: "POS",
+          isRts: false,
+          status: { not: "CANCELLED" },
+        },
+        _sum: { totalAmount: true },
+        _count: { id: true },
+      }),
+      prisma.order.aggregate({
+        where: {
+          storeId: ctx.store.id,
+          channel: "ONLINE",
+          isRts: false,
+          status: { in: ["CONFIRMED", "SHIPPED", "COMPLETED"] },
+        },
+        _sum: { totalAmount: true },
+      }),
+      prisma.orderItem.findMany({
+        where: {
+          order: {
+            storeId: ctx.store.id,
+            isRts: false,
+            status: { not: "CANCELLED" },
+          },
+        },
+        select: {
+          quantity: true,
+          product: { select: { costPrice: true } },
+        },
+      }),
+      prisma.expense.findMany({
+        where: { storeId: ctx.store.id },
+        orderBy: { incurredAt: "desc" },
+        take: 100,
+      }),
+      prisma.payoutRequest.findMany({
+        where: { storeId: ctx.store.id },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      }),
+    ]);
 
+  const totalCogs = cogsItems.reduce(
+    (sum, item) => sum + item.quantity * (item.product?.costPrice ?? 0),
+    0
+  );
   const grossSettled = settledAgg._sum.totalAmount ?? 0;
   const withdrawnOrPending = payouts
     .filter((p) => p.status !== "REJECTED")
@@ -63,6 +85,7 @@ export default async function DashboardFinancePage() {
           onlineOrders: onlineAgg._count.id,
           posRevenue: posAgg._sum.totalAmount ?? 0,
           posOrders: posAgg._count.id,
+          totalCogs,
         }}
         initialExpenses={expenses.map((e) => ({
           id: e.id,

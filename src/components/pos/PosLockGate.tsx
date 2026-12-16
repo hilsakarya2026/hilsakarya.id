@@ -498,7 +498,7 @@ export default function PosLockGate({
           <form onSubmit={handlePairDevice} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Kode Pairing Toko atau Email Pemilik
+                Kode Pairing Perangkat Toko
               </label>
               <div className="relative">
                 <Store className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -507,12 +507,12 @@ export default function PosLockGate({
                   required
                   value={pairIdentifier}
                   onChange={(e) => setPairIdentifier(e.target.value)}
-                  placeholder="Contoh: HK-7NQMA7 atau pemilik@toko.id"
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-[#F07418]"
+                  placeholder="Contoh: HK-7NQMA7"
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 text-sm font-mono font-semibold uppercase focus:outline-none focus:border-[#F07418]"
                 />
               </div>
               <p className="mt-1.5 text-[11px] text-slate-500">
-                Kode Pairing dapat dilihat pemilik di Dashboard → <strong>Karyawan Kasir &amp; PIN</strong>.
+                Kode Pairing rahasia dapat dilihat pemilik di Dashboard → <strong>Pengaturan &rarr; Perangkat</strong> atau <strong>Karyawan Kasir &amp; PIN</strong>.
               </p>
             </div>
 

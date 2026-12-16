@@ -19,13 +19,19 @@ export interface LifecycleData {
   storeName: string;
   storeSlug: string;
   plan: "FREE" | "PRO";
+  planTier: "personal" | "business" | "enterprise";
   planExpiresAt: string | null;
   hasProfileAndPayment: boolean;
   productCount: number;
+  maxProducts: number | null;
   isPublished: boolean;
   cashierCount: number;
+  teamCount: number;
+  maxTeamMembers: number;
   deviceCount: number;
   orderCount: number;
+  monthlyOrderCount: number;
+  maxMonthlyOrders: number;
   shippedCount: number;
   completedRevenue: number;
   hotlineWaUrl: string;
@@ -90,8 +96,8 @@ export default function MerchantLifecycleWidget({
     },
     {
       id: 7,
-      title: "Proses Pengiriman & Logistic Tracking",
-      desc: "Input kurir & nomor resi agar pembeli bisa melacak di /lacak.",
+      title: "Pengiriman, Auto-AWB & Tracking",
+      desc: "Request Pick-Up / input resi kurir agar pembeli melacak di /lacak.",
       done: data.shippedCount > 0,
       href: "/dashboard/orders",
       cta: "Kelola Kirim",
@@ -109,10 +115,17 @@ export default function MerchantLifecycleWidget({
   const doneCount = steps.filter((s) => s.done).length;
   const pct = Math.round((doneCount / steps.length) * 100);
 
+  const tierLabel =
+    data.planTier === "enterprise"
+      ? "ENTERPRISE"
+      : data.planTier === "business"
+      ? "BUSINESS"
+      : "PERSONAL";
+
   const upgradeWaLink = `${data.hotlineWaUrl}${
     data.hotlineWaUrl.includes("?") ? "&" : "?"
   }text=${encodeURIComponent(
-    `Halo tim hilsakarya.id, saya ingin upgrade paket PRO untuk toko "${data.storeName}" (/s/${data.storeSlug}).`
+    `Halo tim hilsakarya.id, saya ingin konsultasi/upgrade paket (saat ini ${tierLabel}) untuk toko "${data.storeName}" (/s/${data.storeSlug}).`
   )}`;
 
   return (
@@ -199,28 +212,28 @@ export default function MerchantLifecycleWidget({
             </span>
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
-                data.plan === "PRO"
+                data.planTier !== "personal"
                   ? "bg-[#F07418] text-white"
                   : "bg-white/15 text-white"
               }`}
             >
               <Crown className="w-3 h-3" />
-              {data.plan === "PRO" ? "PRO Business" : "FREE Starter"}
+              {tierLabel}
             </span>
           </div>
 
           <div>
             <div className="text-2xl font-black tracking-tight">
-              {data.plan === "PRO" ? "Paket PRO" : "Paket Gratis"}
+              Paket {tierLabel.charAt(0) + tierLabel.slice(1).toLowerCase()}
             </div>
             <div className="text-[11px] text-slate-300 mt-0.5">
-              {data.plan === "PRO"
-                ? data.planExpiresAt
-                  ? `Aktif sampai ${new Date(
-                      data.planExpiresAt
-                    ).toLocaleDateString("id-ID")}`
-                  : "Custom Domain & Fitur Penuh Aktif"
-                : "Aktif selamanya · Upgrade kapan saja"}
+              {data.planExpiresAt
+                ? `Aktif sampai ${new Date(
+                    data.planExpiresAt
+                  ).toLocaleDateString("id-ID")}`
+                : data.planTier !== "personal"
+                ? "Custom Domain, Reseller & Fitur Penuh Aktif"
+                : "Kuota aktif · Upgrade kapan saja ke Business/Enterprise"}
             </div>
           </div>
 
@@ -231,25 +244,29 @@ export default function MerchantLifecycleWidget({
                 Produk Katalog
               </span>
               <span className="font-extrabold">
-                {data.productCount} / {data.plan === "PRO" ? "Unlimited" : "50"}
+                {data.productCount.toLocaleString("id-ID")} /{" "}
+                {data.maxProducts === null
+                  ? "Unlimited"
+                  : data.maxProducts.toLocaleString("id-ID")}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-slate-200">
                 <ShoppingBag className="w-3.5 h-3.5 text-orange-300" />
-                Pesanan Tercatat
+                Order Bulan Ini
               </span>
               <span className="font-extrabold">
-                {data.orderCount} / Unlimited
+                {data.monthlyOrderCount.toLocaleString("id-ID")} /{" "}
+                {data.maxMonthlyOrders.toLocaleString("id-ID")}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-slate-200">
                 <Users className="w-3.5 h-3.5 text-orange-300" />
-                Karyawan Kasir
+                Tim CS &amp; Kasir
               </span>
               <span className="font-extrabold">
-                {data.cashierCount} / {data.plan === "PRO" ? "20" : "3"}
+                {data.teamCount} / {data.maxTeamMembers}
               </span>
             </div>
             <div className="flex items-center justify-between">
@@ -262,16 +279,24 @@ export default function MerchantLifecycleWidget({
           </div>
         </div>
 
-        <a
-          href={upgradeWaLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-2.5 px-4 rounded-full bg-[#F07418] hover:opacity-95 text-white text-xs font-extrabold text-center shadow-sm transition-opacity"
-        >
-          {data.plan === "PRO"
-            ? "Hubungi Dukungan Prioritas PRO"
-            : "Upgrade Paket Berlangganan PRO"}
-        </a>
+        <div className="space-y-2">
+          <Link
+            href="/harga"
+            className="block w-full py-2.5 px-4 rounded-full bg-[#F07418] hover:opacity-95 text-white text-xs font-extrabold text-center shadow-sm transition-opacity"
+          >
+            {data.planTier === "enterprise"
+              ? "Lihat Detail Paket Enterprise"
+              : "Lihat & Upgrade Paket"}
+          </Link>
+          <a
+            href={upgradeWaLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full py-2 px-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold text-center transition-colors"
+          >
+            Konsultasi WA Tim Support
+          </a>
+        </div>
       </div>
     </div>
   );

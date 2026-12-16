@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getLandingConfig } from "@/lib/landing";
+import { resolveStorePaymentPreferences } from "@/lib/integrations/payment-gateway";
 import StorefrontClient from "@/components/storefront/StorefrontClient";
 import StorePixels from "@/components/storefront/StorePixels";
 import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
@@ -89,7 +90,12 @@ export default async function StorefrontPage({
         layoutStyle: store.layoutStyle,
         isVerified: store.isVerified,
         whatsappNumber: store.whatsappNumber,
+        originCity: store.originCity || "Bogor",
         qrisImageUrl: store.qrisImageUrl,
+        paymentPreferences: resolveStorePaymentPreferences(
+          store.paymentGatewayConfig,
+          store.codConfig
+        ),
         bankInfo:
           (store.bankInfo as {
             bankName?: string;
@@ -109,6 +115,7 @@ export default async function StorefrontPage({
           slug: p.slug,
           description: p.description,
           price: p.price,
+          weightGrams: p.weightGrams,
           stock: p.stock,
           category: p.category,
           imageUrl: p.imageUrl,

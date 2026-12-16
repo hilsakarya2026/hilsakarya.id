@@ -12,14 +12,30 @@ import {
 const ALL_COURIERS = [
   "JNE",
   "J&T Express",
+  "SAP Express",
+  "Ninja Xpress",
+  "ID Express",
   "SiCepat",
   "AnterAja",
   "GoSend / Grab",
   "Kurir Toko / COD",
 ];
 
+interface ServerReadinessFlags {
+  payment: { MIDTRANS: boolean; XENDIT: boolean; TRIPAY: boolean };
+  shipping: { RAJAONGKIR: boolean; BITESHIP: boolean };
+  messaging: { FONNTE: boolean; WABLAS: boolean; ZENZIVA: boolean };
+  email: { RESEND: boolean; MAILCHIMP: boolean };
+  marketing: {
+    META_CAPI: boolean;
+    TIKTOK_EVENTS_API: boolean;
+    CRM_WEBHOOK: boolean;
+  };
+}
+
 interface Props {
   storeSlug: string;
+  serverReadiness: ServerReadinessFlags;
   initialOriginCity: string;
   initialOriginPostalCode: string;
   initialMetaPixelId: string;
@@ -40,6 +56,7 @@ interface Props {
 
 export default function MerchantIntegrationsClient({
   storeSlug,
+  serverReadiness,
   initialOriginCity,
   initialOriginPostalCode,
   initialMetaPixelId,
@@ -377,6 +394,94 @@ export default function MerchantIntegrationsClient({
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono"
             />
           </div>
+        </div>
+      </section>
+
+      {/* 4. READ-ONLY SERVER-SIDE API INTEGRATION READINESS (ZERO KEYS IN FRONTEND) */}
+      <section className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-extrabold text-slate-900">
+              Status Konektor Otomasi &amp; Gateway (Server-Side Only)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Seluruh API Key pihak ketiga disimpan eksklusif di server (<code>.env</code>) dan tidak pernah dikirim ke browser.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {[
+            {
+              group: "Payment Processor",
+              items: [
+                { name: "Midtrans", active: serverReadiness.payment.MIDTRANS },
+                { name: "Xendit", active: serverReadiness.payment.XENDIT },
+                { name: "Tripay", active: serverReadiness.payment.TRIPAY },
+              ],
+            },
+            {
+              group: "Logistik & COD API",
+              items: [
+                { name: "Biteship", active: serverReadiness.shipping.BITESHIP },
+                { name: "RajaOngkir", active: serverReadiness.shipping.RAJAONGKIR },
+              ],
+            },
+            {
+              group: "Messages Automation (WA/SMS)",
+              items: [
+                { name: "Fonnte WA", active: serverReadiness.messaging.FONNTE },
+                { name: "Wablas WA", active: serverReadiness.messaging.WABLAS },
+                { name: "Zenziva", active: serverReadiness.messaging.ZENZIVA },
+              ],
+            },
+            {
+              group: "Email Marketing",
+              items: [
+                { name: "Resend", active: serverReadiness.email.RESEND },
+                { name: "Mailchimp", active: serverReadiness.email.MAILCHIMP },
+              ],
+            },
+            {
+              group: "Conversion API & CRM",
+              items: [
+                { name: "Meta CAPI", active: serverReadiness.marketing.META_CAPI },
+                { name: "TikTok Events", active: serverReadiness.marketing.TIKTOK_EVENTS_API },
+                { name: "CRM / Google Contacts", active: serverReadiness.marketing.CRM_WEBHOOK },
+              ],
+            },
+          ].map((block) => (
+            <div
+              key={block.group}
+              className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-2"
+            >
+              <div className="text-xs font-extrabold text-[#102850]">
+                {block.group}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {block.items.map((item) => (
+                  <span
+                    key={item.name}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                      item.active
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-white text-slate-500 border-slate-200"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        item.active ? "bg-emerald-500" : "bg-slate-300"
+                      }`}
+                    />
+                    {item.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </form>

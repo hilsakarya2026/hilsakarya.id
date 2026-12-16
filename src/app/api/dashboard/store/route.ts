@@ -5,6 +5,14 @@ import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
 import { slugify } from "@/lib/slug";
 import { generatePairingCode } from "@/lib/pos-device";
+import { isSafeAssetUrl } from "@/lib/security";
+
+const safeAssetField = z
+  .string()
+  .trim()
+  .nullable()
+  .optional()
+  .refine((v) => isSafeAssetUrl(v), "Format URL gambar tidak aman atau terlalu besar");
 
 const updateStoreSchema = z.object({
   name: z.string().trim().min(2, "Nama toko minimal 2 karakter").max(80),
@@ -16,9 +24,9 @@ const updateStoreSchema = z.object({
     .regex(/^[a-z0-9-]+$/, "Slug hanya boleh huruf kecil, angka, dan tanda hubung"),
   category: z.string().trim().min(2).max(40).optional(),
   bio: z.string().trim().max(400).nullable().optional(),
-  logoUrl: z.string().trim().nullable().optional(),
-  bannerUrl: z.string().trim().nullable().optional(),
-  qrisImageUrl: z.string().trim().nullable().optional(),
+  logoUrl: safeAssetField,
+  bannerUrl: safeAssetField,
+  qrisImageUrl: safeAssetField,
   bankInfo: z
     .object({
       bankName: z.string().trim().max(60).optional(),

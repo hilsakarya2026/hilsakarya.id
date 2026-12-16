@@ -8,9 +8,18 @@ import {
   parseDeviceNameFromUA,
   signPosDeviceToken,
 } from "@/lib/pos-device";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/security";
 
 const pairSchema = z.object({
-  identifier: z.string().trim().min(3, "Masukkan Kode Pairing atau Email Toko"),
+  identifier: z
+    .string()
+    .trim()
+    .min(5, "Masukkan Kode Pairing Perangkat (contoh: HK-XXXXXX)")
+    .max(80),
 });
 
 async function loadPosPayload(storeId: string) {
@@ -112,6 +121,19 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit({
+      key: `pos-pair:${ip}`,
+      limit: 8,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(
+        rl.retryAfterSeconds,
+        "Terlalu banyak percobaan pairing perangkat. Coba lagi dalam beberapa menit."
+      );
+    }
+
     const body = await req.json();
     const parsed = pairSchema.safeParse(body);
     if (!parsed.success) {
@@ -127,13 +149,23 @@ export async function POST(req: Request) {
     let storeId: string | null = null;
 
     if (isEmail) {
-      const owner = await prisma.user.findUnique({
-        where: { email: raw.toLowerCase() },
-        select: { store: { select: { id: true, isActive: true } } },
-      });
-      if (owner?.store?.isActive) {
-        storeId = owner.store.id;
+      // SECURITY: Email-based pairing is ONLY allowed when already logged in as the store owner/staff.
+      // Unauthenticated devices MUST use the secret devicePairingCode (HK-XXXXXX).
+      const ctx = await requireMerchantOrStaffContext();
+      if (
+        !ctx?.store ||
+        !ctx.store.isActive ||
+        ctx.session.user.email?.toLowerCase() !== raw.toLowerCase()
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Untuk keamanan, pairing perangkat tanpa login wajib menggunakan Kode Pairing (HK-XXXXXX) dari Dashboard Pemilik Toko.",
+          },
+          { status: 403 }
+        );
       }
+      storeId = ctx.store.id;
     } else {
       const normalizedCode = raw.toUpperCase().replace(/\s+/g, "");
       const store = await prisma.store.findUnique({
@@ -149,7 +181,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Toko tidak ditemukan. Periksa kembali Kode Pairing (contoh: HK-XXXXXX) atau Email Pemilik Toko.",
+            "Kode Pairing tidak valid atau toko nonaktif. Periksa Kode Pairing (HK-XXXXXX) di Dashboard > Pengaturan > Perangkat.",
         },
         { status: 404 }
       );

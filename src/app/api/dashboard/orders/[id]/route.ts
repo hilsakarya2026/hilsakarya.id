@@ -52,14 +52,20 @@ export async function PATCH(
         throw new Error("NOT_FOUND");
       }
 
-      if (existing.status !== "CANCELLED" && nextStatus === "CANCELLED") {
+      // Unified atomic stock invariant:
+      // Stock is considered "released back to inventory" whenever status === "CANCELLED" OR isRts === true.
+      const nextIsRts = isRts !== undefined ? isRts : existing.isRts;
+      const wasReleased = existing.status === "CANCELLED" || existing.isRts;
+      const willBeReleased = nextStatus === "CANCELLED" || nextIsRts;
+
+      if (!wasReleased && willBeReleased) {
         for (const item of existing.items) {
           await tx.product.update({
             where: { id: item.productId },
             data: { stock: { increment: item.quantity } },
           });
         }
-      } else if (existing.status === "CANCELLED" && nextStatus !== "CANCELLED") {
+      } else if (wasReleased && !willBeReleased) {
         for (const item of existing.items) {
           const decremented = await tx.product.updateMany({
             where: { id: item.productId, stock: { gte: item.quantity } },

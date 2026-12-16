@@ -23,6 +23,8 @@ export const authConfig: NextAuthConfig = {
   },
   session: {
     strategy: "jwt",
+    maxAge: 7 * 24 * 60 * 60, // 7 hari
+    updateAge: 24 * 60 * 60, // Refresh token tiap 24 jam aktif
   },
   providers: [],
   callbacks: {

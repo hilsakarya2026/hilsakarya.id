@@ -8,6 +8,7 @@ import {
   DEFAULT_SHIPPING_CONFIG,
   type StoreShippingConfig,
 } from "@/lib/integrations/shipping-gateway";
+import { getAllServerIntegrationStatus } from "@/lib/integrations";
 import MerchantIntegrationsClient from "@/components/dashboard/MerchantIntegrationsClient";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +25,12 @@ export default async function DashboardIntegrationsPage() {
   const storedShip =
     (ctx.store.shippingConfig as Partial<StoreShippingConfig> | null) ?? {};
 
+  const serverReadiness = getAllServerIntegrationStatus();
+
   return (
     <MerchantIntegrationsClient
       storeSlug={ctx.store.slug}
+      serverReadiness={serverReadiness}
       initialOriginCity={ctx.store.originCity ?? "Bogor"}
       initialOriginPostalCode={ctx.store.originPostalCode ?? ""}
       initialMetaPixelId={ctx.store.metaPixelId ?? ""}

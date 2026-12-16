@@ -6,20 +6,26 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   BadgeCheck,
+  BarChart3,
   Bell,
   Clock,
+  Contact,
   Copy,
   ExternalLink,
+  FlaskConical,
   Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   Palette,
   Plug,
   Plus,
   ScanBarcode,
+  Share2,
   ShoppingBag,
+  Tag,
   Users,
   Wallet,
   X,
@@ -33,21 +39,67 @@ interface MerchantShellProps {
   themeColor: string;
   isVerified: boolean;
   workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
+  planTier?: "personal" | "business" | "enterprise";
   pendingOrderCount?: number;
   children: React.ReactNode;
 }
 
-const navItems = [
-  { href: "/dashboard", label: "Ringkasan Toko", icon: LayoutDashboard },
-  { href: "/dashboard/products", label: "Produk & Katalog", icon: Package },
-  { href: "/dashboard/orders", label: "Pesanan & Pengiriman", icon: ShoppingBag },
-  { href: "/dashboard/cs", label: "Tim CS & Rotator", icon: Headphones },
-  { href: "/dashboard/cashiers", label: "Karyawan Kasir & PIN", icon: Users },
-  { href: "/dashboard/attendance", label: "Absensi & Shift", icon: Clock },
-  { href: "/dashboard/finance", label: "Keuangan & Pencairan", icon: Wallet },
-  { href: "/dashboard/integrations", label: "Integrasi & Pixel", icon: Plug },
-  { href: "/dashboard/settings", label: "Profil, Perangkat & Toko", icon: Palette },
-];
+const navGroups = [
+  {
+    title: "Utama",
+    items: [
+      { href: "/dashboard", label: "Ringkasan Toko", icon: LayoutDashboard },
+      { href: "/dashboard/analytics", label: "Analitik & Laporan", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "Toko Online & Funnel",
+    items: [
+      { href: "/dashboard/products", label: "Produk & Varian", icon: Package },
+      {
+        href: "/dashboard/orders",
+        label: "Pesanan & Pengiriman",
+        icon: ShoppingBag,
+        showPendingBadge: true,
+      },
+      { href: "/dashboard/coupons", label: "Kupon & Promo", icon: Tag },
+      { href: "/dashboard/ab-testing", label: "A/B Testing Form", icon: FlaskConical },
+      { href: "/dashboard/automations", label: "Automasi WA & Email", icon: MessageSquare },
+    ],
+  },
+  {
+    title: "CRM, Tim & Kasir POS",
+    items: [
+      { href: "/dashboard/customers", label: "CRM Pelanggan", icon: Contact },
+      { href: "/dashboard/resellers", label: "Reseller & Afiliasi", icon: Share2 },
+      { href: "/dashboard/cs", label: "Tim CS & Rotator", icon: Headphones },
+      { href: "/dashboard/cashiers", label: "Karyawan Kasir & PIN", icon: Users },
+      { href: "/dashboard/attendance", label: "Absensi & Shift", icon: Clock },
+    ],
+  },
+  {
+    title: "Keuangan & Sistem",
+    items: [
+      { href: "/dashboard/finance", label: "Keuangan & Pencairan", icon: Wallet },
+      { href: "/dashboard/integrations", label: "Integrasi & Pixel", icon: Plug },
+      { href: "/dashboard/settings", label: "Profil, Perangkat & Toko", icon: Palette },
+    ],
+  },
+] as const;
+
+function resolveActiveTitle(pathname: string): string {
+  for (const group of navGroups) {
+    for (const item of group.items) {
+      if (item.href === "/dashboard" && pathname === "/dashboard") {
+        return item.label;
+      }
+      if (item.href !== "/dashboard" && pathname.startsWith(item.href)) {
+        return item.label;
+      }
+    }
+  }
+  return "Dashboard Merchant";
+}
 
 export default function MerchantShell({
   platformName,
@@ -57,12 +109,14 @@ export default function MerchantShell({
   themeColor,
   isVerified,
   workspaceMode,
+  planTier = "personal",
   pendingOrderCount = 0,
   children,
 }: MerchantShellProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const activeTitle = resolveActiveTitle(pathname);
 
   function copyStoreLink() {
     if (typeof window !== "undefined") {
@@ -73,89 +127,141 @@ export default function MerchantShell({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#F6F8FC] flex">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#0B1C3A]/60 backdrop-blur-xs lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-68 bg-white border-r border-slate-200 flex flex-col transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200/90 flex flex-col shadow-sm transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+        {/* Brand Bar */}
+        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
           <Link
             href="/"
             className="flex items-center gap-2.5 font-extrabold text-base text-[#102850]"
           >
-            <img
-              src="/logo-mark.png"
-              alt={platformName}
-              className="w-8 h-8 object-contain shrink-0"
-            />
-            <span className="truncate">{platformName}</span>
+            <span className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1 shrink-0">
+              <img
+                src="/logo-mark.png"
+                alt={platformName}
+                className="w-full h-full object-contain"
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate leading-tight">{platformName}</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-[#F07418]">
+                Merchant Hub
+              </div>
+            </div>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-slate-800"
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="px-4 py-3.5 border-b border-slate-100 bg-slate-50/70">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-extrabold text-slate-900 truncate">
-              {storeName}
+        {/* Store Identity Card */}
+        <div className="px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-orange-50/30 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs font-extrabold text-[#102850] truncate">
+                {storeName}
+              </span>
+              {isVerified && (
+                <BadgeCheck className="w-4 h-4 text-sky-500 shrink-0" />
+              )}
+            </div>
+            <span
+              className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                planTier === "enterprise"
+                  ? "bg-amber-100 text-amber-800"
+                  : planTier === "business"
+                  ? "bg-orange-100 text-[#F07418]"
+                  : "bg-[#102850]/10 text-[#102850]"
+              }`}
+            >
+              {planTier}
             </span>
-            {isVerified && (
-              <BadgeCheck className="w-4 h-4 text-sky-500 shrink-0" />
-            )}
           </div>
-          <div className="text-[11px] font-medium text-slate-600 truncate mt-0.5">
+          <div className="text-[11px] font-medium text-slate-500 truncate mt-1">
             {userEmail} · <span className="font-bold text-[#102850]">{workspaceMode}</span>
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === "/dashboard"
-                ? pathname === "/dashboard"
-                : pathname.startsWith(item.href);
+        {/* Grouped Navigation */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {navGroups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                {group.title}
+              </div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === "/dashboard"
+                    ? pathname === "/dashboard"
+                    : pathname.startsWith(item.href);
+                const showBadge =
+                  "showPendingBadge" in item &&
+                  item.showPendingBadge &&
+                  pendingOrderCount > 0;
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-colors ${
-                  active
-                    ? "text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-                style={active ? { backgroundColor: themeColor } : undefined}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all ${
+                      active
+                        ? "text-white shadow-sm"
+                        : "text-slate-600 hover:bg-slate-100/90 hover:text-[#102850]"
+                    }`}
+                    style={
+                      active
+                        ? { backgroundColor: themeColor || "#102850" }
+                        : undefined
+                    }
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {showBadge && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                          active
+                            ? "bg-white/25 text-white"
+                            : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {pendingOrderCount > 99 ? "99+" : pendingOrderCount}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
-        <div className="p-3 border-t border-slate-100 space-y-1.5 shrink-0">
+        {/* Bottom Actions */}
+        <div className="p-3.5 border-t border-slate-100 space-y-1.5 shrink-0 bg-slate-50/50">
           <button
             type="button"
             onClick={copyStoreLink}
-            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:border-[#F07418] text-[#102850] transition-colors cursor-pointer"
           >
             <span>{copied ? "Link Toko Disalin!" : "Salin Link Toko"}</span>
-            <Copy className="w-3.5 h-3.5" />
+            <Copy className="w-3.5 h-3.5 text-[#F07418]" />
           </button>
 
           <button
@@ -170,23 +276,29 @@ export default function MerchantShell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="text-sm font-bold text-slate-700 hidden lg:block">
-            Dashboard Merchant · <span className="text-slate-400">/s/{storeSlug}</span>
+        <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <div className="text-sm font-extrabold text-[#102850] truncate leading-tight">
+                {activeTitle}
+              </div>
+              <div className="text-[11px] font-medium text-slate-400 truncate hidden sm:block">
+                {storeName} · <span className="font-mono">/s/{storeSlug}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/dashboard/products"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#F07418] text-white hover:opacity-95 shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#F07418] text-white hover:opacity-95 shadow-xs transition"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Produk</span>
@@ -194,7 +306,7 @@ export default function MerchantShell({
 
             <Link
               href="/dashboard/orders"
-              className="relative p-2 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              className="relative p-2 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
               title="Pesanan Menunggu Pembayaran"
             >
               <Bell className="w-4 h-4" />
@@ -207,7 +319,7 @@ export default function MerchantShell({
 
             <Link
               href="/pos"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#102850] text-white hover:opacity-95 shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#102850] text-white hover:bg-[#1a3a70] shadow-xs transition"
             >
               <ScanBarcode className="w-3.5 h-3.5 text-[#F07418]" />
               <span className="hidden md:inline">Kasir POS</span>
@@ -216,19 +328,18 @@ export default function MerchantShell({
             <Link
               href={`/s/${storeSlug}`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
             >
               <span className="hidden sm:inline">Etalase</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#F07418]" />
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
     </div>
   );
 }
-

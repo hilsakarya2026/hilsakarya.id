@@ -1,3 +1,6 @@
+// SERVER-ONLY: Never import this file in Client Components.
+// All API keys live strictly in process.env on the server.
+
 export type ShippingProvider = "MANUAL" | "RAJAONGKIR" | "BITESHIP";
 
 export interface StoreShippingConfig {
@@ -11,7 +14,16 @@ export interface StoreShippingConfig {
 export const DEFAULT_SHIPPING_CONFIG: StoreShippingConfig = {
   provider: "MANUAL",
   enabled: true,
-  couriers: ["JNE", "J&T Express", "SiCepat", "AnterAja", "Kurir Toko / COD"],
+  couriers: [
+    "JNE",
+    "J&T Express",
+    "SAP Express",
+    "Ninja Xpress",
+    "ID Express",
+    "SiCepat",
+    "AnterAja",
+    "Kurir Toko / COD",
+  ],
   codFeePercent: 3,
   defaultFlatShipping: 15000,
 };
@@ -53,7 +65,10 @@ const CITY_ZONE_MULTIPLIER: Record<string, number> = {
   papua: 2.4,
 };
 
-function estimateZoneMultiplier(originCity: string, destinationCity: string): number {
+function estimateZoneMultiplier(
+  originCity: string,
+  destinationCity: string
+): number {
   const o = originCity.trim().toLowerCase();
   const d = destinationCity.trim().toLowerCase();
   if (!d) return 1.0;
@@ -65,9 +80,91 @@ function estimateZoneMultiplier(originCity: string, destinationCity: string): nu
   return 1.35;
 }
 
+/**
+ * Optional live Biteship rate query when BITESHIP_API_KEY is configured in server .env
+ * and postal codes are provided. Falls back silently to zone estimator on failure.
+ */
+async function tryFetchBiteshipRates(params: {
+  originPostalCode?: string | null;
+  destinationPostalCode?: string | null;
+  weightGrams: number;
+  couriers: string[];
+}): Promise<ShippingRateOption[] | null> {
+  const apiKey = process.env.BITESHIP_API_KEY;
+  if (!apiKey || !params.originPostalCode || !params.destinationPostalCode) {
+    return null;
+  }
+
+  const courierCodes = params.couriers
+    .map((c) => {
+      const up = c.toUpperCase();
+      if (up.includes("JNE")) return "jne";
+      if (up.includes("J&T")) return "jnt";
+      if (up.includes("SAP")) return "sap";
+      if (up.includes("NINJA")) return "ninja";
+      if (up.includes("ID EXPRESS")) return "idexpress";
+      if (up.includes("SICEPAT")) return "sicepat";
+      if (up.includes("ANTERAJA")) return "anteraja";
+      return null;
+    })
+    .filter((v): v is NonNullable<typeof v> => v !== null);
+
+  if (courierCodes.length === 0) return null;
+
+  try {
+    const res = await fetch("https://api.biteship.com/v1/rates/couriers", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        origin_postal_code: Number(params.originPostalCode),
+        destination_postal_code: Number(params.destinationPostalCode),
+        couriers: Array.from(new Set(courierCodes)).join(","),
+        items: [
+          {
+            name: "Paket Pesanan",
+            weight: Math.max(100, params.weightGrams || 250),
+            quantity: 1,
+            value: 50000,
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!Array.isArray(data.pricing) || data.pricing.length === 0) return null;
+
+    return data.pricing.slice(0, 12).map(
+      (p: {
+        courier_name?: string;
+        courier_service_name?: string;
+        description?: string;
+        price?: number;
+        duration?: string;
+        available_for_cash_on_delivery?: boolean;
+      }) => ({
+        courier: p.courier_name || "Kurir",
+        service: p.courier_service_name || "Reguler",
+        description: p.description || "Layanan Pengiriman",
+        cost: Math.max(0, Math.round(Number(p.price ?? 0))),
+        etd: p.duration || "2–4 hari",
+        supportsCod: Boolean(p.available_for_cash_on_delivery),
+      })
+    );
+  } catch (err) {
+    console.error("[shipping-gateway] Biteship error, using fallback:", err);
+    return null;
+  }
+}
+
 export async function calculateShippingRates(params: {
   originCity?: string | null;
+  originPostalCode?: string | null;
   destinationCity: string;
+  destinationPostalCode?: string | null;
   weightGrams: number;
   config?: Partial<StoreShippingConfig> | null;
 }): Promise<ShippingRateOption[]> {
@@ -76,6 +173,23 @@ export async function calculateShippingRates(params: {
     ...(params.config ?? {}),
   };
 
+  const activeCouriers =
+    cfg.couriers && cfg.couriers.length > 0
+      ? cfg.couriers
+      : DEFAULT_SHIPPING_CONFIG.couriers;
+
+  // 1. Live Server-Side Biteship API if configured in .env
+  const liveRates = await tryFetchBiteshipRates({
+    originPostalCode: params.originPostalCode,
+    destinationPostalCode: params.destinationPostalCode,
+    weightGrams: params.weightGrams,
+    couriers: activeCouriers,
+  });
+  if (liveRates && liveRates.length > 0) {
+    return liveRates;
+  }
+
+  // 2. Built-in Zone Estimator Fallback (Ready out-of-the-box before API key is added)
   const weightKg = Math.max(1, Math.ceil((params.weightGrams || 250) / 1000));
   const mult = estimateZoneMultiplier(
     params.originCity || "Bogor",
@@ -83,11 +197,6 @@ export async function calculateShippingRates(params: {
   );
   const base = Math.max(8000, cfg.defaultFlatShipping || 15000);
   const roundTo500 = (n: number) => Math.round(n / 500) * 500;
-
-  const activeCouriers =
-    cfg.couriers && cfg.couriers.length > 0
-      ? cfg.couriers
-      : DEFAULT_SHIPPING_CONFIG.couriers;
 
   const rates: ShippingRateOption[] = [];
 
@@ -97,7 +206,7 @@ export async function calculateShippingRates(params: {
       rates.push({
         courier: "JNE",
         service: "REG",
-        description: "Layanan Reguler",
+        description: "Layanan Reguler (Siap COD)",
         cost: roundTo500(base * mult * weightKg),
         etd: mult <= 1.1 ? "1–2 hari" : "2–4 hari",
         supportsCod: true,
@@ -117,6 +226,33 @@ export async function calculateShippingRates(params: {
         description: "Reguler Nasional (Siap COD)",
         cost: roundTo500(base * 1.05 * mult * weightKg),
         etd: mult <= 1.1 ? "1–2 hari" : "2–3 hari",
+        supportsCod: true,
+      });
+    } else if (c.includes("SAP")) {
+      rates.push({
+        courier: "SAP Express",
+        service: "REG",
+        description: "SAP Reguler Nasional (Siap COD)",
+        cost: roundTo500(base * 0.96 * mult * weightKg),
+        etd: mult <= 1.1 ? "1–2 hari" : "2–4 hari",
+        supportsCod: true,
+      });
+    } else if (c.includes("NINJA")) {
+      rates.push({
+        courier: "Ninja Xpress",
+        service: "STANDARD",
+        description: "Ninja Standard (Siap COD)",
+        cost: roundTo500(base * 0.98 * mult * weightKg),
+        etd: mult <= 1.1 ? "1–2 hari" : "2–3 hari",
+        supportsCod: true,
+      });
+    } else if (c.includes("ID EXPRESS")) {
+      rates.push({
+        courier: "ID Express",
+        service: "STD",
+        description: "ID Express Reguler (Siap COD)",
+        cost: roundTo500(base * 0.94 * mult * weightKg),
+        etd: mult <= 1.1 ? "1–2 hari" : "2–4 hari",
         supportsCod: true,
       });
     } else if (c.includes("SICEPAT")) {
@@ -160,4 +296,3 @@ export async function calculateShippingRates(params: {
 
   return rates;
 }
-

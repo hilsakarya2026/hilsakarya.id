@@ -3,15 +3,30 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireMasterAdmin } from "@/lib/auth-helpers";
+import { isSafeAssetUrl, isSafeExternalUrl } from "@/lib/security";
+
+const safeCmsAsset = z
+  .string()
+  .trim()
+  .nullable()
+  .optional()
+  .refine((v) => isSafeAssetUrl(v), "URL gambar tidak valid atau tidak aman");
+
+const safeCmsExternalUrl = z
+  .string()
+  .trim()
+  .nullable()
+  .optional()
+  .refine((v) => isSafeExternalUrl(v), "URL eksternal harus berawalan https:// atau http://");
 
 const landingConfigSchema = z.object({
   platformName: z.string().trim().min(1).max(80),
-  logoUrl: z.string().trim().nullable().optional(),
+  logoUrl: safeCmsAsset,
   primaryColor: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, "Warna utama harus format hex (#RRGGBB)"),
   secondaryColor: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, "Warna sekunder harus format hex (#RRGGBB)"),
   heroTitle: z.string().trim().min(3).max(200),
   heroSubtitle: z.string().trim().min(5).max(500),
-  heroImageUrl: z.string().trim().nullable().optional(),
+  heroImageUrl: safeCmsAsset,
   heroCtaText: z.string().trim().min(1).max(60),
   heroSecondaryCtaText: z.string().trim().min(1).max(60),
   statsJson: z.array(
@@ -29,7 +44,7 @@ const landingConfigSchema = z.object({
   ).max(6).optional(),
   aboutTitle: z.string().trim().min(3).max(160),
   aboutDescription: z.string().trim().min(10).max(1500),
-  aboutImageUrl: z.string().trim().nullable().optional(),
+  aboutImageUrl: safeCmsAsset,
   howItWorksJson: z.array(
     z.object({
       step: z.string().trim().min(1).max(10),
@@ -42,9 +57,9 @@ const landingConfigSchema = z.object({
   headOfficeAddress: z.string().trim().min(5).max(300),
   officialStatementTitle: z.string().trim().min(3).max(160),
   officialStatementBody: z.string().trim().min(10).max(1500),
-  whatsappUrl: z.string().trim().nullable().optional(),
-  instagramUrl: z.string().trim().nullable().optional(),
-  tiktokUrl: z.string().trim().nullable().optional(),
+  whatsappUrl: safeCmsExternalUrl,
+  instagramUrl: safeCmsExternalUrl,
+  tiktokUrl: safeCmsExternalUrl,
   footerDescription: z.string().trim().min(5).max(400),
   copyrightText: z.string().trim().min(3).max(160),
 });

@@ -8,6 +8,7 @@ import { UserRole, WorkspaceMode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
 import { provisionDefaultStoreForUser } from "@/lib/store-provisioning";
+import { checkRateLimit } from "@/lib/security";
 
 class DatabaseUnavailableError extends CredentialsSignin {
   code = "db_unreachable";
@@ -42,6 +43,16 @@ const providers: NextAuthConfig["providers"] = [
         typeof credentials?.password === "string" ? credentials.password : "";
 
       if (!email || !password) {
+        return null;
+      }
+
+      // Brute-force login protection (max 10 attempts per 15 minutes per email)
+      const rl = checkRateLimit({
+        key: `login:${email}`,
+        limit: 10,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rl.allowed) {
         return null;
       }
 

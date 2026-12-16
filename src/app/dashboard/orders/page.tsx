@@ -14,6 +14,7 @@ export default async function DashboardOrdersPage() {
   const orders = await prisma.order.findMany({
     where: { storeId: ctx.store.id },
     orderBy: { createdAt: "desc" },
+    take: 250,
     include: {
       csAgent: { select: { name: true } },
       items: {

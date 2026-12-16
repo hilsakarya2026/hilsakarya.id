@@ -2,16 +2,13 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { requireMerchantOrStaffContext } from "@/lib/auth-helpers";
+import { getServerSigningSecret } from "@/lib/security";
 export { generatePairingCode } from "./pairing-code";
 
 export const POS_DEVICE_COOKIE = "hk_pos_device";
 
 function getSecret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    "hilsakarya-pos-device-fallback-secret"
-  );
+  return getServerSigningSecret();
 }
 
 export function signPosDeviceToken(storeId: string, deviceId?: string): string {

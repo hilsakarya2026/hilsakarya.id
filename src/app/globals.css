@@ -65,3 +65,199 @@ body {
 .animate-bird-float {
   animation: birdFloat 1.8s ease-in-out infinite;
 }
+
+@keyframes heroMorphIn {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 32px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroZoomIn {
+  0% {
+    opacity: 0.35;
+    filter: blur(6px);
+    transform: scale(1.09);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-hero-up {
+  animation: heroMorphIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-up-delay-1 {
+  animation: heroMorphIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.animate-hero-up-delay-2 {
+  animation: heroMorphIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+.animate-hero-up-delay-3 {
+  animation: heroMorphIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
+}
+
+.animate-hero-up-delay-4 {
+  animation: heroMorphIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) 480ms both;
+}
+
+.animate-hero-zoom {
+  animation: heroZoomIn 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 4.5s ease-in-out infinite;
+}
+
+@keyframes puzzleFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(-0.5deg);
+  }
+}
+
+@keyframes puzzleFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0) rotate(0.5deg);
+  }
+}
+
+@keyframes orbitBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.05);
+  }
+}
+
+.animate-puzzle-a {
+  animation: puzzleFloatA 5.2s ease-in-out infinite;
+}
+
+.animate-puzzle-b {
+  animation: puzzleFloatB 5.8s ease-in-out infinite;
+}
+
+.animate-orbit-1 {
+  animation: orbitBob 3.8s ease-in-out infinite;
+}
+
+.animate-orbit-2 {
+  animation: orbitBob 4.6s ease-in-out 0.6s infinite;
+}
+
+.animate-orbit-3 {
+  animation: orbitBob 4.2s ease-in-out 1.2s infinite;
+}
+
+.animate-orbit-4 {
+  animation: orbitBob 5s ease-in-out 1.8s infinite;
+}
+
+@keyframes iconFloatSoft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes truckGlide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, -2px, 0);
+  }
+}
+
+@keyframes dashFlow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 28px 0;
+  }
+}
+
+.animate-icon-float-0 {
+  animation: iconFloatSoft 4s ease-in-out infinite;
+}
+
+.animate-icon-float-1 {
+  animation: iconFloatSoft 4.4s ease-in-out 0.4s infinite;
+}
+
+.animate-icon-float-2 {
+  animation: iconFloatSoft 4.2s ease-in-out 0.8s infinite;
+}
+
+.animate-truck-glide {
+  animation: truckGlide 3.4s ease-in-out infinite;
+}
+
+.animate-dash-flow {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #F07418 0px,
+    #F07418 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  background-size: 28px 2px;
+  animation: dashFlow 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-hero-up,
+  .animate-hero-up-delay-1,
+  .animate-hero-up-delay-2,
+  .animate-hero-up-delay-3,
+  .animate-hero-up-delay-4,
+  .animate-hero-zoom,
+  .animate-subtle-float,
+  .animate-puzzle-a,
+  .animate-puzzle-b,
+  .animate-orbit-1,
+  .animate-orbit-2,
+  .animate-orbit-3,
+  .animate-orbit-4,
+  .animate-icon-float-0,
+  .animate-icon-float-1,
+  .animate-icon-float-2,
+  .animate-truck-glide,
+  .animate-dash-flow {
+    animation: none !important;
+    filter: none !important;
+  }
+}

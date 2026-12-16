@@ -29,6 +29,7 @@ export default function MerchantFinanceClient({
     onlineOrders: number;
     posRevenue: number;
     posOrders: number;
+    totalCogs: number;
   };
   initialExpenses: ExpenseItem[];
 }) {
@@ -43,7 +44,7 @@ export default function MerchantFinanceClient({
 
   const totalRevenue = summary.onlineRevenue + summary.posRevenue;
   const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
-  const netProfit = totalRevenue - totalExpenses;
+  const netProfit = totalRevenue - summary.totalCogs - totalExpenses;
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -106,7 +107,7 @@ export default function MerchantFinanceClient({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-bold text-slate-600">
@@ -114,7 +115,7 @@ export default function MerchantFinanceClient({
             </span>
             <ArrowUpRight className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-xl font-extrabold text-slate-900">
+          <div className="text-lg font-extrabold text-slate-900">
             {formatRupiah(summary.onlineRevenue)}
           </div>
         </div>
@@ -126,7 +127,7 @@ export default function MerchantFinanceClient({
             </span>
             <ArrowUpRight className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-xl font-extrabold text-slate-900">
+          <div className="text-lg font-extrabold text-slate-900">
             {formatRupiah(summary.posRevenue)}
           </div>
         </div>
@@ -134,11 +135,23 @@ export default function MerchantFinanceClient({
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-bold text-slate-600">
-              Total Pengeluaran
+              Total HPP Modal
+            </span>
+            <ArrowDownRight className="w-4 h-4 text-slate-500" />
+          </div>
+          <div className="text-lg font-extrabold text-slate-800">
+            {formatRupiah(summary.totalCogs)}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-bold text-slate-600">
+              Pengeluaran &amp; Iklan
             </span>
             <ArrowDownRight className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-xl font-extrabold text-red-600">
+          <div className="text-lg font-extrabold text-red-600">
             {formatRupiah(totalExpenses)}
           </div>
         </div>
@@ -146,11 +159,11 @@ export default function MerchantFinanceClient({
         <div className="bg-[#102850] text-white rounded-2xl p-5 shadow-xs">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-bold text-white/80">
-              Estimasi Laba Bersih
+              Laba Bersih Aktual
             </span>
             <Wallet className="w-4 h-4 text-[#F07418]" />
           </div>
-          <div className="text-xl font-extrabold">
+          <div className="text-lg font-extrabold text-[#FFB37A]">
             {formatRupiah(netProfit)}
           </div>
         </div>
@@ -193,7 +206,11 @@ export default function MerchantFinanceClient({
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"
               >
                 <option value="Operasional">Operasional</option>
+                <option value="Biaya Iklan (Meta/TikTok Ads)">
+                  Biaya Iklan (Meta/TikTok Ads)
+                </option>
                 <option value="Bahan Baku">Bahan Baku</option>
+                <option value="Packaging">Packaging</option>
                 <option value="Gaji & Staf">Gaji & Staf</option>
                 <option value="Pengiriman">Pengiriman</option>
                 <option value="Lainnya">Lainnya</option>

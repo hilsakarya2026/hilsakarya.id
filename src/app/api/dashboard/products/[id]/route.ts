@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwnerContext } from "@/lib/auth-helpers";
+import { isSafeAssetUrl } from "@/lib/security";
 
 const patchProductSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
@@ -18,7 +19,12 @@ const patchProductSchema = z.object({
   bumpDiscountPrice: z.number().int().min(0).nullable().optional(),
   stock: z.number().int().min(0).optional(),
   category: z.string().trim().min(1).max(50).optional(),
-  imageUrl: z.string().trim().nullable().optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .nullable()
+    .optional()
+    .refine((v) => isSafeAssetUrl(v), "Format URL gambar produk tidak valid atau tidak aman"),
   badge: z.string().trim().max(30).nullable().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
@@ -84,6 +90,25 @@ export async function PATCH(
         { error: parsed.error.issues[0]?.message ?? "Data tidak valid" },
         { status: 400 }
       );
+    }
+
+    if (parsed.data.bumpProductId) {
+      if (parsed.data.bumpProductId === id) {
+        return NextResponse.json(
+          { error: "Produk Order Bump tidak boleh sama dengan produk utama" },
+          { status: 400 }
+        );
+      }
+      const bumpOwned = await prisma.product.findFirst({
+        where: { id: parsed.data.bumpProductId, storeId: ctx.store.id },
+        select: { id: true },
+      });
+      if (!bumpOwned) {
+        return NextResponse.json(
+          { error: "Produk Order Bump tidak ditemukan di toko Anda" },
+          { status: 400 }
+        );
+      }
     }
 
     const updated = await prisma.product.update({

@@ -168,9 +168,7 @@ function createPrismaClient(): PrismaClient {
       stream: () => createFastIpv4Socket(),
     });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.pgPoolV2 = pool;
-  }
+  globalForPrisma.pgPoolV2 = pool;
 
   const adapter = new PrismaPg(pool);
 
@@ -181,7 +179,4 @@ function createPrismaClient(): PrismaClient {
 }
 
 export const prisma = globalForPrisma.prismaPg ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prismaPg = prisma;
-}
+globalForPrisma.prismaPg = prisma;

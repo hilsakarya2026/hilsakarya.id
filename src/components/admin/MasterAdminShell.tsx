@@ -14,27 +14,31 @@ import {
   ShoppingBag,
   Store,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 
 interface MasterAdminShellProps {
   platformName: string;
   adminEmail: string;
+  pendingPayoutCount?: number;
   children: React.ReactNode;
 }
 
 const navItems = [
-  { href: "/master-admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/master-admin/landing-cms", label: "Landing Page CMS", icon: Paintbrush },
-  { href: "/master-admin/users", label: "Daftar Pengguna", icon: Users },
-  { href: "/master-admin/stores", label: "Manajemen Toko", icon: Store },
+  { href: "/master-admin", label: "Overview Platform", icon: LayoutDashboard },
+  { href: "/master-admin/stores", label: "Manajemen Toko & Paket", icon: Store },
   { href: "/master-admin/orders", label: "Monitor Pesanan", icon: ShoppingBag },
+  { href: "/master-admin/payouts", label: "Pencairan Dana", icon: Wallet, showPayoutBadge: true },
+  { href: "/master-admin/users", label: "Daftar Pengguna", icon: Users },
+  { href: "/master-admin/landing-cms", label: "Landing Page CMS", icon: Paintbrush },
   { href: "/master-admin/account", label: "Pengaturan Akun", icon: KeyRound },
-];
+] as const;
 
 export default function MasterAdminShell({
   platformName,
   adminEmail,
+  pendingPayoutCount = 0,
   children,
 }: MasterAdminShellProps) {
   const pathname = usePathname();
@@ -103,20 +107,37 @@ export default function MasterAdminShell({
               item.href === "/master-admin"
                 ? pathname === "/master-admin"
                 : pathname.startsWith(item.href);
+            const showBadge =
+              "showPayoutBadge" in item &&
+              item.showPayoutBadge &&
+              pendingPayoutCount > 0;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
                   active
                     ? "bg-[#F07418] text-white shadow-md shadow-orange-950/30"
                     : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {showBadge && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                      active
+                        ? "bg-white/25 text-white"
+                        : "bg-[#F07418] text-white"
+                    }`}
+                  >
+                    {pendingPayoutCount > 99 ? "99+" : pendingPayoutCount}
+                  </span>
+                )}
               </Link>
             );
           })}

@@ -24,11 +24,64 @@ export const DEFAULT_PAYMENT_GATEWAY_CONFIG: StorePaymentGatewayConfig = {
   enableCod: true,
 };
 
+export interface StorePaymentPreferences {
+  enableQris: boolean;
+  enableVa: boolean;
+  enableEwallet: boolean;
+  enableCod: boolean;
+}
+
+export function resolveStorePaymentPreferences(
+  paymentGatewayConfig: unknown,
+  codConfig?: unknown
+): StorePaymentPreferences {
+  const cfg =
+    paymentGatewayConfig && typeof paymentGatewayConfig === "object"
+      ? (paymentGatewayConfig as Partial<StorePaymentGatewayConfig>)
+      : {};
+  const cod =
+    codConfig && typeof codConfig === "object"
+      ? (codConfig as { enabled?: boolean })
+      : null;
+
+  const enableQris = cfg.enableQris ?? DEFAULT_PAYMENT_GATEWAY_CONFIG.enableQris;
+  const enableVa = cfg.enableVa ?? DEFAULT_PAYMENT_GATEWAY_CONFIG.enableVa;
+  const enableEwallet =
+    cfg.enableEwallet ?? DEFAULT_PAYMENT_GATEWAY_CONFIG.enableEwallet;
+  const rawCod =
+    typeof cfg.enableCod === "boolean"
+      ? cfg.enableCod
+      : typeof cod?.enabled === "boolean"
+      ? cod.enabled
+      : DEFAULT_PAYMENT_GATEWAY_CONFIG.enableCod;
+
+  // Guarantee at least one method remains available so checkout is never deadlocked
+  if (!enableQris && !enableVa && !enableEwallet && !rawCod) {
+    return {
+      enableQris: true,
+      enableVa: true,
+      enableEwallet: false,
+      enableCod: false,
+    };
+  }
+
+  return {
+    enableQris,
+    enableVa,
+    enableEwallet,
+    enableCod: rawCod,
+  };
+}
+
 export function getPaymentGatewayEnvStatus() {
   return {
     MIDTRANS: Boolean(process.env.MIDTRANS_SERVER_KEY),
     XENDIT: Boolean(process.env.XENDIT_SECRET_KEY),
-    TRIPAY: Boolean(process.env.TRIPAY_API_KEY),
+    TRIPAY: Boolean(
+      process.env.TRIPAY_API_KEY &&
+        process.env.TRIPAY_PRIVATE_KEY &&
+        process.env.TRIPAY_MERCHANT_CODE
+    ),
   };
 }
 
@@ -133,13 +186,94 @@ export async function createGatewayPayment(
     }
   }
 
-  // 3. Default / Manual Fallback (QRIS Toko / Transfer Bank / COD)
+  // 3. Tripay Closed Payment Integration (QRIS, VA BCA/BRI/BNI/Mandiri, Alfamart)
+  if (
+    input.provider === "TRIPAY" &&
+    process.env.TRIPAY_API_KEY &&
+    process.env.TRIPAY_PRIVATE_KEY &&
+    process.env.TRIPAY_MERCHANT_CODE
+  ) {
+    try {
+      const baseUrl = input.isSandbox
+        ? "https://tripay.co.id/api-sandbox/transaction/create"
+        : "https://tripay.co.id/api/transaction/create";
+      const merchantCode = process.env.TRIPAY_MERCHANT_CODE;
+      const privateKey = process.env.TRIPAY_PRIVATE_KEY;
+      const signature = crypto
+        .createHmac("sha256", privateKey)
+        .update(`${merchantCode}${input.orderCode}${input.amount}`)
+        .digest("hex");
+
+      const res = await fetch(baseUrl, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.TRIPAY_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          method: process.env.TRIPAY_DEFAULT_CHANNEL || "QRIS",
+          merchant_ref: input.orderCode,
+          amount: input.amount,
+          customer_name: input.customerName,
+          customer_email: input.customerEmail || "customer@hilsakarya.id",
+          customer_phone: input.customerPhone || "081200000000",
+          order_items: [
+            {
+              name: `Pesanan ${input.orderCode}`,
+              price: input.amount,
+              quantity: 1,
+            },
+          ],
+          return_url: input.successRedirectUrl || undefined,
+          signature,
+        }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          success?: boolean;
+          data?: { reference?: string; checkout_url?: string };
+        };
+        if (json.success && json.data) {
+          return {
+            provider: "TRIPAY",
+            paymentReference: json.data.reference ?? input.orderCode,
+            paymentUrl: json.data.checkout_url ?? null,
+            mode: "LIVE_GATEWAY",
+          };
+        }
+      }
+    } catch (err) {
+      console.error("[payment-gateway] Tripay error, falling back to manual:", err);
+    }
+  }
+
+  // 4. Default / Manual Fallback (QRIS Toko / Transfer Bank / COD)
   return {
     provider: "MANUAL",
     paymentReference: null,
     paymentUrl: null,
     mode: "MANUAL_FALLBACK",
   };
+}
+
+export function verifyTripaySignature(params: {
+  rawBody: string;
+  signatureHeader: string;
+}): boolean {
+  const privateKey = process.env.TRIPAY_PRIVATE_KEY;
+  if (!privateKey || !params.signatureHeader) return false;
+  const expected = crypto
+    .createHmac("sha256", privateKey)
+    .update(params.rawBody)
+    .digest("hex");
+  try {
+    return crypto.timingSafeEqual(
+      Buffer.from(expected, "utf8"),
+      Buffer.from(params.signatureHeader, "utf8")
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function verifyMidtransSignature(params: {

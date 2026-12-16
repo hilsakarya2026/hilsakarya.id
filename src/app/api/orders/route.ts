@@ -4,7 +4,26 @@ import { z } from "zod";
 import { PaymentMethod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateOrderCode } from "@/lib/format";
-import { createGatewayPayment } from "@/lib/integrations/payment-gateway";
+import {
+  createGatewayPayment,
+  resolveStorePaymentPreferences,
+} from "@/lib/integrations/payment-gateway";
+import { dispatchOrderCreatedAutomations } from "@/lib/integrations";
+import { resolveStorePlanLimits } from "@/lib/plan-limits";
+import {
+  DEFAULT_SHIPPING_CONFIG,
+  type StoreShippingConfig,
+} from "@/lib/integrations/shipping-gateway";
+import {
+  evaluateStoreCoupon,
+  extractCouponsFromThemeConfig,
+} from "@/lib/coupons";
+import { extractAbTests } from "@/lib/ab-testing";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/security";
 
 const checkoutSchema = z.object({
   storeSlug: z.string().trim().min(1),
@@ -33,6 +52,10 @@ const checkoutSchema = z.object({
   codFee: z.number().int().min(0).max(1000000).optional().default(0),
   paymentMethod: z.enum(["QRIS", "TRANSFER", "COD"]),
   bumpFromProductId: z.string().optional(),
+  couponCode: z.string().trim().max(32).optional(),
+  referralCode: z.string().trim().max(32).optional(),
+  abTestId: z.string().trim().max(64).optional(),
+  abVariant: z.enum(["A", "B"]).optional(),
   items: z
     .array(
       z.object({
@@ -45,6 +68,19 @@ const checkoutSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit({
+      key: `orders-create:${ip}`,
+      limit: 20,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(
+        rl.retryAfterSeconds,
+        "Terlalu banyak percobaan checkout dalam waktu singkat. Coba lagi sebentar lagi."
+      );
+    }
+
     const body = await req.json();
     const parsed = checkoutSchema.safeParse({
       ...body,
@@ -78,7 +114,13 @@ export async function POST(req: Request) {
           name: true,
           slug: true,
           whatsappNumber: true,
+          metaPixelId: true,
+          tiktokPixelId: true,
+          plan: true,
           paymentGatewayConfig: true,
+          codConfig: true,
+          shippingConfig: true,
+          themeConfig: true,
           isActive: true,
           isPublished: true,
           isStorefrontPublic: true,
@@ -90,6 +132,43 @@ export async function POST(req: Request) {
       }
       if (!store.isActive || !store.isPublished || !store.isStorefrontPublic) {
         throw new Error("STORE_INACTIVE");
+      }
+
+      // Enforce merchant payment channel preferences
+      const payPrefs = resolveStorePaymentPreferences(
+        store.paymentGatewayConfig,
+        store.codConfig
+      );
+      if (input.paymentMethod === "COD" && !payPrefs.enableCod) {
+        throw new Error("PAYMENT_METHOD_DISABLED:COD");
+      }
+      if (
+        input.paymentMethod === "QRIS" &&
+        !payPrefs.enableQris &&
+        !payPrefs.enableEwallet
+      ) {
+        throw new Error("PAYMENT_METHOD_DISABLED:QRIS");
+      }
+      if (input.paymentMethod === "TRANSFER" && !payPrefs.enableVa) {
+        throw new Error("PAYMENT_METHOD_DISABLED:TRANSFER");
+      }
+
+      // Enforce monthly order quota per active plan tier
+      const planLimits = resolveStorePlanLimits({
+        plan: store.plan,
+        themeConfig: store.themeConfig,
+      });
+      const startOfMonth = new Date();
+      startOfMonth.setDate(1);
+      startOfMonth.setHours(0, 0, 0, 0);
+      const monthlyOrderCount = await tx.order.count({
+        where: {
+          storeId: store.id,
+          createdAt: { gte: startOfMonth },
+        },
+      });
+      if (monthlyOrderCount >= planLimits.maxMonthlyOrders) {
+        throw new Error("MONTHLY_QUOTA_REACHED");
       }
 
       const productIds = Array.from(qtyByProduct.keys());
@@ -154,9 +233,48 @@ export async function POST(req: Request) {
         });
       }
 
+      // Server-authoritative Coupon validation & atomic usage increment
+      let discountAmount = 0;
+      if (input.couponCode) {
+        const coupons = extractCouponsFromThemeConfig(store.themeConfig);
+        const evalRes = evaluateStoreCoupon({
+          coupons,
+          code: input.couponCode,
+          subtotal: subtotalAmount,
+        });
+        if (!evalRes.valid) {
+          throw new Error(`COUPON_INVALID:${evalRes.reason}`);
+        }
+        discountAmount = evalRes.discountAmount;
+        const nextCoupons = coupons.map((c) =>
+          c.id === evalRes.coupon.id ? { ...c, usedCount: c.usedCount + 1 } : c
+        );
+        const existingTheme =
+          store.themeConfig && typeof store.themeConfig === "object"
+            ? (store.themeConfig as Record<string, unknown>)
+            : {};
+        await tx.store.update({
+          where: { id: store.id },
+          data: {
+            themeConfig: JSON.parse(
+              JSON.stringify({ ...existingTheme, coupons: nextCoupons })
+            ),
+          },
+        });
+      }
+
+      // Server-authoritative COD fee calculation (never trust client-submitted codFee)
+      const shippingCfg =
+        (store.shippingConfig as Partial<StoreShippingConfig> | null) ?? {};
+      const codFeePercent =
+        shippingCfg.codFeePercent ?? DEFAULT_SHIPPING_CONFIG.codFeePercent;
+      const discountedSubtotal = Math.max(0, subtotalAmount - discountAmount);
       const shippingCost = Math.max(0, input.shippingCost);
-      const codFee = input.paymentMethod === "COD" ? Math.max(0, input.codFee) : 0;
-      const totalAmount = subtotalAmount + shippingCost + codFee;
+      const codFee =
+        input.paymentMethod === "COD"
+          ? Math.round((discountedSubtotal * codFeePercent) / 100)
+          : 0;
+      const totalAmount = discountedSubtotal + shippingCost + codFee;
 
       // CS Rotator: select active CS agent with lowest load ratio (assignedCount / weight)
       let assignedCs: { id: string; name: string; whatsappNumber: string } | null =
@@ -184,6 +302,17 @@ export async function POST(req: Request) {
         };
       }
 
+      const cleanRef = input.referralCode
+        ? input.referralCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "")
+        : "";
+      const finalNotes = [
+        input.notes || "",
+        cleanRef ? `[REF:${cleanRef}]` : "",
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+
       const order = await tx.order.create({
         data: {
           orderCode: generateOrderCode(),
@@ -196,10 +325,11 @@ export async function POST(req: Request) {
           customerPhone: input.customerPhone,
           destinationCity: input.destinationCity || null,
           shippingAddress: input.shippingAddress,
-          notes: input.notes || null,
+          notes: finalNotes || null,
           courier: input.courier || null,
           shippingService: input.shippingService || null,
           subtotalAmount,
+          discountAmount,
           shippingCost,
           codFee,
           totalAmount,
@@ -222,6 +352,53 @@ export async function POST(req: Request) {
         },
       });
 
+      // Optional A/B Testing Conversion Attribution
+      if (input.abTestId && input.abVariant) {
+        const currentStore = await tx.store.findUnique({
+          where: { id: store.id },
+          select: { themeConfig: true },
+        });
+        const tests = extractAbTests(currentStore?.themeConfig);
+        let matched = false;
+        const nextTests = tests.map((t) => {
+          if (t.id !== input.abTestId) return t;
+          matched = true;
+          if (input.abVariant === "A") {
+            return {
+              ...t,
+              variantA: {
+                ...t.variantA,
+                conversions: t.variantA.conversions + 1,
+                revenue: t.variantA.revenue + totalAmount,
+              },
+            };
+          }
+          return {
+            ...t,
+            variantB: {
+              ...t.variantB,
+              conversions: t.variantB.conversions + 1,
+              revenue: t.variantB.revenue + totalAmount,
+            },
+          };
+        });
+        if (matched) {
+          const existingTheme =
+            currentStore?.themeConfig &&
+            typeof currentStore.themeConfig === "object"
+              ? (currentStore.themeConfig as Record<string, unknown>)
+              : {};
+          await tx.store.update({
+            where: { id: store.id },
+            data: {
+              themeConfig: JSON.parse(
+                JSON.stringify({ ...existingTheme, abTests: nextTests })
+              ),
+            },
+          });
+        }
+      }
+
       return { store, order, assignedCs };
     });
 
@@ -234,7 +411,9 @@ export async function POST(req: Request) {
 
     if (
       input.paymentMethod !== "COD" &&
-      (serverProvider === "MIDTRANS" || serverProvider === "XENDIT")
+      (serverProvider === "MIDTRANS" ||
+        serverProvider === "XENDIT" ||
+        serverProvider === "TRIPAY")
     ) {
       const gwRes = await createGatewayPayment({
         provider: serverProvider,
@@ -268,6 +447,24 @@ export async function POST(req: Request) {
     revalidatePath(`/s/${input.storeSlug}`);
     revalidateTag("showcase", "max");
 
+    // Non-blocking server-side automations (WhatsApp/SMS, Email, Meta/TikTok CAPI, CRM)
+    // Only executes when corresponding server-side API keys are set in .env
+    void dispatchOrderCreatedAutomations({
+      storeSlug: txResult.store.slug,
+      storeName: txResult.store.name,
+      orderCode: finalOrder.orderCode,
+      totalAmount: finalOrder.totalAmount,
+      paymentMethod: finalOrder.paymentMethod,
+      customerName: finalOrder.customerName,
+      customerEmail: finalOrder.customerEmail,
+      customerPhone: finalOrder.customerPhone,
+      metaPixelId: txResult.store.metaPixelId,
+      tiktokPixelId: txResult.store.tiktokPixelId,
+      themeConfig: txResult.store.themeConfig,
+    }).catch((err) => {
+      console.error("[orders] Server automation error:", err);
+    });
+
     return NextResponse.json(
       {
         order: finalOrder,
@@ -300,6 +497,31 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: `Stok tidak mencukupi untuk ${prodName}` },
         { status: 400 }
+      );
+    }
+    if (message.startsWith("COUPON_INVALID:")) {
+      const reason = message.slice("COUPON_INVALID:".length);
+      return NextResponse.json(
+        { error: reason || "Kode kupon tidak valid" },
+        { status: 400 }
+      );
+    }
+    if (message.startsWith("PAYMENT_METHOD_DISABLED:")) {
+      const pm = message.split(":")[1] || "pembayaran";
+      return NextResponse.json(
+        {
+          error: `Metode pembayaran ${pm} sedang dinonaktifkan oleh toko ini.`,
+        },
+        { status: 400 }
+      );
+    }
+    if (message === "MONTHLY_QUOTA_REACHED") {
+      return NextResponse.json(
+        {
+          error:
+            "Kuota order bulanan toko ini telah mencapai batas paket aktif. Hubungi pemilik toko.",
+        },
+        { status: 429 }
       );
     }
 

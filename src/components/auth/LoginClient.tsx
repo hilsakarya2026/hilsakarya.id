@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 
 interface LoginClientProps {
   platformName: string;
@@ -24,15 +24,67 @@ export default function LoginClient({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  // Server-backed CAPTCHA state
+  const [captchaState, setCaptchaState] = useState<
+    "idle" | "checking" | "verified"
+  >("idle");
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgotNotice, setForgotNotice] = useState(false);
+
+  async function handleCaptchaClick() {
+    if (captchaState === "verified" || captchaState === "checking") return;
+    setError(null);
+    setCaptchaState("checking");
+    try {
+      const res = await fetch("/api/auth/captcha", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data?.challengeToken) {
+        setCaptchaState("idle");
+        setError("Gagal memuat verifikasi keamanan. Coba lagi.");
+        return;
+      }
+      // Small natural delay for visual confirmation
+      await new Promise((r) => setTimeout(r, 420));
+      setChallengeToken(data.challengeToken);
+      setCaptchaState("verified");
+    } catch {
+      setCaptchaState("idle");
+      setError("Gangguan jaringan saat verifikasi CAPTCHA.");
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (captchaState !== "verified" || !challengeToken) {
+      setError("Silakan centang verifikasi 'Saya bukan robot' terlebih dahulu.");
+      return;
+    }
+
     setLoading(true);
 
     try {
+      // 1. Verify CAPTCHA token on server first
+      const capRes = await fetch("/api/auth/verify-captcha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeToken }),
+      });
+      const capData = await capRes.json();
+      if (!capRes.ok || !capData?.ok) {
+        setCaptchaState("idle");
+        setChallengeToken(null);
+        setError(capData?.error || "Verifikasi CAPTCHA gagal. Centang ulang.");
+        setLoading(false);
+        return;
+      }
+
+      // 2. Authenticate via NextAuth Credentials
       const result = await signIn("credentials", {
         email: email.trim(),
         password,
@@ -40,6 +92,8 @@ export default function LoginClient({
       });
 
       if (!result || result.error) {
+        setCaptchaState("idle");
+        setChallengeToken(null);
         if (result?.code === "db_unreachable") {
           setError(
             "Server database sedang tidak dapat dijangkau. Periksa koneksi internet Anda lalu coba lagi."
@@ -78,125 +132,185 @@ export default function LoginClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2.5 text-2xl font-extrabold tracking-tight"
-          style={{ color: primaryColor }}
-        >
-          <img
-            src="/logo-mark.png"
-            alt={platformName}
-            className="w-11 h-11 object-contain"
-          />
-          <span>{platformName}</span>
-        </Link>
-        <h1 className="mt-5 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Masuk ke Akun &amp; Toko Anda
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Khusus Pemilik Usaha &amp; Pengelola Platform. Kelola katalog, pesanan, karyawan kasir, dan keuangan.
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center py-10 px-4">
+      <div className="w-full max-w-[430px] bg-white rounded-xl border border-slate-200/90 shadow-[0_12px_40px_-15px_rgba(16,40,80,0.12)] px-7 py-9 sm:px-9 sm:py-10">
+        {/* Centered Brand Logo Lockup */}
+        <div className="flex justify-center mb-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 group"
+          >
+            <img
+              src="/logo-mark.png"
+              alt={platformName}
+              className="w-10 h-10 object-contain group-hover:scale-105 transition-transform"
+            />
+            <span
+              className="text-2xl font-extrabold tracking-tight"
+              style={{ color: primaryColor }}
+            >
+              {platformName}
+            </span>
+          </Link>
+        </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl shadow-slate-900/5 rounded-3xl border border-slate-200/80 sm:px-9">
-          {/* [GOOGLE_OAUTH_TEMPORARILY_DISABLED] Aktifkan kembali saat sudah siap rilis publik */}
+        {error && (
+          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
+            {error}
+          </div>
+        )}
 
-          {error && (
-            <div className="mb-4 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
-              {error}
-            </div>
-          )}
+        {forgotNotice && (
+          <div className="mb-4 rounded-lg bg-sky-50 border border-sky-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+            Untuk reset kata sandi akun toko Anda, silakan hubungi layanan resmi
+            kami di{" "}
+            <Link
+              href="/tentang/kontak"
+              className="font-extrabold text-[#102850] underline"
+            >
+              halaman Kontak / WhatsApp Resmi
+            </Link>
+            .
+          </div>
+        )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Alamat Email
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#F07418]"
-                />
-              </div>
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Email Input */}
+          <div>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              className="w-full px-3.5 py-2.5 rounded-md border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102850]/15 focus:border-[#102850] transition-colors"
+            />
+          </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Kata Sandi
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan kata sandi"
-                  className="w-full pl-10 pr-11 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#F07418]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  aria-label="Toggle password visibility"
+          {/* Password Input with Eye Toggle */}
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={6}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full pl-3.5 pr-10 py-2.5 rounded-md border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102850]/15 focus:border-[#102850] transition-colors"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Toggle password visibility"
+            >
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+
+          {/* reCAPTCHA-Style Server-Verified Widget Box */}
+          <div className="pt-1 flex justify-center">
+            <button
+              type="button"
+              onClick={handleCaptchaClick}
+              className="w-full max-w-[304px] rounded-[4px] border border-[#D3D3D3] bg-[#F9F9F9] px-3.5 py-3 shadow-2xs flex items-center justify-between gap-3 hover:border-slate-400 transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className={`w-7 h-7 rounded-[3px] flex items-center justify-center transition-all shrink-0 ${
+                    captchaState === "verified"
+                      ? "bg-emerald-500 border-2 border-emerald-500 text-white"
+                      : "bg-white border-2 border-[#C1C1C1]"
+                  }`}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
+                  {captchaState === "checking" ? (
+                    <Loader2 className="w-4 h-4 text-[#102850] animate-spin" />
+                  ) : captchaState === "verified" ? (
+                    <Check className="w-4 h-4 stroke-[3]" />
+                  ) : null}
+                </span>
+                <span className="text-[13.5px] font-medium text-slate-800 select-none">
+                  Saya bukan robot
+                </span>
               </div>
-            </div>
 
+              <div className="flex flex-col items-center shrink-0 text-center">
+                <ShieldCheck
+                  className="w-6 h-6"
+                  style={{
+                    color:
+                      captchaState === "verified" ? "#16A34A" : primaryColor,
+                  }}
+                />
+                <span className="text-[9px] font-semibold text-slate-500 leading-tight mt-0.5">
+                  hilsaGuard
+                </span>
+                <span className="text-[7.5px] text-slate-400 leading-none">
+                  Privasi - Persyaratan
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* SIGN IN Button */}
+          <div className="pt-2">
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-6 rounded-full text-white font-bold text-sm shadow-lg hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full py-3 px-6 rounded-md text-white font-extrabold text-sm tracking-wider uppercase shadow-sm hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
               style={{ backgroundColor: primaryColor }}
             >
-              <span>{loading ? "Memproses..." : "Masuk Sekarang"}</span>
-              <ArrowRight className="w-4 h-4" />
+              {loading ? "MEMPROSES..." : "SIGN IN"}
             </button>
-          </form>
-
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2.5 text-xs text-slate-600">
-            <p>
-              Belum punya toko di {platformName}?{" "}
-              <Link
-                href="/register"
-                className="font-extrabold text-[#F07418] hover:underline"
-              >
-                Daftar Toko Gratis &rarr;
-              </Link>
-            </p>
-            <p>
-              Karyawan kasir toko?{" "}
-              <Link
-                href="/pos"
-                className="font-bold text-[#102850] hover:underline"
-              >
-                Buka Aplikasi Kasir POS (/pos)
-              </Link>
-            </p>
           </div>
-        </div>
 
-        <p className="mt-5 text-center text-xs text-slate-500">
-          <Link href="/" className="font-semibold hover:underline">
-            &larr; Kembali ke Beranda {platformName}
-          </Link>
-        </p>
+          {/* Right-Aligned Forgot Password */}
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={() => setForgotNotice((prev) => !prev)}
+              className="text-sm font-semibold hover:underline cursor-pointer"
+              style={{ color: primaryColor }}
+            >
+              Forgot Password?
+            </button>
+          </div>
+        </form>
+
+        {/* Bottom Subtle Links */}
+        <div className="mt-7 pt-5 border-t border-slate-100 text-center space-y-2 text-xs text-slate-500">
+          <p>
+            Belum punya akun {platformName}?{" "}
+            <Link
+              href="/register"
+              className="font-extrabold text-[#F07418] hover:underline"
+            >
+              Daftar Sekarang &rarr;
+            </Link>
+          </p>
+          <p>
+            Kasir toko?{" "}
+            <Link
+              href="/pos"
+              className="font-bold text-[#102850] hover:underline"
+            >
+              Buka Layar POS (/pos)
+            </Link>
+          </p>
+        </div>
       </div>
+
+      <p className="mt-5 text-center text-xs text-slate-500">
+        <Link href="/" className="font-semibold hover:underline">
+          &larr; Kembali ke Beranda {platformName}
+        </Link>
+      </p>
     </div>
   );
 }

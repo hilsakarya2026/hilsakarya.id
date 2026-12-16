@@ -75,9 +75,11 @@ const STATUS_OPTIONS = [
 const COURIER_PRESETS = [
   "JNE",
   "J&T Express",
+  "SAP Express",
+  "Ninja Xpress",
+  "ID Express",
   "SiCepat",
   "AnterAja",
-  "SPX / Ninja",
   "GoSend / Grab",
   "Kurir Toko / COD",
 ];
@@ -165,6 +167,30 @@ export default function MerchantOrdersClient({
       .filter(Boolean)
       .join("\n");
     return `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(msg)}`;
+  }
+
+  async function requestAutoPickup(orderId: string, courier: string) {
+    setUpdatingId(orderId);
+    try {
+      const res = await fetch(`/api/dashboard/orders/${orderId}/pickup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courier }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setShippingDrafts((prev) => ({
+          ...prev,
+          [orderId]: {
+            courier: data.order?.courier || courier,
+            trackingNumber: data.trackingNumber || data.order?.trackingNumber || "",
+          },
+        }));
+        router.refresh();
+      }
+    } finally {
+      setUpdatingId(null);
+    }
   }
 
   return (
@@ -381,6 +407,17 @@ export default function MerchantOrdersClient({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={updatingId === order.id}
+                        onClick={() =>
+                          void requestAutoPickup(order.id, draft.courier)
+                        }
+                        className="px-3.5 py-1.5 rounded-full bg-[#F07418] text-white text-xs font-extrabold hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                      >
+                        Request Pick-Up / Auto-AWB
+                      </button>
+
                       <button
                         type="button"
                         disabled={updatingId === order.id}

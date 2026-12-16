@@ -44,9 +44,13 @@ export default function StorePixels({
   tiktokPixelId?: string | null;
   gtmId?: string | null;
 }) {
-  const safeMeta = metaPixelId?.replace(/[^0-9]/g, "") || "";
-  const safeTiktok = tiktokPixelId?.replace(/[^A-Za-z0-9_-]/g, "") || "";
-  const safeGtm = gtmId?.replace(/[^A-Za-z0-9-]/g, "") || "";
+  const rawMeta = metaPixelId?.replace(/[^0-9]/g, "") || "";
+  const safeMeta = rawMeta.length >= 8 && rawMeta.length <= 22 ? rawMeta : "";
+  const rawTiktok = tiktokPixelId?.replace(/[^A-Za-z0-9_-]/g, "") || "";
+  const safeTiktok =
+    rawTiktok.length >= 8 && rawTiktok.length <= 32 ? rawTiktok : "";
+  const rawGtm = gtmId?.trim().toUpperCase() || "";
+  const safeGtm = /^GTM-[A-Z0-9]{4,16}$/.test(rawGtm) ? rawGtm : "";
 
   return (
     <>

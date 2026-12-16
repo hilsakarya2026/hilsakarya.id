@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getLandingConfig } from "@/lib/landing";
+import { resolveStorePaymentPreferences } from "@/lib/integrations/payment-gateway";
 import StorefrontClient from "@/components/storefront/StorefrontClient";
+import StorePixels from "@/components/storefront/StorePixels";
 import MaintenanceScreen from "@/components/landing/MaintenanceScreen";
 
 export const dynamic = "force-dynamic";
@@ -82,45 +84,58 @@ export default async function CustomDomainStorefrontPage({
   }
 
   return (
-    <StorefrontClient
-      platformName={landingConfig.platformName}
-      store={{
-        id: store.id,
-        name: store.name,
-        slug: store.slug,
-        bio: store.bio,
-        logoUrl: store.logoUrl,
-        bannerUrl: store.bannerUrl,
-        themeColor: store.themeColor,
-        layoutStyle: store.layoutStyle,
-        isVerified: store.isVerified,
-        whatsappNumber: store.whatsappNumber,
-        qrisImageUrl: store.qrisImageUrl,
-        bankInfo:
-          (store.bankInfo as {
-            bankName?: string;
-            accountNumber?: string;
-            accountHolder?: string;
-          } | null) ?? null,
-        codConfig:
-          (store.codConfig as {
-            enabled?: boolean;
-            maxRadiusKm?: number;
-            flatFee?: number;
-            notes?: string;
-          } | null) ?? null,
-        products: store.products.map((p) => ({
-          id: p.id,
-          name: p.name,
-          slug: p.slug,
-          description: p.description,
-          price: p.price,
-          stock: p.stock,
-          category: p.category,
-          imageUrl: p.imageUrl,
-          badge: p.badge,
-        })),
-      }}
-    />
+    <>
+      <StorePixels
+        metaPixelId={store.metaPixelId}
+        tiktokPixelId={store.tiktokPixelId}
+        gtmId={store.gtmId}
+      />
+      <StorefrontClient
+        platformName={landingConfig.platformName}
+        store={{
+          id: store.id,
+          name: store.name,
+          slug: store.slug,
+          bio: store.bio,
+          logoUrl: store.logoUrl,
+          bannerUrl: store.bannerUrl,
+          themeColor: store.themeColor,
+          layoutStyle: store.layoutStyle,
+          isVerified: store.isVerified,
+          whatsappNumber: store.whatsappNumber,
+          originCity: store.originCity || "Bogor",
+          qrisImageUrl: store.qrisImageUrl,
+          paymentPreferences: resolveStorePaymentPreferences(
+            store.paymentGatewayConfig,
+            store.codConfig
+          ),
+          bankInfo:
+            (store.bankInfo as {
+              bankName?: string;
+              accountNumber?: string;
+              accountHolder?: string;
+            } | null) ?? null,
+          codConfig:
+            (store.codConfig as {
+              enabled?: boolean;
+              maxRadiusKm?: number;
+              flatFee?: number;
+              notes?: string;
+            } | null) ?? null,
+          products: store.products.map((p) => ({
+            id: p.id,
+            name: p.name,
+            slug: p.slug,
+            description: p.description,
+            price: p.price,
+            weightGrams: p.weightGrams,
+            stock: p.stock,
+            category: p.category,
+            imageUrl: p.imageUrl,
+            badge: p.badge,
+          })),
+        }}
+      />
+    </>
   );
 }

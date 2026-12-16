@@ -62,4 +62,10 @@ export const requireMerchantOrStaffContext = cache(async () => {
   return { session, store };
 });
 
-export const requireStoreOwnerContext = requireMerchantOrStaffContext;
+export const requireStoreOwnerContext = cache(async () => {
+  const ctx = await requireMerchantOrStaffContext();
+  if (!ctx || ctx.session.user.role === UserRole.STAFF) {
+    return null;
+  }
+  return ctx;
+});

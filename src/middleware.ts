@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
+import { isValidHostname } from "@/lib/security";
 
 const { auth } = NextAuth(authConfig);
 
@@ -40,8 +41,13 @@ if (process.env.NEXT_PUBLIC_APP_URL) {
 
 function isCustomDomainHost(hostHeader: string | null): string | null {
   if (!hostHeader) return null;
-  const hostname = hostHeader.split(":")[0].toLowerCase();
-  if (!hostname || MAIN_HOSTS.has(hostname) || hostname.endsWith(".vercel.app")) {
+  const hostname = hostHeader.split(":")[0].trim().toLowerCase();
+  if (
+    !hostname ||
+    !isValidHostname(hostname) ||
+    MAIN_HOSTS.has(hostname) ||
+    hostname.endsWith(".vercel.app")
+  ) {
     return null;
   }
   return hostname;
@@ -136,12 +142,21 @@ export default auth((req) => {
     }
   }
 
-  if (pathname.startsWith("/api/dashboard")) {
+  if (
+    pathname.startsWith("/api/dashboard") ||
+    pathname.startsWith("/api/domains")
+  ) {
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     if (userRole === "STAFF") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+  }
+
+  if (pathname.startsWith("/api/account")) {
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
   }
 

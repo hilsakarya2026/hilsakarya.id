@@ -5,16 +5,32 @@ import {
   calculateShippingRates,
   type StoreShippingConfig,
 } from "@/lib/integrations/shipping-gateway";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/security";
 
 const rateSchema = z.object({
   storeSlug: z.string().min(1),
   destinationCity: z.string().trim().min(2),
+  destinationPostalCode: z.string().trim().max(12).optional(),
   weightGrams: z.number().int().min(1).max(100000).default(250),
   subtotalAmount: z.number().int().min(0).default(0),
 });
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit({
+      key: `shipping-rates:${ip}`,
+      limit: 40,
+      windowMs: 5 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSeconds);
+    }
+
     const body = await req.json();
     const parsed = rateSchema.safeParse({
       ...body,
@@ -33,6 +49,7 @@ export async function POST(req: Request) {
       where: { slug: parsed.data.storeSlug },
       select: {
         originCity: true,
+        originPostalCode: true,
         shippingConfig: true,
         codConfig: true,
       },
@@ -47,7 +64,9 @@ export async function POST(req: Request) {
 
     const rates = await calculateShippingRates({
       originCity: store.originCity,
+      originPostalCode: store.originPostalCode,
       destinationCity: parsed.data.destinationCity,
+      destinationPostalCode: parsed.data.destinationPostalCode,
       weightGrams: parsed.data.weightGrams,
       config: shippingCfg,
     });

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Phone, X } from "lucide-react";
 
 interface SubLink {
@@ -13,6 +14,7 @@ interface NavItem {
   id: string;
   label: string;
   href: string;
+  matchPrefixes: string[];
   subLinks?: SubLink[];
 }
 
@@ -25,15 +27,23 @@ interface LandingNavbarProps {
 
 const ACCENT_ORANGE = "#F07418";
 
+const TENTANG_SUBLINKS: SubLink[] = [
+  { label: "Kisah Kami", href: "/tentang" },
+  { label: "Sejarah & Visi", href: "/tentang/sejarah-visi" },
+  { label: "Slogan & Logo", href: "/tentang/slogan-logo" },
+  { label: "Budaya", href: "/tentang/budaya" },
+  { label: "CSR & Kontak", href: "/tentang/kontak" },
+];
+
 export default function LandingNavbar({
   platformName,
   primaryColor,
   hotline,
   userRole,
 }: LandingNavbarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname() || "/";
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string>("about");
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedMobileId, setExpandedMobileId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -57,53 +67,77 @@ export default function LandingNavbar({
 
   const navItems: NavItem[] = [
     {
-      id: "about",
-      label: "Tentang kami",
-      href: "#tentang-kami",
+      id: "fitur",
+      label: "Fitur",
+      href: "/fitur",
+      matchPrefixes: ["/fitur", "/toko-online", "/kasir-pos"],
       subLinks: [
-        { label: "Kisah Kami", href: "#tentang-kami" },
-        { label: "Sejarah & Visi", href: "#sejarah" },
-        { label: "Slogan", href: "#beranda" },
-        { label: "Logo Kami", href: "#brand-profile" },
-        { label: "Budaya", href: "#culture" },
-        { label: "Keunggulan", href: "#keunggulan" },
+        { label: "Ringkasan Fitur", href: "/fitur" },
+        { label: "Toko Online", href: "/toko-online" },
+        { label: "Form Order Cepat", href: "/toko-online/form-order" },
+        { label: "Kasir POS Offline", href: "/kasir-pos" },
+        { label: "Stok & Barcode", href: "/kasir-pos/stok" },
+        { label: "Laporan Laba", href: "/kasir-pos/laporan" },
       ],
     },
     {
-      id: "join",
-      label: "Miliki Toko",
-      href: joinHref,
+      id: "harga",
+      label: "Harga",
+      href: "/harga",
+      matchPrefixes: ["/harga", "/mulai"],
       subLinks: [
+        { label: "Paket & Biaya", href: "/harga" },
         { label: "Daftar Toko Gratis", href: "/register" },
         { label: "Masuk Pemilik Toko", href: "/login" },
-        { label: "Aplikasi Kasir POS", href: "/pos" },
-        { label: "Infrastruktur Digital", href: "#ekosistem" },
-        { label: "FAQ & Anti-Penipuan", href: "#kontak" },
+        { label: "FAQ & Anti-Penipuan", href: "/bantuan/anti-penipuan" },
       ],
     },
     {
-      id: "products",
-      label: "Produk Kami",
-      href: "#produk-pilihan",
+      id: "etalase",
+      label: "Etalase",
+      href: "/etalase",
+      matchPrefixes: ["/etalase", "/toko"],
       subLinks: [
-        { label: "Etalase Pilihan", href: "#eksplor-toko" },
-        { label: "Produk Terlaris", href: "#produk-pilihan" },
+        { label: "Toko Unggulan", href: "/etalase" },
+        { label: "Produk Pilihan", href: "/etalase/produk" },
+        { label: "Direktori Lengkap", href: "/toko" },
       ],
     },
     {
-      id: "stores",
-      label: "Toko",
-      href: "/toko",
+      id: "blog",
+      label: "Blog",
+      href: "/blog",
+      matchPrefixes: ["/blog"],
     },
     {
-      id: "contact",
-      label: "CSR & Kontak",
-      href: "#kontak",
+      id: "bantuan",
+      label: "Help Center",
+      href: "/bantuan",
+      matchPrefixes: ["/bantuan"],
+      subLinks: [
+        { label: "Panduan & FAQ", href: "/bantuan" },
+        { label: "Anti-Penipuan", href: "/bantuan/anti-penipuan" },
+        { label: "Hubungi Kami", href: "/tentang/kontak" },
+      ],
+    },
+    {
+      id: "tentang",
+      label: "Tentang Kami",
+      href: "/tentang",
+      matchPrefixes: ["/tentang"],
+      subLinks: TENTANG_SUBLINKS,
     },
   ];
 
-  const currentNav = navItems.find((item) => item.id === hoveredId);
-  const activeSubLinks = currentNav?.subLinks ?? null;
+  const isRouteMatch = (prefixes: string[]) =>
+    prefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+
+  const activeNav = navItems.find((item) => isRouteMatch(item.matchPrefixes));
+  const hoveredNav = navItems.find((item) => item.id === hoveredId);
+  const hoveredSubLinks: SubLink[] | null = hoveredNav?.subLinks ?? null;
+  const isSubBarOpen = Boolean(hoveredSubLinks && hoveredSubLinks.length > 0);
 
   return (
     <div
@@ -113,18 +147,13 @@ export default function LandingNavbar({
       {/* Main Corporate Navbar — seamless white at top, frosted translucent when scrolled */}
       <header
         className={`transition-all duration-300 ${
-          scrolled
-            ? "bg-white/65 backdrop-blur-md"
-            : "bg-white"
+          scrolled ? "bg-white/65 backdrop-blur-md" : "bg-white"
         }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-[70px] gap-4">
             {/* Left Brand Logo Lockup (Transparent PNG) */}
-            <Link
-              href="#beranda"
-              className="flex items-center gap-2.5 shrink-0 group"
-            >
+            <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
               <img
                 src="/logo-mark.png"
                 alt={platformName}
@@ -143,45 +172,67 @@ export default function LandingNavbar({
               </div>
             </Link>
 
-            {/* Center 5-Item Navigation */}
-            <nav className="hidden lg:flex items-center gap-7 xl:gap-10">
+            {/* Center 6-Item Navigation (Lively hover with springy bird icon + morph underline, zero layout-shift) */}
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
               {navItems.map((item) => {
-                const isActive =
-                  hoveredId === item.id || (!hoveredId && activeId === item.id);
+                const isRouteActive = activeNav?.id === item.id;
+                const isHovered = hoveredId === item.id;
+                const showBird = isHovered || (!hoveredId && isRouteActive);
+                const isOrange = isHovered || isRouteActive;
 
                 return (
                   <div
                     key={item.id}
                     onMouseEnter={() => setHoveredId(item.id)}
-                    className="relative py-6"
+                    className="relative py-5"
                   >
                     <Link
                       href={item.href}
-                      onClick={() => setActiveId(item.id)}
-                      className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap"
+                      className={`group relative inline-flex items-center gap-1.5 px-2 py-1.5 rounded-full text-[13.5px] font-semibold whitespace-nowrap transition-all duration-300 ease-out ${
+                        isHovered ? "-translate-y-0.5 bg-orange-50/70" : ""
+                      }`}
                       style={{
-                        color: isActive ? ACCENT_ORANGE : "#334155",
+                        color: isOrange ? ACCENT_ORANGE : "#334155",
                       }}
                     >
-                      {isActive && (
+                      <span
+                        className="inline-flex items-center justify-center w-4 h-4 shrink-0"
+                        style={{
+                          opacity: showBird ? 1 : 0,
+                          transform: showBird
+                            ? "scale(1.1) rotate(0deg) translateY(0px)"
+                            : "scale(0.45) rotate(-18deg) translateY(3px)",
+                          transition:
+                            "opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+                        }}
+                        aria-hidden="true"
+                      >
                         <img
                           src="/logo-mark.png"
                           alt=""
-                          aria-hidden="true"
                           className="w-4 h-4 object-contain"
                         />
-                      )}
+                      </span>
                       <span>{item.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-3 right-3 -bottom-0.5 h-[2px] rounded-full origin-center transition-all duration-300 ease-out"
+                        style={{
+                          backgroundColor: ACCENT_ORANGE,
+                          transform: showBird ? "scaleX(1)" : "scaleX(0)",
+                          opacity: showBird ? 1 : 0,
+                        }}
+                      />
                     </Link>
                   </div>
                 );
               })}
             </nav>
 
-            {/* Right Hotline Widget ONLY (Clean & spacious — Hero has primary Daftar/Masuk CTAs) */}
+            {/* Right Hotline Widget (Preserved visual styling, routes to /tentang/kontak) */}
             <div className="hidden lg:flex items-center shrink-0">
-              <a
-                href="#kontak"
+              <Link
+                href="/tentang/kontak"
                 className="flex items-center gap-2.5 group"
                 title="Hotline Resmi"
               >
@@ -202,7 +253,7 @@ export default function LandingNavbar({
                     {hotline}
                   </div>
                 </div>
-              </a>
+              </Link>
             </div>
 
             {/* Mobile Hamburger */}
@@ -222,37 +273,48 @@ export default function LandingNavbar({
         </div>
       </header>
 
-      {/* Full-Width Hover Sub-Navbar Strip */}
+      {/* Full-Width Hover-Driven Navy Sub-Navbar Strip (Smooth overlay, hidden when not hovering) */}
       <div
-        className={`hidden lg:block w-full overflow-hidden transition-all duration-300 ease-out ${
-          activeSubLinks ? "max-h-14 opacity-100 shadow-md" : "max-h-0 opacity-0"
+        className={`hidden lg:block absolute left-0 right-0 top-full w-full shadow-lg transition-all duration-300 ease-out origin-top ${
+          isSubBarOpen
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-2 pointer-events-none"
         }`}
         style={{ backgroundColor: primaryColor }}
       >
-        {activeSubLinks && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="h-12 flex items-center justify-center gap-8 xl:gap-11">
-              {activeSubLinks.map((sub) => (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="h-12 flex items-center justify-center gap-8 xl:gap-11 overflow-x-auto">
+            {(hoveredSubLinks ?? []).map((sub) => {
+              const isSubActive = pathname === sub.href;
+              return (
                 <Link
-                  key={sub.label}
+                  key={sub.href}
                   href={sub.href}
                   onClick={() => setHoveredId(null)}
-                  className="text-xs font-medium text-white/90 hover:text-[#F07418] transition-colors whitespace-nowrap"
+                  className={`text-xs transition-colors duration-200 whitespace-nowrap ${
+                    isSubActive
+                      ? "font-extrabold text-[#F07418]"
+                      : "font-medium text-white/90 hover:text-[#F07418]"
+                  }`}
                 >
                   {sub.label}
                 </Link>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-4 space-y-2 shadow-xl max-h-[80vh] overflow-y-auto">
           {navItems.map((item) => {
-            const hasSub = Boolean(item.subLinks?.length);
-            const isExpanded = expandedMobileId === item.id;
+            const subList = item.subLinks;
+            const hasSub = Boolean(subList?.length);
+            const isActive = activeNav?.id === item.id;
+            const isExpanded =
+              expandedMobileId === item.id ||
+              (expandedMobileId === null && isActive && hasSub);
 
             return (
               <div key={item.id} className="border-b border-slate-100 pb-2">
@@ -260,17 +322,27 @@ export default function LandingNavbar({
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="py-2 text-sm font-bold text-slate-800 flex-1"
+                    className="py-2 text-sm font-bold flex-1 inline-flex items-center gap-2"
+                    style={{ color: isActive ? ACCENT_ORANGE : "#1E293B" }}
                   >
-                    {item.label}
+                    {isActive && (
+                      <img
+                        src="/logo-mark.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="w-4 h-4 object-contain"
+                      />
+                    )}
+                    <span>{item.label}</span>
                   </Link>
                   {hasSub && (
                     <button
                       type="button"
                       onClick={() =>
-                        setExpandedMobileId(isExpanded ? null : item.id)
+                        setExpandedMobileId(isExpanded ? "" : item.id)
                       }
                       className="p-1.5 text-slate-500"
+                      aria-label={`Buka sub-menu ${item.label}`}
                     >
                       <ChevronDown
                         className={`w-4 h-4 transition-transform ${
@@ -283,16 +355,23 @@ export default function LandingNavbar({
 
                 {hasSub && isExpanded && (
                   <div className="pl-3 pb-2 space-y-1.5">
-                    {item.subLinks!.map((sub) => (
-                      <Link
-                        key={sub.label}
-                        href={sub.href}
-                        onClick={() => setMobileOpen(false)}
-                        className="block py-1 text-xs font-semibold text-slate-500 hover:text-slate-900"
-                      >
-                        {sub.label}
-                      </Link>
-                    ))}
+                    {subList!.map((sub) => {
+                      const isSubActive = pathname === sub.href;
+                      return (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`block py-1 text-xs transition-colors ${
+                            isSubActive
+                              ? "font-extrabold text-[#F07418]"
+                              : "font-semibold text-slate-500 hover:text-slate-900"
+                          }`}
+                        >
+                          {sub.label}
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -319,17 +398,21 @@ export default function LandingNavbar({
                 </Link>
               )}
             </div>
-            <div className="flex items-center gap-2.5 pt-1">
-            <span
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white"
-              style={{ backgroundColor: ACCENT_ORANGE }}
+            <Link
+              href="/tentang/kontak"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-2.5 pt-1"
             >
-              <Phone className="w-3.5 h-3.5" />
-            </span>
-            <div className="text-xs font-extrabold text-slate-800">
-              {hotline}
-            </div>
-            </div>
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white"
+                style={{ backgroundColor: ACCENT_ORANGE }}
+              >
+                <Phone className="w-3.5 h-3.5" />
+              </span>
+              <div className="text-xs font-extrabold text-slate-800">
+                {hotline}
+              </div>
+            </Link>
           </div>
         </div>
       )}

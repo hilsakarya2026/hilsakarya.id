@@ -9,6 +9,7 @@ const patchStoreSchema = z.object({
   isActive: z.boolean().optional(),
   isPublished: z.boolean().optional(),
   plan: z.enum(["FREE", "PRO"]).optional(),
+  subscriptionTier: z.enum(["personal", "business", "enterprise"]).optional(),
 });
 
 export async function PATCH(
@@ -29,14 +30,49 @@ export async function PATCH(
       return NextResponse.json({ error: "Data tidak valid" }, { status: 400 });
     }
 
+    const existing = await prisma.store.findUnique({
+      where: { id },
+      select: { id: true, slug: true, themeConfig: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Toko tidak ditemukan" }, { status: 404 });
+    }
+
+    const { subscriptionTier, ...rest } = parsed.data;
+    const updateData: Record<string, unknown> = { ...rest };
+
+    if (subscriptionTier) {
+      const existingTheme =
+        existing.themeConfig && typeof existing.themeConfig === "object"
+          ? (existing.themeConfig as Record<string, unknown>)
+          : {};
+      updateData.plan = subscriptionTier === "personal" ? "FREE" : "PRO";
+      updateData.themeConfig = JSON.parse(
+        JSON.stringify({ ...existingTheme, subscriptionTier })
+      );
+    } else if (parsed.data.plan) {
+      const existingTheme =
+        existing.themeConfig && typeof existing.themeConfig === "object"
+          ? (existing.themeConfig as Record<string, unknown>)
+          : {};
+      updateData.themeConfig = JSON.parse(
+        JSON.stringify({
+          ...existingTheme,
+          subscriptionTier: parsed.data.plan === "PRO" ? "business" : "personal",
+        })
+      );
+    }
+
     const updated = await prisma.store.update({
       where: { id },
-      data: parsed.data,
+      data: updateData,
     });
 
     revalidateTag("showcase", "max");
     revalidatePath("/");
     revalidatePath(`/s/${updated.slug}`);
+    revalidatePath("/master-admin/stores");
+    revalidatePath("/dashboard");
 
     return NextResponse.json({ store: updated });
   } catch (err) {

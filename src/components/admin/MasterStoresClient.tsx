@@ -22,6 +22,7 @@ export interface AdminStoreItem {
   isActive: boolean;
   isPublished: boolean;
   plan: "FREE" | "PRO";
+  subscriptionTier: "personal" | "business" | "enterprise";
   workspaceMode: "STOREFRONT" | "POS" | "HYBRID";
   customDomain: string | null;
   ownerName: string;
@@ -64,8 +65,8 @@ export default function MasterStoresClient({
 
   async function toggleField(
     id: string,
-    field: "isVerified" | "isActive" | "isPublished" | "plan",
-    nextValue: boolean | "FREE" | "PRO"
+    field: "isVerified" | "isActive" | "isPublished" | "subscriptionTier",
+    nextValue: boolean | "personal" | "business" | "enterprise"
   ) {
     setBusyId(id);
     try {
@@ -86,11 +87,11 @@ export default function MasterStoresClient({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Manajemen Merchant & Toko
+          <h1 className="text-2xl font-extrabold text-[#102850] tracking-tight">
+            Manajemen Merchant, Toko &amp; Paket
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Verifikasi badge toko resmi, pantau omzet, dan aktif/nonaktifkan etalase.
+            Atur paket Personal/Business/Enterprise, verifikasi badge toko resmi, pantau omzet valid, dan kelola status etalase.
           </p>
         </div>
 
@@ -178,24 +179,38 @@ export default function MasterStoresClient({
                     </td>
                     <td className="py-3.5 px-5">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
+                        <select
+                          aria-label={`Paket langganan ${store.name}`}
+                          value={store.subscriptionTier}
                           disabled={busyId === store.id}
-                          onClick={() =>
+                          onChange={(e) =>
                             toggleField(
                               store.id,
-                              "plan",
-                              store.plan === "PRO" ? "FREE" : "PRO"
+                              "subscriptionTier",
+                              e.target.value as
+                                | "personal"
+                                | "business"
+                                | "enterprise"
                             )
                           }
-                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold border transition-colors cursor-pointer ${
-                            store.plan === "PRO"
+                          className={`px-3 py-1.5 rounded-full text-xs font-extrabold border transition-colors cursor-pointer ${
+                            store.subscriptionTier === "enterprise"
+                              ? "bg-amber-50 border-amber-300 text-amber-800"
+                              : store.subscriptionTier === "business"
                               ? "bg-[#102850] border-[#102850] text-white"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                              : "bg-white border-slate-200 text-slate-700"
                           }`}
                         >
-                          <span>{store.plan}</span>
-                        </button>
+                          <option value="personal" className="text-slate-900 bg-white">
+                            PERSONAL
+                          </option>
+                          <option value="business" className="text-slate-900 bg-white">
+                            BUSINESS
+                          </option>
+                          <option value="enterprise" className="text-slate-900 bg-white">
+                            ENTERPRISE
+                          </option>
+                        </select>
 
                         <button
                           type="button"

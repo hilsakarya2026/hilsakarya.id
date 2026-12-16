@@ -112,30 +112,40 @@ export async function POST(req: Request) {
     });
     const validCashierIds = new Set(storeCashiers.map((c) => c.id));
 
-    // 1. Sync Attendances (idempotent via localId)
+    // 1. Sync Attendances (idempotent & strictly tenant-isolated via storeId check)
     const syncedAttendances: string[] = [];
     for (const att of parsed.data.attendances) {
       if (!validCashierIds.has(att.cashierId)) continue;
-      await prisma.attendance.upsert({
+      const existingAtt = await prisma.attendance.findUnique({
         where: { localId: att.localId },
-        create: {
-          localId: att.localId,
-          storeId,
-          cashierId: att.cashierId,
-          clockInAt: new Date(att.clockInAt),
-          clockOutAt: att.clockOutAt ? new Date(att.clockOutAt) : null,
-          deviceInfo: att.deviceInfo || null,
-          syncStatus: "SYNCED",
-        },
-        update: {
-          clockOutAt: att.clockOutAt ? new Date(att.clockOutAt) : undefined,
-          syncStatus: "SYNCED",
-        },
+        select: { id: true, storeId: true },
       });
+      if (existingAtt) {
+        if (existingAtt.storeId !== storeId) continue; // Prevent cross-tenant overwrite
+        await prisma.attendance.update({
+          where: { id: existingAtt.id },
+          data: {
+            clockOutAt: att.clockOutAt ? new Date(att.clockOutAt) : undefined,
+            syncStatus: "SYNCED",
+          },
+        });
+      } else {
+        await prisma.attendance.create({
+          data: {
+            localId: att.localId,
+            storeId,
+            cashierId: att.cashierId,
+            clockInAt: new Date(att.clockInAt),
+            clockOutAt: att.clockOutAt ? new Date(att.clockOutAt) : null,
+            deviceInfo: att.deviceInfo || null,
+            syncStatus: "SYNCED",
+          },
+        });
+      }
       syncedAttendances.push(att.localId);
     }
 
-    // 2. Sync Shifts (idempotent via localShiftId)
+    // 2. Sync Shifts (idempotent & strictly tenant-isolated via storeId check)
     // IMPORTANT: Initialize cashSales/nonCashSales to 0 on create so Step 3's
     // order increments do NOT double-count offline transactions synced in the same batch!
     const syncedShifts: { localShiftId: string; id: string }[] = [];
@@ -146,39 +156,54 @@ export async function POST(req: Request) {
           ? sh.staffCashierId
           : null;
 
-      const upserted = await prisma.cashShift.upsert({
+      const existingShift = await prisma.cashShift.findUnique({
         where: { localShiftId: sh.localShiftId },
-        create: {
-          localShiftId: sh.localShiftId,
-          storeId,
-          cashierId: ctx?.session?.user?.id ?? null,
-          staffCashierId: validStaffCashierId,
-          openingCash: sh.openingCash,
-          closingCash: sh.closingCash ?? null,
-          expectedCash: sh.expectedCash ?? null,
-          difference: sh.difference ?? null,
-          cashSales: 0,
-          nonCashSales: 0,
-          cashIn: sh.cashIn ?? 0,
-          cashOut: sh.cashOut ?? 0,
-          notes: sh.notes || null,
-          status: sh.status as ShiftStatus,
-          openedAt: new Date(sh.openedAt),
-          closedAt: sh.closedAt ? new Date(sh.closedAt) : null,
-        },
-        update: {
-          closingCash: sh.closingCash ?? undefined,
-          expectedCash: sh.expectedCash ?? undefined,
-          difference: sh.difference ?? undefined,
-          notes: sh.notes ?? undefined,
-          status: sh.status as ShiftStatus,
-          closedAt: sh.closedAt ? new Date(sh.closedAt) : undefined,
-        },
-        select: { id: true, localShiftId: true },
+        select: { id: true, storeId: true },
       });
 
-      shiftIdByLocal.set(sh.localShiftId, upserted.id);
-      syncedShifts.push({ localShiftId: sh.localShiftId, id: upserted.id });
+      let upsertedId: string;
+      if (existingShift) {
+        if (existingShift.storeId !== storeId) continue; // Prevent cross-tenant overwrite
+        const updated = await prisma.cashShift.update({
+          where: { id: existingShift.id },
+          data: {
+            closingCash: sh.closingCash ?? undefined,
+            expectedCash: sh.expectedCash ?? undefined,
+            difference: sh.difference ?? undefined,
+            notes: sh.notes ?? undefined,
+            status: sh.status as ShiftStatus,
+            closedAt: sh.closedAt ? new Date(sh.closedAt) : undefined,
+          },
+          select: { id: true },
+        });
+        upsertedId = updated.id;
+      } else {
+        const createdShift = await prisma.cashShift.create({
+          data: {
+            localShiftId: sh.localShiftId,
+            storeId,
+            cashierId: ctx?.session?.user?.id ?? null,
+            staffCashierId: validStaffCashierId,
+            openingCash: sh.openingCash,
+            closingCash: sh.closingCash ?? null,
+            expectedCash: sh.expectedCash ?? null,
+            difference: sh.difference ?? null,
+            cashSales: 0,
+            nonCashSales: 0,
+            cashIn: sh.cashIn ?? 0,
+            cashOut: sh.cashOut ?? 0,
+            notes: sh.notes || null,
+            status: sh.status as ShiftStatus,
+            openedAt: new Date(sh.openedAt),
+            closedAt: sh.closedAt ? new Date(sh.closedAt) : null,
+          },
+          select: { id: true },
+        });
+        upsertedId = createdShift.id;
+      }
+
+      shiftIdByLocal.set(sh.localShiftId, upsertedId);
+      syncedShifts.push({ localShiftId: sh.localShiftId, id: upsertedId });
     }
 
     // 3. Sync Orders (idempotent via offlineId)
@@ -325,8 +350,8 @@ export async function POST(req: Request) {
     // match the authoritative DB sales totals after all orders were applied.
     for (const sh of parsed.data.shifts) {
       if (sh.status !== "CLOSED") continue;
-      const dbShift = await prisma.cashShift.findUnique({
-        where: { localShiftId: sh.localShiftId },
+      const dbShift = await prisma.cashShift.findFirst({
+        where: { localShiftId: sh.localShiftId, storeId },
         select: {
           id: true,
           openingCash: true,

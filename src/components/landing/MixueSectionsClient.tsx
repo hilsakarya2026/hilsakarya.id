@@ -721,101 +721,20 @@ export function FloatingMascotQr({
 
   return (
     <div
-      className="hidden sm:flex fixed bottom-5 right-5 z-40 flex-col items-end"
+      className="hidden sm:flex fixed bottom-4 right-4 z-40 flex-col items-end"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-      {/* Floating Hand-Drawn Comic Speech Bubble (Positioned Above-Left of Mascot like Reference) */}
-      <div
-        className={`relative -mb-2 mr-12 md:mr-16 pointer-events-none select-none transition-all duration-300 ease-out origin-bottom-right ${
-          open
-            ? "opacity-0 scale-90 translate-y-2"
-            : "opacity-100 scale-100 translate-y-0"
-        }`}
-      >
-        <div className="relative w-44 md:w-48 h-28 drop-shadow-md">
-          <svg
-            viewBox="0 0 220 140"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-full overflow-visible"
-            aria-hidden="true"
-          >
-            {/* Subtle comic depth/shadow rim under right-bottom curve & tail */}
-            <path
-              d="M 118 103 C 122 114, 130 120, 136 122 C 138 113, 146 107, 158 102 C 188 90, 204 65, 196 42 C 202 68, 184 96, 152 108 C 142 112, 137 118, 135 126 C 126 124, 117 116, 113 105 Z"
-              fill="#FFFFFF"
-              stroke="#1E293B"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            {/* Main tilted comic oval bubble with curved down-right tail */}
-            <path
-              d="M 32 82 C 14 60, 32 25, 84 13 C 136 1, 188 15, 200 42 C 210 66, 188 94, 144 106 C 135 109, 131 115, 131 122 C 122 118, 115 111, 113 103 C 74 107, 44 97, 32 82 Z"
-              fill="#FFFFFF"
-              stroke="#1E293B"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Inner sketchy highlight arc (top-left) */}
-            <path
-              d="M 38 69 C 30 52, 48 28, 90 19 C 110 15, 128 15, 142 17"
-              stroke="#334155"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            {/* Inner sketchy highlight arc (right curve) */}
-            <path
-              d="M 176 31 C 194 44, 192 68, 166 86"
-              stroke="#334155"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            {/* Small decorative comic dots */}
-            <circle cx="46" cy="76" r="1.4" fill="#334155" />
-            <circle cx="52" cy="80" r="1.2" fill="#334155" />
-            <circle cx="158" cy="91" r="1.4" fill="#334155" />
-            <circle cx="152" cy="94" r="1.2" fill="#334155" />
-            {/* Motion lines beneath bottom-left curve */}
-            <path
-              d="M 48 106 C 64 114, 84 117, 102 115"
-              stroke="#1E293B"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 62 118 C 74 122, 86 123, 96 122"
-              stroke="#1E293B"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          {/* Tilted crisp label centered inside the oval */}
-          <div className="absolute inset-0 flex items-center justify-center pb-5 pr-2">
-            <div className="-rotate-[16deg] text-center leading-tight">
-              <span className="block text-[12px] md:text-[13px] font-extrabold text-[#102850] tracking-tight whitespace-nowrap">
-                Scan QR Code
-              </span>
-              <span className="block text-[11px] md:text-[12px] font-bold text-slate-700 whitespace-nowrap">
-                untuk bertanya
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Expanded WhatsApp QR Card (Appears cleanly beside mascot on hover/click) */}
       <div
-        className={`absolute bottom-2 right-28 md:right-32 w-64 bg-white rounded-2xl p-4 shadow-2xl border border-slate-200 text-center transition-all duration-300 ease-out origin-bottom-right ${
+        className={`absolute bottom-2 right-20 md:right-24 w-64 bg-white rounded-2xl p-4 shadow-2xl border border-slate-200 text-center transition-all duration-300 ease-out origin-bottom-right ${
           open
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : "opacity-0 scale-90 translate-y-2 pointer-events-none"
         }`}
       >
         <a
-          href={whatsappUrl || "#kontak"}
+          href={whatsappUrl || "/tentang/kontak"}
           target={whatsappUrl ? "_blank" : undefined}
           rel={whatsappUrl ? "noopener noreferrer" : undefined}
           className="block w-32 h-32 mx-auto rounded-xl bg-white p-1.5 border border-slate-100 shadow-xs hover:scale-105 transition-transform"
@@ -841,18 +760,27 @@ export function FloatingMascotQr({
         </p>
       </div>
 
-      {/* 3D Curious Bird Mascot — smoothly adds crisp white rim glow over dark sections */}
+      {/* Compact 3D Curious Bird Mascot + Small Tooltip Pill */}
       <button
         ref={mascotRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Toggle WhatsApp QR Code"
-        className="relative w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
+        className="group relative flex flex-col items-center cursor-pointer transition-transform duration-300 hover:scale-105 focus:outline-none"
       >
+        <span
+          className={`mb-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm border transition-all duration-200 ${
+            open
+              ? "opacity-0 scale-90"
+              : "opacity-100 scale-100 bg-white text-[#102850] border-slate-200"
+          }`}
+        >
+          Tanya WA
+        </span>
         <img
           src="/mascot-ask.png"
           alt={platformName}
-          className={`w-full h-full object-contain transition-all duration-300 ${
+          className={`w-14 h-14 md:w-16 md:h-16 object-contain transition-all duration-300 ${
             overDark
               ? "drop-shadow-[0_0_8px_rgba(255,255,255,0.75)]"
               : "drop-shadow-lg"

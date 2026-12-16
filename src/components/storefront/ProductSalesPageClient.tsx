@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import type { ShippingRateOption } from "@/lib/integrations/shipping-gateway";
+import type { ProductVariantGroup } from "@/lib/product-variants";
 import { trackStorePixelEvent } from "./StorePixels";
 
 interface Props {
@@ -29,6 +30,12 @@ interface Props {
     whatsappNumber: string | null;
     qrisImageUrl: string | null;
     originCity: string;
+    paymentPreferences?: {
+      enableQris: boolean;
+      enableVa: boolean;
+      enableEwallet: boolean;
+      enableCod: boolean;
+    };
     bankInfo: {
       bankName?: string;
       accountNumber?: string;
@@ -48,6 +55,13 @@ interface Props {
     imageUrl: string | null;
     badge: string | null;
   };
+  variants?: ProductVariantGroup[];
+  activeAbTest?: {
+    id: string;
+    trafficSplitA: number;
+    variantA: { headline: string; ctaText: string; badgeText: string };
+    variantB: { headline: string; ctaText: string; badgeText: string };
+  } | null;
   bumpProduct: {
     id: string;
     name: string;
@@ -62,10 +76,45 @@ interface Props {
 export default function ProductSalesPageClient({
   store,
   product,
+  variants = [],
+  activeAbTest = null,
   bumpProduct,
 }: Props) {
   const [qty, setQty] = useState(1);
   const [includeBump, setIncludeBump] = useState(false);
+  const [selectedVariants, setSelectedVariants] = useState<
+    Record<string, string>
+  >(() => {
+    const init: Record<string, string> = {};
+    for (const g of variants) {
+      if (g.options[0]) init[g.label] = g.options[0];
+    }
+    return init;
+  });
+
+  // Deterministic client-side A/B variant assignment (persisted in sessionStorage)
+  const [assignedVariant] = useState<"A" | "B" | null>(() => {
+    if (!activeAbTest) return null;
+    if (typeof window === "undefined") return "A";
+    const key = `hk_ab_${activeAbTest.id}`;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved === "A" || saved === "B") return saved;
+      const picked: "A" | "B" =
+        Math.random() * 100 < activeAbTest.trafficSplitA ? "A" : "B";
+      sessionStorage.setItem(key, picked);
+      return picked;
+    } catch {
+      return "A";
+    }
+  });
+
+  const activeAbCopy =
+    activeAbTest && assignedVariant
+      ? assignedVariant === "A"
+        ? activeAbTest.variantA
+        : activeAbTest.variantB
+      : null;
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -73,14 +122,42 @@ export default function ProductSalesPageClient({
   const [destinationCity, setDestinationCity] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const payPrefs = store.paymentPreferences ?? {
+    enableQris: true,
+    enableVa: true,
+    enableEwallet: true,
+    enableCod: true,
+  };
+  const availablePaymentOptions = (
+    [
+      payPrefs.enableCod
+        ? { id: "COD" as const, label: "COD (Bayar di Tempat)", icon: Truck }
+        : null,
+      payPrefs.enableQris || payPrefs.enableEwallet
+        ? { id: "QRIS" as const, label: "QRIS / E-Wallet", icon: QrCode }
+        : null,
+      payPrefs.enableVa
+        ? { id: "TRANSFER" as const, label: "Transfer / VA", icon: CreditCard }
+        : null,
+    ] as const
+  ).filter((item): item is NonNullable<typeof item> => item !== null);
+
   const [paymentMethod, setPaymentMethod] = useState<"QRIS" | "TRANSFER" | "COD">(
-    "COD"
+    () => availablePaymentOptions[0]?.id ?? "QRIS"
   );
 
   const [rates, setRates] = useState<ShippingRateOption[]>([]);
   const [selectedRateIdx, setSelectedRateIdx] = useState<number>(0);
   const [codFee, setCodFee] = useState(0);
   const [loadingRates, setLoadingRates] = useState(false);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountAmount: number;
+  } | null>(null);
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,14 +178,62 @@ export default function ProductSalesPageClient({
   const selectedRate = rates[selectedRateIdx] ?? null;
   const shippingCost = selectedRate?.cost ?? 0;
   const effectiveCodFee = paymentMethod === "COD" ? codFee : 0;
-  const grandTotal = subtotal + shippingCost + effectiveCodFee;
+  const couponDiscount = appliedCoupon ? Math.min(subtotal, appliedCoupon.discountAmount) : 0;
+  const grandTotal = Math.max(0, subtotal - couponDiscount) + shippingCost + effectiveCodFee;
+
+  async function handleValidateCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    setCouponMsg(null);
+    if (!code) {
+      setAppliedCoupon(null);
+      return;
+    }
+    setCheckingCoupon(true);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storeSlug: store.slug,
+          code,
+          subtotal,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAppliedCoupon(null);
+        setCouponMsg(data.error || "Kode kupon tidak valid");
+      } else {
+        setAppliedCoupon({
+          code: data.code,
+          discountAmount: data.discountAmount,
+        });
+        setCouponMsg(`Kupon ${data.code} diterapkan!`);
+      }
+    } catch {
+      setCouponMsg("Gagal mengecek kupon");
+    } finally {
+      setCheckingCoupon(false);
+    }
+  }
 
   useEffect(() => {
     trackStorePixelEvent("ViewContent", {
       value: product.price,
       contentName: product.name,
     });
-  }, [product.price, product.name]);
+    if (activeAbTest && assignedVariant) {
+      void fetch("/api/ab-testing/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storeSlug: store.slug,
+          testId: activeAbTest.id,
+          variant: assignedVariant,
+        }),
+      }).catch(() => {});
+    }
+  }, [product.price, product.name, activeAbTest, assignedVariant, store.slug]);
 
   async function handleCheckRates() {
     if (destinationCity.trim().length < 2) return;
@@ -152,6 +277,33 @@ export default function ProductSalesPageClient({
           : []),
       ];
 
+      const variantSummary = Object.entries(selectedVariants)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(", ");
+      const mergedNotes = [
+        variantSummary ? `[Varian: ${variantSummary}]` : "",
+        notes.trim(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      let referralCode: string | undefined;
+      if (typeof window !== "undefined") {
+        const refParam = new URLSearchParams(window.location.search)
+          .get("ref")
+          ?.trim()
+          .toUpperCase();
+        referralCode =
+          refParam ||
+          (() => {
+            try {
+              return sessionStorage.getItem(`hk_ref_${store.slug}`) || undefined;
+            } catch {
+              return undefined;
+            }
+          })();
+      }
+
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -162,13 +314,17 @@ export default function ProductSalesPageClient({
           customerEmail,
           destinationCity,
           shippingAddress,
-          notes,
+          notes: mergedNotes || undefined,
           courier: selectedRate?.courier ?? "Kurir Toko",
           shippingService: selectedRate?.service ?? "Reguler",
           shippingCost,
           codFee: effectiveCodFee,
           paymentMethod,
           bumpFromProductId: includeBump && bumpProduct ? product.id : undefined,
+          couponCode: appliedCoupon?.code,
+          referralCode,
+          abTestId: activeAbTest?.id,
+          abVariant: assignedVariant ?? undefined,
           items,
         }),
       });
@@ -378,6 +534,57 @@ export default function ProductSalesPageClient({
                 </div>
               )}
 
+              {/* Active A/B Testing Promo Banner */}
+              {activeAbCopy && (
+                <div className="rounded-2xl bg-[#102850] text-white px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="text-xs font-extrabold leading-snug">
+                    {activeAbCopy.headline}
+                  </div>
+                  {activeAbCopy.badgeText && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F07418] text-white text-[10px] font-extrabold shrink-0">
+                      {activeAbCopy.badgeText}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Real-Time Product Variants Selector */}
+              {variants.length > 0 && (
+                <div className="space-y-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  {variants.map((group) => (
+                    <div key={group.label} className="space-y-1.5">
+                      <div className="text-xs font-extrabold text-[#102850]">
+                        Pilih {group.label}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.options.map((opt) => {
+                          const selected = selectedVariants[group.label] === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() =>
+                                setSelectedVariants((prev) => ({
+                                  ...prev,
+                                  [group.label]: opt,
+                                }))
+                              }
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                                selected
+                                  ? "bg-[#102850] text-white border-[#102850]"
+                                  : "bg-white text-slate-700 border-slate-200 hover:border-[#F07418]"
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {/* Quantity */}
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div>
@@ -577,14 +784,16 @@ export default function ProductSalesPageClient({
                 <label className="block text-xs font-bold text-slate-700 mb-2">
                   Metode Pembayaran *
                 </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(
-                    [
-                      { id: "COD", label: "COD (Bayar di Tempat)", icon: Truck },
-                      { id: "QRIS", label: "QRIS", icon: QrCode },
-                      { id: "TRANSFER", label: "Transfer Bank", icon: CreditCard },
-                    ] as const
-                  ).map((pm) => {
+                <div
+                  className={`grid gap-2 ${
+                    availablePaymentOptions.length === 1
+                      ? "grid-cols-1"
+                      : availablePaymentOptions.length === 2
+                      ? "grid-cols-2"
+                      : "grid-cols-3"
+                  }`}
+                >
+                  {availablePaymentOptions.map((pm) => {
                     const Icon = pm.icon;
                     const active = paymentMethod === pm.id;
                     return (
@@ -606,12 +815,51 @@ export default function ProductSalesPageClient({
                 </div>
               </div>
 
+              {/* Coupon Code Input (Real-Time Server Validation) */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Kode Kupon Promo (Opsional)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Masukkan kode kupon..."
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono uppercase"
+                  />
+                  <button
+                    type="button"
+                    disabled={checkingCoupon}
+                    onClick={handleValidateCoupon}
+                    className="px-4 py-2 rounded-xl bg-[#102850] text-white text-xs font-extrabold hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  >
+                    {checkingCoupon ? "Cek..." : "Terapkan"}
+                  </button>
+                </div>
+                {couponMsg && (
+                  <p
+                    className={`mt-1 text-[11px] font-bold ${
+                      appliedCoupon ? "text-emerald-700" : "text-rose-600"
+                    }`}
+                  >
+                    {couponMsg}
+                  </p>
+                )}
+              </div>
+
               {/* Order Summary */}
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-600">Subtotal Produk</span>
                   <span className="font-bold">{formatRupiah(subtotal)}</span>
                 </div>
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-bold">
+                    <span>Diskon Kupon ({appliedCoupon?.code})</span>
+                    <span>- {formatRupiah(couponDiscount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-slate-600">
                     Ongkos Kirim{" "}
@@ -646,7 +894,7 @@ export default function ProductSalesPageClient({
                   ? "Memproses Pesanan..."
                   : product.stock <= 0
                   ? "Stok Habis"
-                  : `Pesan Sekarang · ${formatRupiah(grandTotal)}`}
+                  : `${activeAbCopy?.ctaText || "Pesan Sekarang"} · ${formatRupiah(grandTotal)}`}
               </button>
             </form>
           )}
